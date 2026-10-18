@@ -66,8 +66,15 @@ def ensure_repo(name: str, url: str, force_update: bool = False) -> Path:
     target_dir = CACHE_REPOS_DIR / name
     local_source = BASE_DIR.parent / name
 
-    if target_dir.exists() and not force_update:
-        print(f"[{name}] Using cached repository at {target_dir}")
+    if local_source.exists():
+        if force_update or not target_dir.exists():
+            print(f"[{name}] Syncing from local source directory {local_source}...")
+            if target_dir.exists():
+                shutil.rmtree(target_dir)
+            shutil.copytree(local_source, target_dir, symlinks=True, ignore=shutil.ignore_patterns(".git", "build", "__pycache__"))
+            print(f"[{name}] Copied successfully.")
+        else:
+            print(f"[{name}] Using cached repository at {target_dir}")
         return target_dir
 
     CACHE_REPOS_DIR.mkdir(parents=True, exist_ok=True)
@@ -90,14 +97,7 @@ def ensure_repo(name: str, url: str, force_update: bool = False) -> Path:
         except Exception as e:
             print(f"[{name}] Network clone failed ({e}).")
 
-        # Fallback to local source in parent directory if available
-        if local_source.exists():
-            print(f"[{name}] Copying from local source directory {local_source}...")
-            shutil.copytree(local_source, target_dir, symlinks=True, ignore=shutil.ignore_patterns(".git", "build", "__pycache__"))
-            print(f"[{name}] Copied successfully.")
-            return target_dir
-        else:
-            raise RuntimeError(f"Cannot obtain repository {name}: clone failed and local {local_source} not found.")
+        raise RuntimeError(f"Cannot obtain repository {name}: clone failed and local {local_source} not found.")
 
     if force_update:
         print(f"[{name}] Updating repository...")
@@ -113,11 +113,12 @@ def build_bios(repo_dir: Path) -> dict:
     print("\n--- Building IPO_BIOS ---")
     subprocess.run(["make", "clean"], cwd=repo_dir, check=True)
     subprocess.run(["make"], cwd=repo_dir, check=True)
+    subprocess.run(["make", "build/bios.rom"], cwd=repo_dir, check=True)
 
     fw_bin = repo_dir / "build" / "bios.bin"
-    fw_rom = repo_dir / "build" / "bios_rom.bin"
+    fw_rom = repo_dir / "build" / "bios.rom"
     if not fw_bin.exists() or not fw_rom.exists():
-        raise RuntimeError("IPO_BIOS build did not produce bios.bin / bios_rom.bin")
+        raise RuntimeError("IPO_BIOS build did not produce bios.bin / bios.rom")
 
     print(f"✓ IPO_BIOS built: {fw_bin.name} ({fw_bin.stat().st_size} bytes), {fw_rom.name} ({fw_rom.stat().st_size} bytes)")
     return {"bin": fw_bin, "rom": fw_rom}
@@ -125,28 +126,16 @@ def build_bios(repo_dir: Path) -> dict:
 
 def build_boot_firmware(repo_dir: Path, bios_bin: Path, bios_repo_dir: Path) -> dict:
     print("\n--- Building IPO_Boot_Firmware ---")
-    # Ensure test stub files exist if needed
-    tests_dir = repo_dir / "tests"
-    tests_dir.mkdir(exist_ok=True)
-    for asset in ["font8x16.bin", "vga_dac.bin"]:
-        src_asset = bios_repo_dir / "src" / asset
-        dest_asset = tests_dir / asset
-        if src_asset.exists() and not dest_asset.exists():
-            shutil.copy2(src_asset, dest_asset)
-
     subprocess.run(["make", "clean"], cwd=repo_dir, check=True)
-    cmd = ["make", f"FW_BIN={bios_bin}", "boot_firmware", "build/boot_firmware_run.bin"]
+    cmd = ["make", f"BIOS={bios_bin}"]
     subprocess.run(cmd, cwd=repo_dir, check=True)
 
     boot_firmware_bin = repo_dir / "build" / "boot_firmware.bin"
-    boot_firmware_run = repo_dir / "build" / "boot_firmware_run.bin"
-    boot_firmware_tmpl = repo_dir / "build" / "boot_firmware_template.bin"
+    if not boot_firmware_bin.exists():
+        raise RuntimeError("IPO_Boot_Firmware build did not produce boot_firmware.bin")
 
-    if not boot_firmware_bin.exists() or not boot_firmware_run.exists():
-        raise RuntimeError("IPO_Boot_Firmware build did not produce boot_firmware.bin / boot_firmware_run.bin")
-
-    print(f"✓ IPO_Boot_Firmware built: {boot_firmware_run.name} ({boot_firmware_run.stat().st_size} bytes)")
-    return {"bin": boot_firmware_bin, "run": boot_firmware_run, "tmpl": boot_firmware_tmpl}
+    print(f"✓ IPO_Boot_Firmware built: {boot_firmware_bin.name} ({boot_firmware_bin.stat().st_size} bytes)")
+    return {"bin": boot_firmware_bin}
 
 
 def build_os(repo_dir: Path) -> dict:
@@ -203,14 +192,14 @@ def package_artifacts(fw: dict, br: dict, os_art: dict) -> list:
     # 3. IPO_BIOS zip (Compiled ROM binaries ONLY)
     fw_zip_path = DOWNLOADS_DIR / "ipo-bios.zip"
     with zipfile.ZipFile(fw_zip_path, "w", compression=zipfile.ZIP_DEFLATED) as z:
-        z.write(fw["rom"], "bios_rom.bin")
+        z.write(fw["rom"], "bios.rom")
         z.write(fw["bin"], "bios.bin")
     manifest_entries.append({
         "id": "ipo-bios",
         "file": "ipo-bios.zip",
         "name": "IPO_BIOS Package",
         "category": "bios",
-        "description": "Compiled BIOS runtime service layer ROM binaries (bios_rom.bin, bios.bin).",
+        "description": "Compiled BIOS runtime service layer ROM binaries (bios.rom, bios.bin).",
         "size_bytes": fw_zip_path.stat().st_size,
         "size_formatted": format_size(fw_zip_path.stat().st_size),
         "sha256": sha256_file(fw_zip_path),
@@ -219,16 +208,13 @@ def package_artifacts(fw: dict, br: dict, os_art: dict) -> list:
     # 4. IPO_Boot_Firmware zip (Compiled ROM binaries ONLY)
     br_zip_path = DOWNLOADS_DIR / "ipo-boot-firmware.zip"
     with zipfile.ZipFile(br_zip_path, "w", compression=zipfile.ZIP_DEFLATED) as z:
-        z.write(br["run"], "boot_firmware_run.bin")
         z.write(br["bin"], "boot_firmware.bin")
-        if br["tmpl"].exists():
-            z.write(br["tmpl"], "boot_firmware_template.bin")
     manifest_entries.append({
         "id": "ipo-boot-firmware",
         "file": "ipo-boot-firmware.zip",
         "name": "IPO_Boot_Firmware Package",
         "category": "boot_firmware",
-        "description": "Compiled hardware reset vector 0xFFFFFFF0 ROM binaries (boot_firmware_run.bin, boot_firmware.bin).",
+        "description": "Compiled unified hardware reset vector 0xFFFFFFF0 ROM binary (boot_firmware.bin).",
         "size_bytes": br_zip_path.stat().st_size,
         "size_formatted": format_size(br_zip_path.stat().st_size),
         "sha256": sha256_file(br_zip_path),
@@ -237,8 +223,8 @@ def package_artifacts(fw: dict, br: dict, os_art: dict) -> list:
     # 5. Full System Turnkey Bundle (Compiled binaries of all 3 projects ONLY)
     full_bundle_path = DOWNLOADS_DIR / "ipo-system-bundle.zip"
     with zipfile.ZipFile(full_bundle_path, "w", compression=zipfile.ZIP_DEFLATED) as z:
-        z.write(br["run"], "boot_firmware_run.bin")
-        z.write(fw["rom"], "bios_rom.bin")
+        z.write(br["bin"], "boot_firmware.bin")
+        z.write(fw["rom"], "bios.rom")
         z.write(os_art["os_img"], "IPO_OS.img")
         z.write(os_art["disk_img"], "disk.img")
     manifest_entries.append({
@@ -247,7 +233,7 @@ def package_artifacts(fw: dict, br: dict, os_art: dict) -> list:
         "name": "Complete IPO Systems Bundle (All 3 Projects & Disk)",
         "category": "bundle",
         "featured": True,
-        "description": "All compiled binaries across the entire platform: Boot Firmware, BIOS BIOS, IPO_OS kernel image, and 128 MB applications disk.",
+        "description": "All compiled binaries across the entire platform: Boot Firmware (boot_firmware.bin), BIOS BIOS (bios.rom), IPO_OS kernel image (IPO_OS.img), and 128 MB applications disk (disk.img).",
         "size_bytes": full_bundle_path.stat().st_size,
         "size_formatted": format_size(full_bundle_path.stat().st_size),
         "sha256": sha256_file(full_bundle_path),
@@ -295,10 +281,10 @@ def main():
     print("IPO Systems Platform — Artifact Pipeline")
     print("==================================================")
 
-    # 1. Ensure all 3 repositories are present in cache
-    fw_repo = ensure_repo("IPO_BIOS", REPOSITORIES["IPO_BIOS"], force_update=args.update)
-    br_repo = ensure_repo("IPO_Boot_Firmware", REPOSITORIES["IPO_Boot_Firmware"], force_update=args.update)
-    os_repo = ensure_repo("IPO_OS", REPOSITORIES["IPO_OS"], force_update=args.update)
+    force_sync = args.force or args.update
+    fw_repo = ensure_repo("IPO_BIOS", REPOSITORIES["IPO_BIOS"], force_update=force_sync)
+    br_repo = ensure_repo("IPO_Boot_Firmware", REPOSITORIES["IPO_Boot_Firmware"], force_update=force_sync)
+    os_repo = ensure_repo("IPO_OS", REPOSITORIES["IPO_OS"], force_update=force_sync)
 
     # 2. Build in dependency order: BIOS -> Boot Firmware -> OS
     fw_art = build_bios(fw_repo)
