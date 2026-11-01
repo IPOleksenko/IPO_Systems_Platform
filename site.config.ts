@@ -72,7 +72,7 @@ export const siteConfig: SiteConfig = {
       taglineKey: 'projects.ipo_bios.tagline',
       descriptionKey: 'projects.ipo_bios.description',
       repoUrl: 'https://github.com/IPOleksenko/IPO_BIOS',
-      badge: 'BIOS Service Layer',
+      badge: 'BIOS',
       icon: 'hard-drive',
       accentColor: '#8b5cf6'
     },
