@@ -35,24 +35,24 @@ sudo apt update && sudo apt install -y build-essential nasm make python3 qemu-sy
 make all
 ```
 
-Компилируются следующие модули:
-- `src/entry.asm` (точка входу за Контракту 2 за адресиу `0xF000:0004`)
-- `src/ivt.asm (Real-mode interrupt vector table handlers)
-- `src/pci_scan.asm, src/ahci.asm, src/nvme.asm (Multi-bus storage discovery)
-- `src/chainload.asm (Sector 0 reading and Contract 3 handover)
+Компілюються наступні модулі:
+- `src/entry.asm` (точка входу за Контрактом 2 за адресою `0xF000:0004`)
+- `src/ivt.asm` (обробники таблиці векторів переривань реального режиму)
+- `src/pci_scan.asm`, `src/ahci.asm`, `src/nvme.asm` (багатошинний пошук накопичувачів)
+- `src/chainload.asm` (читання сектору 0 і передача управління за Контрактом 3)
 
-Ціль `make` за замовчуванням (`all`) створює `build/bios.rom` (готовий завантажувальний ROM-образ для чипів SPI Flash або QEMU, за замовчуванням 256 КБ) та проміжний бінарний файл `build/.bin/bios.bin`.
+Ціль `make` за замовчуванням (`all`) створює тимчасовий payload Contract 2 розміром до 32 КБ у `build/.bin/bios.bin` та пакує його в `build/bios.bin`. Payload вбудовується у зовнішній образ IPO_Boot_Firmware лише якщо задано `ROM_BIN` (наприклад, через `make run BOOT_FIRMWARE=path/to/boot_firmware.bin`); інакше це лише проміжний вхідний файл для автономного образу BIOS. Розмір автономного образу — 256 КБ, а упакований образ зберігає розмір переданого Boot Firmware. Розмір образу IPO_BIOS не задається параметром `FLASH_SIZE` з IPO_Boot_Firmware.
 
 ---
 
 ## 🖥️ Запуск IPO_BIOS в QEMU
 
-Для запуску IPO_BIOS автономно або з образом операційної системи передайте завантажувальний образ `build/bios.rom` у параметр `-bios` (або використовуйте `make run`):
+Для запуску IPO_BIOS автономно або з образом операційної системи передайте завантажувальний образ `build/bios.bin` у параметр `-bios` (або використовуйте `make run`):
 
 ### 1. Завантаження з класичним накопичувачем ATA IDE
 ```bash
 qemu-system-i386 \
-    -bios build/bios.rom \
+    -bios build/bios.bin \
     -drive file=path/to/IPO_OS.img,format=raw,if=ide,index=0 \
     -serial stdio
 ```
@@ -64,7 +64,7 @@ make run OS=path/to/IPO_OS.img
 ### 2. Завантаження через контролер AHCI SATA
 ```bash
 qemu-system-i386 \
-    -bios build/bios.rom \
+    -bios build/bios.bin \
     -device ahci,id=ahci0 \
     -drive file=path/to/IPO_OS.img,format=raw,if=none,id=disk0 \
     -device ide-hd,bus=ahci0.0,drive=disk0 \
@@ -74,7 +74,7 @@ qemu-system-i386 \
 ### 3. Завантаження з сучасного накопичувача NVMe
 ```bash
 qemu-system-i386 \
-    -bios build/bios.rom \
+    -bios build/bios.bin \
     -drive file=path/to/IPO_OS.img,format=raw,if=none,id=nvm0 \
     -device nvme,serial=IPO_NVME0,drive=nvm0 \
     -serial stdio
