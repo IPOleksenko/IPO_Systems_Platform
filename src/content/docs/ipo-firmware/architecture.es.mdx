@@ -68,3 +68,8 @@ pci_scan_devices:
 4. **USB mass storage:** The firmware implements USB mass storage over EHCI using Bulk-Only Transport. The PCI scan also recognizes xHCI (USB 3.0), but the current firmware only logs that xHCI was detected and skips it; xHCI mass-storage support is not implemented.
 
 Discovered drives are assigned sequential BIOS drive numbers starting from `0x80` (`0x80`, `0x81`, `0x82`).
+
+
+### 16-bit Real Mode Boot Path (`fw_16bit_mode`) & Extended ATA Timeouts
+- `src/entry.asm` inspects `SCRATCH_CPU_BITS` (`0x051E`) and `FLAGS[12:15]`, branching into pure 16-bit `fw_16bit_mode` on `8086`/`80286` CPUs without emitting any 32-bit instructions.
+- `ata_wait_not_busy` and `ata_wait_drq` in `src/int13.asm` use extended nested polling loops (`bx = 32` * `0xFFFF` iterations) to tolerate slow spin-up and hardware ATA status latency.

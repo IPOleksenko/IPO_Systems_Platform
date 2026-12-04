@@ -38,8 +38,9 @@ make all
 This compiles:
 - `src/reset.asm` (16 bytes placed strictly at `0xFFFFFFF0`)
 - `src/car.asm` (Cache-as-RAM MTRR configuration)
-- `src/host_bridge.asm` (Dynamic CPU & Host Bridge discovery, PAM Shadow RAM configuration and locking)
-- `src/mrc.asm` (DRAM size detection from CMOS extended-memory registers, with a 64 MB fallback, and host-bridge DRAM register configuration)
+- `src/init.asm` (16-bit Real Mode `FLAGS` probe / `boot_16bit_fallback`, `SCRATCH_CPU_BITS = 0x051E`, PCI/Super I/O init)
+- `src/lpc_early.asm` (Dynamic LPC/ISA bridge decode and Super I/O COM1 setup)
+- `src/romstage.c` / `src/romstage_mrc.c` (32-bit Flash-XIP C CPU bitness detection via `EDX[29]` LM and MRC DRAM config)
 - `src/payload_call.asm` (Firmware magic validation & Contract 2 handover)
 
 Outputs: `build/bootrom.bin` (configurable via `FLASH_SIZE`, default 4 MB / 4,194,304 bytes) and intermediate binaries in `build/.bin/`.
@@ -52,7 +53,7 @@ Par défaut, `make` génère `build/bootrom.bin` avec une taille de flash de 4 M
 
 ```bash
 # Compiler la Boot ROM 4 Mo avec charge utile firmware intégrée
-make FIRMWARE=../IPO_Firmware/build/.bin/firmware.bin FLASH_SIZE=4MiBiB
+make FIRMWARE=../IPO_Firmware/build/.bin/firmware.bin FLASH_SIZE=4MiB
 ```
 
 ```
@@ -61,8 +62,8 @@ make FIRMWARE=../IPO_Firmware/build/.bin/firmware.bin FLASH_SIZE=4MiBiB
            | 32-bit XIP romstage (phys 4 GiB - FLASH_SIZE) & Free Flash           |
 0x003F0000 +---------------------------------------------------+
            | IPO_Firmware Bank Slot (56 KiB, offset -64 KiB)   |
-0x003FE000 +---------------------------------------------------+ +---------------------------------------------------+
-           | IPO_Boot_ROM Init Code (8 KiB bootblock, offset -8 KiB)     |
+0x003FE000 +---------------------------------------------------+
+           | IPO_Boot_ROM Init Code (8 KiB, offset -8 KiB)     |
 0x003FFFF0 | Reset Vector JMP (16 bytes, offset -16 B)         |
 0x00400000 +---------------------------------------------------+
 ```

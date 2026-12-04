@@ -1,44 +1,44 @@
 ---
-title: "Последовательность та таймлайн загрузки"
-description: "Пошаговый конвейер холодного старта від апаратного скидання процесора до захищеного режиму ядра та оболочки shell."
+title: "Послідовність та таймлайн завантаження"
+description: "Покроковий конвеєр холодного старту від апаратного скидання процесора до захищеного режиму ядра та оболонки shell."
 ---
 
 import LocalizedDiagram from '../../../../components/LocalizedDiagram.astro';
 
-# Последовательность та таймлайн загрузки
+# Послідовність та таймлайн завантаження
 
-The transition of the system from cold hardware power-on to an interactive kernel shell occurs across several coordinated phases.
+Перехід системи від холодного ввімкнення апаратного живлення до інтерактивної оболонки ядра відбувається через кілька узгоджених етапів.
 
 ---
 
-## ⏱️ Boot Sequence Pipeline
+## ⏱️ Конвеєр послідовності завантаження
 
 <LocalizedDiagram id="kernel_boot" figureNum={4} />
 
 ---
 
-## 🔍 Detailed Boot Stages Breakdown
+## 🔍 Детальний розбір етапів завантаження
 
-### 1. Power Supply Good & Hardware Reset Vector
-1. Upon pressing the power button, the power supply asserts the active-high **Power Good (PWR_OK)** signal after internal voltages stabilize (+12V, +5V, +3.3V).
-2. The processor de-asserts its internal `RESET` pin.
-3. In hardware real mode, the instruction pointer starts at the x86 reset vector:
-   `CS:IP = 0xF000:0xFFF0` (Physical Address: `0xFFFFFFF0`)
+### 1. Сигнал Power Supply Good та вектор апаратного скидання
+1. Після натискання кнопки живлення блок живлення формує активний високий сигнал **Power Good (PWR_OK)** після стабілізації внутрішніх напруг (+12V, +5V, +3.3V).
+2. Процесор знімає внутрішній сигнал на виводі `RESET`.
+3. В апаратному реальному режимі вказівник інструкцій починає виконання з вектора скидання x86:
+   `CS:IP = 0xF000:0xFFF0` (фізична адреса: `0xFFFFFFF0`)
 
-### 2. Boot ROM & Firmware Initialization (Contracts 2 & 3)
-1. **IPO_Boot_ROM** configures Cache-as-RAM (CAR), reads and reports the raw PCI host-bridge IDs (i440FX and Q35 IDs are examples, not a chipset-validation list), reads the memory size from CMOS with a 64 MiB fallback, configures DRAM controller registers without a DRAM pattern test, configures PAM shadowing, and hands over control to the firmware at `0xF000:000C` (**Contract 2**).
-2. **IPO_Firmware** installs the real-mode Interrupt Vector Table (IVT: INT 10h–1Ah), enables the Fast A20 gate via port `0x92`, queries memory via E820, scans storage buses, and reads LBA 0 (MBR) into DRAM at `0x0000:7C00` (**Contract 3**).
+### 2. Ініціалізація Boot ROM та прошивки Firmware (Контракти 2 і 3)
+1. **IPO_Boot_ROM** налаштовує Cache-as-RAM (CAR), зчитує та виводить сирі ідентифікатори головного моста PCI (ідентифікатори i440FX і Q35 є прикладами, а не списком валідації чипсетів), зчитує обсяг пам'яті з CMOS із резервним значенням 64 MiB, налаштовує регістри контролера DRAM без тестування шаблонами DRAM, налаштовує тіньове відображення PAM і передає керування прошивці за адресою `0xF000:000C` (**Контракт 2**).
+2. **IPO_Firmware** встановлює таблицю векторів переривань реального режиму (IVT: INT 10h–1Ah), вмикає швидкий вентиль Fast A20 через порт `0x92`, опитує пам'ять через E820, сканує шини накопичувачів та зчитує LBA 0 (MBR) у DRAM за адресою `0x0000:7C00` (**Контракт 3**).
 
-### 3. MBR Bootloader Execution (`src/boot/boot.asm` at `0x7C00`)
-1. The firmware issues a far jump to `0x0000:7C00` with `DL` set to the boot drive ID (`0x80`).
-2. The `boot.asm` loader (446 bytes of code + 64-byte MBR Partition Table containing partition `0x83` at LBA 2048) sets up a real-mode stack (`0x7C00`), verifies `INT 13h, AH=41h` extensions, and reads the kernel binary (`KERNEL_TOTAL_SECTORS` starting at LBA 1) in 64-sector (32 KB) DAP chunks (`INT 13h, AH=42h`) into physical memory starting at `0x100000`.
-3. Next, `boot.asm` queries the BIOS memory map (`INT 15h, EAX=0xE820`, with fallback to `AX=0xE801`), writing 20-byte descriptors at `0x6000` and the `e820_map_header_t` header at `0x8FE0`–`0x8FF7`.
+### 3. Виконання MBR-завантажувача (`src/boot/boot.asm` за адресою `0x7C00`)
+1. Прошивка виконує дальній перехід на `0x0000:7C00`, передаючи в регістрі `DL` ідентифікатор завантажувального диска (`0x80`).
+2. Завантажувач `boot.asm` (446 байтів коду + Protective MBR `0xEE` / GPT `LBA 1..33`, що резервує `LBA 4096+` для `IPO_FS` і обмежує єдиний образ `IPO_OS.bin` розміром у `4078` секторів) налаштовує стек реального режиму (`0x7C00`), перевіряє розширення `INT 13h, AH=41h` і зчитує бінарний образ ядра (`KERNEL_TOTAL_SECTORS`, починаючи з LBA 34 після 33-секторного проміжку GPT) порціями DAP по 64 сектори (32 КБ) (`INT 13h, AH=42h`) у фізичну пам'ять, починаючи з `0x100000`.
+3. Далі `boot.asm` запитує карту пам'яті BIOS (`INT 15h, EAX=0xE820` із резервним переходом на `AX=0xE801`), записуючи 20-байтні дескриптори за адресою `0x6000` та заголовок `e820_map_header_t` за адресами `0x8FE0`–`0x8FF7`.
 
-### 4. Transition to 32-bit Protected Mode
-1. The loader enables the Fast A20 line via port `0x92`, hides the BIOS text cursor, and loads a 32-bit **Global Descriptor Table (GDT)** containing flat 4 GB code and data segments:
-   - Code Segment (`0x08`): Base `0x00000000`, Limit `0xFFFFFFFF`, Ring 0, Execute/Read.
-   - Data Segment (`0x10`): Base `0x00000000`, Limit `0xFFFFFFFF`, Ring 0, Read/Write.
-2. The loader activates Protected Mode by setting Bit 0 (`PE`) in control register `CR0` and jumps directly to `0x08:0x100000`:
+### 4. Перехід у 32-бітний захищений режим (Protected Mode)
+1. Завантажувач вмикає лінію Fast A20 через порт `0x92`, приховує текстовий курсор BIOS і завантажує 32-бітну **Глобальну таблицю дескрипторів (GDT)** із плоскими 4 ГБ сегментами коду та даних:
+   - Сегмент коду (`0x08`): база `0x00000000`, ліміт `0xFFFFFFFF`, Ring 0, виконання/читання (Execute/Read).
+   - Сегмент даних (`0x10`): база `0x00000000`, ліміт `0xFFFFFFFF`, Ring 0, читання/запис (Read/Write).
+2. Завантажувач активує Protected Mode, встановлюючи біт 0 (`PE`) у керівному регістрі `CR0`, і виконує прямий перехід на `0x08:0x100000`:
    ```asm
    mov eax, cr0
    or eax, 1
@@ -46,14 +46,14 @@ The transition of the system from cold hardware power-on to an interactive kerne
    jmp dword 0x08:0x100000   ; 32-bit far jump to kernel entrypoint _start
    ```
 
-### 5. Kernel Entry & Subsystems Initialization (`0x100000`)
-1. Control transfers to `_start` in `src/kernel/entry32.asm`, which sets up the `0x500000` kernel stack, writes `'K'` to `0xB8000`, and calls `kmain()` (`src/kernel/kernel32.c`).
-2. The kernel executes initialization routines in strict dependency order:
-   - Initializes the VGA console (`terminal_initialize()`) and UART COM1 debug serial port (`serial_init()`).
-   - Initializes the 64 MB kernel heap (`kmalloc_init()`, `0x04000000`–`0x04FFFFFF`) and the BIOS E820 Physical Memory Map Manager (`memory_map_init()`, parsing the header at `0x8FE0` and entries at `0x6000`).
-   - Initializes keyboard layouts, the runtime driver subsystem (`driver_init()`), shared system variables (`sysvar_init()`), process table (`process_init()`), and asynchronous worker scheduler (`async_init()`).
-   - Installs the 256-gate Interrupt Descriptor Table (`syscall_init()`) with CPU exception handlers (`0x00`–`0x1F`) and system call vector `0x80`.
-   - Initializes **Symmetric Multiprocessing (`smp_init()`)**: enables the Local APIC (`0xFEE00000`), parses ACPI MADT / Intel MP tables, installs the AP trampoline at `0x8000`, and wakes Application Processors (APs) via `INIT-SIPI-SIPI`.
-   - Initializes the generic block device layer (`block_dev_init()`), ATA PIO driver (`ata_init()`), MBR/GPT partition scanner (`partition_scan()`), and **persistent Multi-Disk Storage Pool (`storage_pool_init()`)** with primary/backup superblock verification (LBA 2030/2039) and Write-Ahead Logging (WAL) recovery (LBA 2031–2038).
-   - Initializes the **Dynamic Kernel Module Loader (`kmod_init()`)** with ~1,700 exported kernel symbols and the **Unified Hardware Device Registry (`device_init()`)** (enumerating PCI, ISA, IDE, USB, CPU, and Memory nodes).
-   - Mounts the root `IPO_FS` filesystem (`ipo_fs_init()`, `ensure_fs_mounted()`), loads fonts and keymaps, initializes the TCP/IP stack (`net_init()`), and enters the main polling loop (`timer_tick()`, `async_scheduler_tick()`, `net_poll()`, `terminal_console()`, and background COM1 serial command execution via `terminal_poll_serial_commands()`).
+### 5. Вхід у ядро та ініціалізація підсистем (`0x100000`)
+1. Керування передається на `_start` у `src/kernel/entry32.asm`, яка налаштовує стек ядра `0x500000`, записує `'K'` у `0xB8000` та викликає `kmain()` (`src/kernel/kernel32.c`).
+2. Ядро виконує процедури ініціалізації в суворому порядку залежностей:
+   - Ініціалізує консоль VGA (`terminal_initialize()`) і налагоджувальний послідовний порт UART COM1 (`serial_init()`).
+   - Ініціалізує 64 МБ купу ядра (`kmalloc_init()`, `0x04000000`–`0x07FFFFFF`) і менеджер карти фізичної пам'яті BIOS E820 (`memory_map_init()`, що розбирає заголовок за адресою `0x8FE0` та записи за адресою `0x6000`).
+   - Ініціалізує розкладки клавіатури, підсистему драйверів часу виконання (`driver_init()`), спільні системні змінні (`sysvar_init()`), таблицю процесів (`process_init()`) та планувальник асинхронних воркерів (`async_init()`).
+   - Встановлює 256-шлюзну таблицю дескрипторів переривань (`syscall_init()`) з обробниками винятків CPU (`0x00`–`0x1F`) і вектором системних викликів `0x80`.
+   - Ініціалізує **Симетричну багатопроцесорність (`smp_init()`)**: вмикає Local APIC (`0xFEE00000`), розбирає таблиці ACPI MADT / Intel MP, встановлює трамплін AP за адресою `0x8000` та пробуджує Application Processors (AP) через `INIT-SIPI-SIPI`.
+   - Ініціалізує універсальний рівень блокових пристроїв (`block_dev_init()`), драйвер ATA PIO (`ata_init()`), сканер розділів MBR/GPT (`partition_scan()`) і **персистентний багатодисковий пул зберігання (`storage_pool_init()`)** із перевіркою основного/резервного суперблоків (LBA 4078/4087) та відновленням журналу Write-Ahead Logging (WAL) (LBA 4079–4086).
+   - Ініціалізує **Динамічний завантажувач модулів ядра (`kmod_init()`)** із 3,436 експортованими символами ядра та **Єдиний реєстр апаратних пристроїв (`device_init()`)** (перелічує вузли PCI, ISA, IDE, USB, CPU та пам'яті).
+   - Монтує кореневу файлову систему `IPO_FS` (`ipo_fs_init()`, `ensure_fs_mounted()`), завантажує шрифти й розкладки клавіатури, ініціалізує стек TCP/IP (`net_init()`) і входить у головний цикл опитування (`timer_tick()`, `async_scheduler_tick()`, `net_poll()`, `terminal_console()` і фонове виконання команд через послідовний порт COM1 за допомогою `terminal_poll_serial_commands()`).

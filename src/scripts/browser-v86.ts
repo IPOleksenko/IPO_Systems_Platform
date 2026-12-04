@@ -31,10 +31,13 @@ if (root) {
   const diskChunkStoreName = 'disk-chunks';
   const diskSectorSize = 512;
   const diskChunkSize = 64 * 1024;
-  const expectedFilesystemLba = 2048;
+  const expectedFilesystemLba = 4096;
   const base = root.dataset.base ?? '/';
   const labels = JSON.parse(root.dataset.labels ?? '{}') as Record<string, string>;
   const status = root.querySelector<HTMLElement>('[data-status]');
+  const statusDot = root.querySelector<HTMLElement>('[data-status-dot]');
+  const launchIndicator = root.querySelector<HTMLElement>('[data-launch-indicator]');
+  const launchLabel = root.querySelector<HTMLElement>('[data-launch-label]');
   const startButton = root.querySelector<HTMLButtonElement>('[data-start]');
   const restartButton = root.querySelector<HTMLButtonElement>('[data-restart]');
   const consoleOutput = root.querySelector<HTMLElement>('[data-log-output]');
@@ -62,15 +65,36 @@ if (root) {
   let diskSaveErrorReported = false;
   const osReadyMarker = 'Type "help" on the keyboard to view commands, shortcuts, and OS features.';
 
-  const setStatus = (message: string) => {
+  const setStatus = (message: string, state?: 'working' | 'ready' | 'error') => {
     if (status) status.textContent = message;
+    if (statusDot) {
+      if (state) statusDot.dataset.state = state;
+      else delete statusDot.dataset.state;
+    }
+    if (launchLabel && state === 'working') {
+      launchLabel.textContent = message;
+    }
+    if (launchIndicator) {
+      launchIndicator.hidden = state !== 'working' || osBooted;
+    }
+  };
+
+  const getLogTagClass = (message: string): string => {
+    if (/CRITICAL|PANIC|\*\*\* HALT|Startup failed|Restart failed|Disk save failed|ERROR:/i.test(message)) {
+      return 'tag-error';
+    }
+    if (message.includes('[IPO_Boot_ROM]')) return 'tag-bootrom';
+    if (message.includes('[IPO_Firmware]')) return 'tag-firmware';
+    if (message.startsWith('> ') || message.includes(osReadyMarker)) return 'tag-terminal';
+    if (message.startsWith('[') || message.includes('IPO_OS')) return 'tag-os';
+    return 'log-line--system';
   };
 
   const log = (message: string) => {
     if (!consoleOutput) return;
     consoleOutput.querySelector('.browser-v86__log-empty')?.remove();
     const line = document.createElement('div');
-    line.className = 'log-line';
+    line.className = `log-line ${getLogTagClass(message)}`;
     line.textContent = message;
     consoleOutput.append(line);
     if (logCount) logCount.textContent = lineCountFormat.replace('{count}', String(consoleOutput.children.length));
@@ -149,9 +173,24 @@ if (root) {
 
     for (let index = 0; index < 4; index++) {
       const entry = 0x1BE + index * 16;
-      if (image[entry] !== 0x80 || image[entry + 4] !== 0x83) continue;
+      const statusFlag = image[entry];
+      const partType = image[entry + 4];
       const startLba = readUint32(image, entry + 8);
       const sectorCount = readUint32(image, entry + 12);
+      if (partType === 0xEE && startLba === 1) {
+        const expectedMinBytes = (expectedFilesystemLba + 1) * diskSectorSize;
+        if (image.byteLength < expectedMinBytes) {
+          throw new Error('disk-installed.img is smaller than the expected IPO_FS offset.');
+        }
+        if (sectorCount > 0) {
+          const mbrBytes = (startLba + sectorCount) * diskSectorSize;
+          if (!Number.isSafeInteger(mbrBytes) || mbrBytes !== image.byteLength) {
+            throw new Error('disk-installed.img size does not match the disk capacity declared by its Protective MBR.');
+          }
+        }
+        return { byteLength: image.byteLength, filesystemLba: expectedFilesystemLba };
+      }
+      if (statusFlag !== 0x80 || partType !== 0x83) continue;
       if (startLba !== expectedFilesystemLba || sectorCount === 0) {
         throw new Error(`disk-installed.img has an unsupported partition layout (start LBA ${startLba}).`);
       }
@@ -161,7 +200,7 @@ if (root) {
       }
       return { byteLength, filesystemLba: startLba };
     }
-    throw new Error('disk-installed.img MBR does not declare the expected bootable IPO_FS partition.');
+    throw new Error('disk-installed.img MBR does not declare the expected Protective MBR (0xEE) or IPO_FS (0x83) partition.');
   };
 
   const hasFilesystemSuperblockAt = (disk: Uint8Array, offset: number): boolean =>
@@ -220,6 +259,15 @@ if (root) {
       }
       log(`Restored ${chunks.size} saved disk block(s) from this browser.`);
     } else {
+      if (metadata) {
+        await new Promise<void>((resolve, reject) => {
+          const tx = db.transaction([diskMetadataStoreName, diskChunkStoreName], 'readwrite');
+          tx.objectStore(diskChunkStoreName).clear();
+          tx.objectStore(diskMetadataStoreName).delete('ipo-os-hda');
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error ?? new Error('Could not clear stale emulator disk blocks.'));
+        });
+      }
       log(metadata
         ? 'Saved disk belongs to a different disk-installed.img; starting from the verified disk image.'
         : 'No saved disk found; starting from disk-installed.img.');
@@ -292,7 +340,7 @@ if (root) {
     diskSaveErrorReported = true;
     console.error('[v86] Could not persist the user disk:', error);
     log(`Disk save failed: ${String(error)}`);
-    setStatus(`Disk save failed: ${String(error)}`);
+    setStatus(`Disk save failed: ${String(error)}`, 'error');
   };
 
   const setProgress = (loaded: number, total: number) => {
@@ -333,8 +381,14 @@ if (root) {
   };
 
   const teardown = async () => {
+    if (diskSaveTimer !== undefined) {
+      window.clearInterval(diskSaveTimer);
+      diskSaveTimer = undefined;
+    }
     await emulator?.destroy();
     emulator = undefined;
+    dirtyDiskChunks.clear();
+    if (launchIndicator) launchIndicator.hidden = true;
     setButtonState(false);
   };
 
@@ -342,7 +396,8 @@ if (root) {
     if (!startButton || !screen || emulator) return;
     startButton.disabled = true;
     root.querySelector<HTMLElement>('[data-splash]')?.setAttribute('hidden', '');
-    setStatus(labels.downloading ?? 'Downloading system images…');
+    osBooted = false;
+    setStatus(labels.downloading ?? 'Downloading system images…', 'working');
     log('Preparing v86 and loading verified IPO images.');
     try {
       if (!preparedMachineAssets) {
@@ -368,7 +423,7 @@ if (root) {
       );
       log('Verified separate IPO_Boot_ROM and IPO_Firmware BIOS images.');
       log(`Attached disk-installed.img as the single primary disk (${Math.round(osDisk.byteLength / (1024 * 1024))} MiB), with IPO_FS and applications pre-installed.`);
-      setStatus(labels.starting ?? 'Starting v86…');
+      setStatus(labels.starting ?? 'Starting v86…', 'working');
       osBooted = false;
 
       const runtimeUrl = new URL(`${base}emulator/libv86.mjs`, window.location.href).href;
@@ -397,7 +452,7 @@ if (root) {
           log(line);
           if (line.includes(osReadyMarker)) {
             osBooted = true;
-            setStatus(labels.booted ?? 'IPO_OS booted successfully.');
+            setStatus(labels.booted ?? 'IPO_OS booted successfully.', 'ready');
           }
           serialLine = '';
         }
@@ -424,12 +479,12 @@ if (root) {
       }, 1000);
       if (progressWrap) progressWrap.hidden = true;
       log('Disk changes are automatically saved to this browser.');
-      setStatus(osBooted ? (labels.booted ?? 'IPO_OS booted successfully.') : (labels.running ?? 'v86 started'));
+      setStatus(osBooted ? (labels.booted ?? 'IPO_OS booted successfully.') : (labels.running ?? 'v86 started'), osBooted ? 'ready' : 'working');
       log('v86 started with the IPO_Boot_ROM. Check serial output for the boot result.');
     } catch (error) {
       console.error('[v86] Startup failed:', error);
       log(`Startup failed: ${String(error)}`);
-      setStatus(`${labels.error ?? 'Error'}: ${String(error)}`);
+      setStatus(`${labels.error ?? 'Error'}: ${String(error)}`, 'error');
       await teardown();
     }
   };
@@ -440,7 +495,7 @@ if (root) {
     restartInProgress = true;
     restartButton.disabled = true;
     if (startButton) startButton.disabled = true;
-    setStatus(labels.restarting ?? 'Restarting the virtual machine…');
+    setStatus(labels.restarting ?? 'Restarting the virtual machine…', 'working');
     log('Saving disk changes and starting a fresh virtual machine.');
     void (async () => {
       try {
@@ -452,7 +507,7 @@ if (root) {
       } catch (error) {
       console.error('[v86] Restart failed:', error);
       log(`Restart failed: ${String(error)}`);
-      setStatus(`${labels.error ?? 'Error'}: ${String(error)}`);
+      setStatus(`${labels.error ?? 'Error'}: ${String(error)}`, 'error');
       setButtonState(Boolean(emulator));
       } finally {
       restartInProgress = false;

@@ -18,9 +18,9 @@ Storage in IPO_OS is managed through a Virtual File System (VFS) layer backed by
 
 ---
 
-## 📑 Superblock Specification (LBA 2048)
+## 📑 Superblock Specification (LBA 4096)
 
-The filesystem begins with a 64-byte superblock header located at LBA 2048:
+The filesystem begins with a 104-byte superblock header (`struct ipo_superblock`) located at LBA 4096:
 
 <SharedStruct id="ipo_superblock" />
 
@@ -53,12 +53,14 @@ Directories in `IPO_FS` are regular files whose payload consists of linear array
 
 ```c
 struct ipo_dir_entry {
-    uint32_t inode;       /* Target inode index */
+    uint32_t inode;       /* Lower 32 bits of 56-bit target inode index */
     uint32_t rec_len;     /* Total record byte length (including padding) */
-    uint32_t name_len;    /* Filename length in bytes (up to 64 bytes) */
+    uint32_t name_len;    /* Dynamic filename length in bytes */
     uint8_t  type;        /* 0x1 = Directory, 0x2 = Regular File */
-    uint8_t  reserved[3];
-    /* char name[] follows immediately */
+    uint8_t  inode_hi0;   /* Inode bits 32..39 */
+    uint8_t  inode_hi1;   /* Inode bits 40..47 */
+    uint8_t  inode_hi2;   /* Inode bits 48..55 */
+    /* char name[] + padding follow immediately */
 };
 ```
 
@@ -76,23 +78,25 @@ Beneath `IPO_FS` sits a generic block storage stack built with dynamically growi
 
 The **Storage Pool** subsystem (`src/kernel/storage/storage_pool.c`, `src/include/storage/storage_pool.h`) aggregates one or more block devices (`ata0`, `ata1`, ...) into a unified linear logical volume (**Spanned JBOD**) protected by redundant superblocks and a Write-Ahead Logging (WAL) transaction journal:
 
-### 1. On-Disk Pool Metadata Layout (LBA 2030–2039)
-Pool metadata is stored in the reserved sectors immediately preceding the `IPO_FS` partition (`LBA 2048`):
+### 1. On-Disk Pool Metadata Layout (LBA 4078–4095)
+Pool metadata is stored in the reserved sectors immediately preceding the `IPO_FS` partition (`LBA 4096`):
 
 | LBA Sectors | Size | Structure | Purpose |
 | :--- | :--- | :--- | :--- |
-| **`LBA 2030`** | 512 B (1 sector) | `storage_pool_raw_sb_t` | **Primary Pool Superblock** (`magic = 0x504F4F4C` `'POOL'`, Version 2, CRC32 checksum, flexible `members[]` array) |
-| **`LBA 2031–2038`** | 4 KB (8 sectors) | `storage_raw_disk_tx_entry_t[64]` | **Write-Ahead Logging (WAL) Journal**: 64 entries of 64 bytes (`magic = 0x54584E4C` `'TXNL'`, states `INIT` → `PENDING` → `COMMITTED`) |
-| **`LBA 2039`** | 512 B (1 sector) | `storage_pool_raw_sb_t` | **Backup Pool Superblock** for automatic failover and recovery if LBA 2030 is corrupted |
+| **`LBA 4078`** | 512 B (1 sector) | `storage_pool_raw_sb_t` | **Primary Pool Superblock** (`magic = 0x504F4F4C` `'POOL'`, Version 2, CRC32 checksum, flexible `members[]` array) |
+| **`LBA 4079–4086`** | 4 KB (8 sectors) | `storage_raw_disk_tx_entry_t[64]` | **Write-Ahead Logging (WAL) Journal**: 64 entries of 64 bytes (`magic = 0x54584E4C` `'TXNL'`, states `INIT` → `PENDING` → `COMMITTED`) |
+| **`LBA 4087`** | 512 B (1 sector) | `storage_pool_raw_sb_t` | **Backup Pool Superblock** for automatic failover and recovery if LBA 4078 is corrupted |
+| **`LBA 4088–4094`** | 3.5 KB (7 sectors) | `XTMB` | **Extended Pool Members Table** (`STORAGE_POOL_EXT_MEMBERS_LBA`) |
+| **`LBA 4095`** | 512 B (1 sector) | `storage_pool_raw_sb_t` | **Backup Extended Members Sector** (`STORAGE_POOL_BACKUP_EXT_LBA`) |
 
 <SharedStruct id="storage_pool_raw_sb" />
 
 ### 2. Write-Ahead Logging (WAL) & Crash Recovery
-Every block write through `storage_pool_write_blocks()` is bracketed by an atomic WAL journal transaction (LBA 2031–2038):
+Every block write through `storage_pool_write_blocks()` is bracketed by an atomic WAL journal transaction (LBA 4079–4086):
 1. A 64-byte `storage_raw_disk_tx_entry_t` record is written with a monotonic `seq_id`, timestamp, target `start_lba`, `sector_count`, member index, and CRC32 in state `STORAGE_TX_PENDING`.
 2. The payload blocks are written to the underlying member disk.
 3. The WAL entry is updated to `STORAGE_TX_COMMITTED`, the superblock `generation` counter is incremented, and the device is flushed.
-4. During boot or `storage_pool_recover()`, the kernel validates the primary superblock CRC32 (failing over to LBA 2039 if needed) and scans the WAL journal, automatically rolling back any interrupted `PENDING` transactions.
+4. During boot or `storage_pool_recover()`, the kernel validates the primary superblock CRC32 (failing over to LBA 4087 if needed) and scans the WAL journal, automatically rolling back any interrupted `PENDING` transactions.
 
 <SharedStruct id="storage_raw_disk_tx_entry" />
 
@@ -109,3 +113,4 @@ storage recover                 # Restore superblock from backup and replay/abor
 storage save                    # Force immediate synchronization of pool metadata to disk
 ```
 
+> **Multi-Block Extent Allocation & Batch Writes:** `IPO_FS` allocates contiguous multi-block extents and performs batched block writes, while arbitrary storage-pool/directory capacity limits have been eliminated.

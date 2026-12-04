@@ -1,7 +1,7 @@
 {
   "ipo_superblock": {
-    "title": "Структура суперблоку IPO_FS (LBA 2048)",
-    "totalSize": "104 байти (заголовок 512-байтного блоку LBA 2048)",
+    "title": "Структура суперблоку IPO_FS (LBA 4096)",
+    "totalSize": "104 байти (заголовок 512-байтного блоку LBA 4096)",
     "fields": {
       "magic": "Сигнатура файлової системи (\"IPO_FS\\0\\0\")",
       "fs_size_blocks": "Загальна кількість 512-байтних блоків у пулі",
@@ -43,7 +43,7 @@
     }
   },
   "storage_pool_raw_sb": {
-    "title": "Суперблок Storage Pool (storage_pool_raw_sb_t, LBA 2030 та 2039)",
+    "title": "Суперблок Storage Pool (storage_pool_raw_sb_t, LBA 4078 та 4087)",
     "totalSize": "512 байтів (68 Б заголовок + динамічний members[] + CRC32)",
     "fields": {
       "magic": "Сигнатура пулу (0x504F4F4C \"POOL\")",
@@ -61,7 +61,7 @@
     }
   },
   "storage_raw_disk_tx_entry": {
-    "title": "Запис WAL-журналу Storage Pool (LBA 2031–2038)",
+    "title": "Запис WAL-журналу Storage Pool (LBA 4079–4086)",
     "totalSize": "64 байти (8 записів на сектор)",
     "fields": {
       "magic": "Сигнатура запису журналу (0x54584E4C \"TXNL\")",
@@ -77,18 +77,18 @@
     }
   },
   "kmod_header": {
-    "title": "Дескриптор модуля ядра (kmod_t / .kmd PIC)",
-    "totalSize": "72 Б заголовок / динамічна структура kmod_t",
+    "title": "Дескриптор релокованого модуля ядра (kmod_t / .kmd)",
+    "totalSize": "48 байтів (kmod_t) + 24 байти (kmod_init_meta_t), src/include/kernel/kmod.h",
     "fields": {
       "id": "Унікальний ID модуля",
       "name": "Динамічний рядок імені модуля",
       "author": "Динамічний рядок автора",
       "description": "Динамічний опис модуля",
-      "flags": "Прапори (BUILTIN, LOADED, ACTIVE, PERM)",
+      "flags": "Прапори стану (KMOD_FLAG_BUILTIN, KMOD_FLAG_LOADED, KMOD_FLAG_ACTIVE)",
       "image_base": "Віртуальна база образу .kmd у ядрі",
       "image_size": "Розмір модуля в байтах",
-      "init": "Вказівник на int (*init)(void)",
-      "cleanup": "Вказівник на void (*cleanup)(void)",
+      "init": "Вказівник на точку входу (kmod_entry_fn_t(resolve_sym, &meta))",
+      "cleanup": "Вказівник на деструктор вивантаження (int (*cleanup)(void))",
       "ref_count": "Лічильник посилань залежностей",
       "next": "Наступний модуль у списку ядра",
       "resolve_sym_metadata": "Хук розв'язання динамічних символів"

@@ -18,13 +18,13 @@ The standalone Python utility `tools/disk_editor.py` allows offline manipulation
 
 ```bash
 # 1. Put compiled binary into the /applications directory
-python3 tools/disk_editor.py put hello.bin /applications/hello.bin
+python3 tools/disk_editor.py put hello.bin /applications/hello
 
 # 2. Inspect directory contents
 python3 tools/disk_editor.py ls /applications
 
 # 3. View file contents
-python3 tools/disk_editor.py cat /applications/hello.bin
+python3 tools/disk_editor.py cat /applications/hello
 ```
 
 ---
@@ -38,10 +38,11 @@ python3 tools/disk_editor.py cat /applications/hello.bin
 ./load_to_disk.sh /path/to/disk.img
 
 # Або безпосередньо через Python з автоматичним форматуванням:
-python3 tools/load_applications.py --disk /path/to/disk.img --format
+make format-disk DISK=/path/to/disk.img
+python3 tools/load_applications.py --disk /path/to/disk.img --start-lba 4096
 ```
 
-Утиліта `load_applications.py` автоматично перевіряє наявність суперблока `IPO_FS`. Якщо диск не розмічений, вона форматує розділ зі зміщенням LBA 2048 перед розгортанням каталогів `/applications`, `/lib`, `/include` та `/fonts`.
+Утиліта `load_applications.py` працює з уже відформатованим розділом `IPO_FS` на **LBA 4096** (`--format` вимкнено — спершу запустіть `make format-disk DISK=...`), підтримує `--with-firefox`/`--no-firefox` і багатоблокові кошики хешів при завантаженні `/applications`, `/drivers`, `/lib`, `/include`, `/data` та `/fonts`.
 
 ---
 

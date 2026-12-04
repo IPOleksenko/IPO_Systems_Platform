@@ -7,7 +7,7 @@ import Callout from '../../../components/Callout.astro';
 
 # Diagnostics & Hardware Failures
 
-On physical motherboards, failures may appear as a black screen or a halted boot. The current code emits only `0x12` and `0x13` as normal Port `0x80` progress markers; the error constants listed below are not necessarily emitted.
+On physical motherboards, failures may appear as a black screen or a halted boot. Current boot stages emit `0x12`, `0x13`, `0x15`, `0x16`, `0x1F`, and `0x2E` to Port `0x80`.
 
 ---
 
@@ -38,3 +38,7 @@ When troubleshooting custom boards:
 - **Pin 6 (CLK - Clock):** Should exhibit active square wave clock bursts (typically 20 MHz to 50 MHz).
 - **Pin 5 (DI / MOSI):** Carries the standard SPI Read command (`0x03` or Fast Read `0x0B`).
 - **Pin 2 (DO / MISO):** Carries the byte data returned by the SPI Flash chip to the chipset.
+
+
+### 3. 16-bit Real Mode Fallback (`8086`/`80286`)
+On pre-386 CPUs where `FLAGS` bits 12–15 remain fixed, `src/init.asm` bypasses CAR and 32-bit `romstage` via `boot_16bit_fallback` (setting `SCRATCH_CPU_BITS = 16` and assuming 1 MiB conventional RAM) before transferring to `IPO_Firmware` (`fw_16bit_mode`).

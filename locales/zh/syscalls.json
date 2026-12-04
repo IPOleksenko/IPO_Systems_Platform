@@ -1215,6 +1215,10 @@
     "description": "修改 page protection flags (PROT_READ/WRITE/EXEC) on mapped range.",
     "return": "成功返回 0，失败返回负错误码"
   },
+  "IPO_SYSCALL_POSIX_ENTER64": {
+    "description": "通过 posix.kmd 将 64 位 POSIX/ELF64 线程切换至 Long Mode 执行上下文。",
+    "return": "成功返回 0 或退出状态，失败返回负错误码"
+  },
   "IPO_SYSCALL_EXIT": {
     "description": "终止调用进程，释放内存并切换上下文。",
     "return": "不返回（进程上下文被销毁）"

@@ -9,7 +9,7 @@
       "firmware": "IPO_Firmware (Динамічний AP SMP, IVT, ACPI, PCI 0..7, шини зберігання)",
       "contract_3": "Контракт 3 (CS:IP 0x0000:7C00, DL=ID диска)",
       "kernel": "Ядро IPO_OS (Long Mode + 32-bit fallback, SMP, VFS/IPO_FS, VirGL/HDR)",
-      "syscall_gate": "Шлюз системних викликів (int 0x80, 305 викликів ОС та мережі)",
+      "syscall_gate": "Шлюз системних викликів (int 0x80, 306 викликів ОС та мережі)",
       "userland": "Простір користувача (0x800000 ELF, кучі 0x10000000+, /drivers/*, WM)"
     }
   },
@@ -72,24 +72,24 @@
   },
   "syscall_pipeline": {
     "title": "Конвеєр системних викликів (int 0x80)",
-    "caption": "Перехід Ring 3 -> Ring 0 для 305 системних викликів ОС та мережевого KMD.",
+    "caption": "Перехід Ring 3 -> Ring 0 для 306 системних викликів ОС та мережевого KMD.",
     "labels": {
       "app_call": "Програма викликає C-обгортку (libc / libapp_api)",
       "trap_gate": "Інструкція 'int 0x80' спрацьовує через шлюз DPL=3",
       "ring_switch": "Апаратний перехід Ring 3 -> Ring 0 зі збереженням регістрів",
-      "dispatcher": "Диспетчер перевіряє 305 зареєстрованих/динамічних викликів",
+      "dispatcher": "Диспетчер перевіряє 306 зареєстрованих/динамічних викликів",
       "return_ring": "Виконання підсистеми / KMD, повернення EAX/RAX через iret"
     }
   },
   "fs_layout": {
     "title": "Дискова структура 64-бітної динамічної IPO_FS",
-    "caption": "Розмітка пулу з WAL (LBA 2030..2039), 104 Б суперблоком (LBA 2048), картами та деревом чанків інодів.",
+    "caption": "Розмітка пулу з WAL (LBA 4078..4095), 104 Б суперблоком (LBA 4096), картами та деревом чанків інодів.",
     "labels": {
       "mbr_title": "MBR / Ядро + WAL",
-      "mbr_lba": "LBA 0..2047",
-      "wal_lba": "Pool SB 2030/2039, WAL 2031..2038",
+      "mbr_lba": "LBA 0..4095",
+      "wal_lba": "Pool SB 4078/4087, WAL 4079..4086",
       "superblock_title": "Суперблок",
-      "superblock_lba": "LBA 2048 (104 Б)",
+      "superblock_lba": "LBA 4096 (104 Б)",
       "bitmap_title": "Бітові карти",
       "bitmap_desc": "Іноди + Блоки",
       "inode_table_title": "Таблиця інодів",
@@ -136,14 +136,14 @@
   },
   "net_stack": {
     "title": "Модульний мережевий стек IPO_OS (/drivers/rtl8139 KMD)",
-    "caption": "Стек від RTL8139 / E1000 / VirtIO-Net через Ethernet/ARP/IPv4/ICMP/UDP/TCP/DHCP/DNS до BSD-сокетів (0x12000+).",
+    "caption": "Стек від RTL8139 / E1000 / VirtIO-Net через Ethernet/ARP/IPv4/ICMP/UDP/TCP/DHCP/DNS до BSD-сокетів (0x1090+).",
     "labels": {
       "nic_driver": "Мульти-NIC драйвер (RTL8139 / Intel E1000 / VirtIO-Net DMA)",
       "ethernet_l2": "Кадри Ethernet II L2 та універсальний хаб каналів (eth0)",
       "arp_layer": "Динамічний кеш ARP і визначення MAC-адрес",
       "ipv4_l3": "Рівень IPv4, маршрутизація, контрольні суми та ICMP Ping",
       "transport_l4": "UDP, автомат TCP RFC 793/9293, клієнти DHCP і DNS",
-      "socket_api": "Сумісний BSD Socket API (виклики 0x12000–0x1200F)"
+      "socket_api": "Сумісний BSD Socket API (виклики 0x1090–0x109F)"
     }
   },
   "vertical_platform_stack": {
@@ -156,7 +156,7 @@
       "firmware": "IPO_Firmware (Динамічний AP SMP, IVT, ACPI, PCI 0..7, шини зберігання)",
       "contract_3": "Контракт 3 (CS:IP 0x0000:7C00, DL=ID диска)",
       "kernel": "Ядро IPO_OS (Long Mode + 32-bit fallback, SMP, VFS/IPO_FS, VirGL/HDR)",
-      "syscall_gate": "Шлюз системних викликів (int 0x80, 305 викликів ОС та мережі)",
+      "syscall_gate": "Шлюз системних викликів (int 0x80, 306 викликів ОС та мережі)",
       "userland": "Простір користувача (0x800000 ELF, кучі 0x10000000+, /drivers/*, WM)"
     }
   },
@@ -290,7 +290,7 @@
       "irq_12": "IRQ 14/15: ATA / AHCI / VirtIO-Blk",
       "irq_ipi": "LAPIC IPI 0xE0 (Усі ядра)",
       "traps_title": "Системні виклики",
-      "trap_80": "int 0x80 (305 викликів)",
+      "trap_80": "int 0x80 (306 викликів)",
       "ring0_handlers": "Диспетчер Ring 0 + підписки драйверів (0x1160..0x1165)",
       "eoi_text": "EOI (PIC 0x20 / LAPIC 0xB0)",
       "iret_text": "iret / iretq у контекст потоку"

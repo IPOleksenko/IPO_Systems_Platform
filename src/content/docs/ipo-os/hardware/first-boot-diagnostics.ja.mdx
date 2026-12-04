@@ -15,7 +15,7 @@ Upon switching on power to your assembled system, hardware diagnostics provide i
 1. **電源とファン:** 電源ボタンを押すと、PSU ファンと CPU クーラーが直ちに回転を開始します。
 2. **マザーボード スピーカー (Speaker):** ハードウェア POST により 1〜3 秒以内に短いビープ音が 1 回鳴り、カーネルのドライバー初期化完了時に PC スピーカーから 4 音のメロディ (C6-E6-G6-C7) が再生されます。
 3. **ディスプレイ出力:** モニターがスタンバイから復帰し、VGA 80x25 テキスト モード (モード 03h) に切り替わります。
-4. **シリアル出力:** COM1 (`0x3F8`) ポートから、**115200 ボー、8N1** でカーネル診断ログが出力されます (`[mount] success at lba 2048...`、`[driver] registered...`、`[system_state] transition...`)。
+4. **シリアル出力:** COM1 (`0x3F8`) ポートから、**115200 ボー、8N1** でカーネル診断ログが出力されます (`[mount] success at lba 4096...`、`[driver] registered...`、`[system_state] transition...`)。
 5. **画面ヘッダーとシェル プロンプト:** 最上部のステータス行 (0行目) に、左側に `IPO_OS`、右側に `Created by IPOleksenko` がライトグリーンで表示され、アクティブな言語が表示されます。その下にウェルカム メッセージと対話型プロンプトが表示されます：
    ```text
    Type "help" or "?" on the keyboard to view commands, shortcuts, and OS features.

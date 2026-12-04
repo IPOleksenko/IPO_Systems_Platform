@@ -35,7 +35,8 @@ On modern processors, external physical DRAM requires extensive initialization t
 
 With an operational stack in CAR, IPO_Boot_ROM reports the CPU identity, discovers the host bridge, and initializes memory:
 
-1. **CPU and Host Bridge Identification:**
+1. **CPU Bitness Detection (16/32/64-bit) & Host Bridge Identification:**
+   - Before running 32-bit code, `src/init.asm` probes `FLAGS` bits 12–15: on pre-386 16-bit CPUs (`8086`/`80286`), enters `boot_16bit_fallback` (`SCRATCH_CPU_BITS = 16` at `0x051E`, 1 MiB assumed RAM). On 32/64-bit CPUs, probes `CPUID` (`0x80000001:EDX[29]` LM) into `CAR_CPU_BITS` (`0x0016`), `CAR_HAS_LM` (`0x0017`), `HO_OFF_CPU_BITS = 36`, `HO_OFF_HAS_LM = 37`, and `SCRATCH_CPU_BITS` (`32` or `64`).
    - Reads the CPU brand string through CPUID (falling back to the vendor string when extended brand leaves are unavailable).
    - Reads and reports the host bridge Vendor ID, Device ID, and revision from PCI Bus 0, Device 0, Function 0 (`0x0CF8` / `0x0CFC`) without a hardcoded ID lookup table.
    - Example IDs include `0x8086:0x1237` (Intel i440FX) and `0x8086:0x29C0` (Intel Q35).
@@ -54,7 +55,7 @@ After DRAM initialization:
 3. **Set the handover stack:** The handover state uses `SS:SP = 0x0000:0x7C00`.
 4. **Teardown CAR:** Disable variable MTRR 0 and execute `wbinvd` (Write-Back and Invalidate Cache).
 5. **Configure PAM for read-only shadow access:** Set `WE = 0` and `RE = 1`; the current code does not read back the register to verify this state.
-6. **Handover Jump:** Validate header magic `'IPO_Firmware'` (`0x4F504920 ('IPO_Firmware' 12B)`) at `0xF000:0000` and execute far jump to entry point:
+6. **Handover Jump:** Validate header magic `'IPO_Firmware'` (`12-byte `"IPO_Firmware"` (`0x5F4F5049` `"IPO_"` prefix)`) at `0xF000:0000` and execute far jump to entry point:
 ```asm
 jmp 0xF000:000C       ; Enter IPO_Firmware (Contract 2)
 ```

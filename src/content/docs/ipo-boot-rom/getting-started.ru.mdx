@@ -37,9 +37,10 @@ make all
 
 Сценарий компилирует:
 - `src/reset.asm` (16 байт, строго по смещению `0xFFFFFFF0`)
-- `src/car.asm` (настройка Cache-as-RAM через MTRR)
-- `src/host_bridge.asm` (динамическое определение CPU и Host Bridge, настройка и блокировка теневой памяти PAM)
-- `src/mrc.asm` (определение объема DRAM по расширенным параметрам CMOS, резервное значение 64 МБ и настройка регистров DRAM в Host Bridge)
+- `src/init.asm` (проверка `FLAGS` для 16-битных ЦП / `boot_16bit_fallback`, `SCRATCH_CPU_BITS = 0x051E` и базовая инициализация)
+- `src/car.asm` (настройка 32 КиБ Cache-as-RAM через MTRR и безопасный `.car_bypass`)
+- `src/lpc_early.asm` (раннее декодирование LPC/ISA и настройка Super I/O COM1)
+- `src/romstage.c` / `src/romstage_mrc.c` (32-битный XIP C-этап, определение `EDX[29]` LM и контроллер DRAM)
 - `src/payload_call.asm` (валидация сигнатуры прошивки 'IPO' и переход по Контракту 2)
 
 Результат сборки: `build/bootrom.bin` (настраиваемый размер через `FLASH_SIZE`, по умолчанию 4 МБ / 4 194 304 байт) и промежуточные файлы в `build/.bin/`.
@@ -48,11 +49,11 @@ make all
 
 ## 🧩 Формирование единого образа для SPI Flash
 
-По умолчанию команда `make` генерирует `build/bootrom.bin` с размером Flash 4 МБ. `FLASH_SIZE` должен быть не менее 64 КиБ и кратен 16 байтам; размер полезной нагрузки прошивки ограничен 32 КиБ. Для интеграции внешнего бинарника прошивки передайте `FIRMWARE=path/to/firmware.bin`:
+По умолчанию команда `make` генерирует `build/bootrom.bin` с размером Flash 4 МБ. С 32-битным XIP `romstage` `FLASH_SIZE` должен быть не менее 128 КиБ (IEC-суффикс: `128KiB`..`16MiB`); слот банка прошивки вмещает 56 КиБ (до 65 520 Б в расширенном режиме). Для интеграции внешнего бинарника прошивки передайте `FIRMWARE=path/to/firmware.bin`:
 
 ```bash
 # Сборка 4 МБ Boot ROM со встроенной полезной нагрузкой прошивки
-make FIRMWARE=../IPO_Firmware/build/.bin/firmware.bin FLASH_SIZE=4MiBiB
+make FIRMWARE=../IPO_Firmware/build/.bin/firmware.bin FLASH_SIZE=4MiB
 ```
 
 ```
@@ -61,8 +62,8 @@ make FIRMWARE=../IPO_Firmware/build/.bin/firmware.bin FLASH_SIZE=4MiBiB
            | Свободная / Зарезервированная область (3968 КБ)   |
 0x003F0000 +---------------------------------------------------+
            | IPO_Firmware Bank Slot (56 KiB, offset -64 KiB)   |
-0x003FE000 +---------------------------------------------------+ +---------------------------------------------------+
-           | Код инициализации IPO_Boot_ROM (32 КБ)            |
+0x003FE000 +---------------------------------------------------+
+           | Код инициализации IPO_Boot_ROM (8 КиБ, смещение -8 КиБ)   |
 0x003FFFF0 | Инструкция JMP вектора сброса (16 байт)           |
 0x00400000 +---------------------------------------------------+
 ```

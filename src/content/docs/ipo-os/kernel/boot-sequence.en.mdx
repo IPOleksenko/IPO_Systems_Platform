@@ -31,7 +31,7 @@ The transition from cold hardware power-on to the interactive kernel shell occur
 
 ### 3. MBR Bootloader Execution (`src/boot/boot.asm` at `0x7C00`)
 1. The firmware issues a far jump to `0x0000:7C00` with `DL` set to the boot drive ID (`0x80`).
-2. The `boot.asm` loader (446 bytes of code + 64-byte MBR Partition Table containing partition `0x83` at LBA 2048) sets up a real-mode stack (`0x7C00`), verifies `INT 13h, AH=41h` extensions, and reads the kernel binary (`KERNEL_TOTAL_SECTORS` starting at LBA 1) in 64-sector (32 KB) DAP chunks (`INT 13h, AH=42h`) into physical memory starting at `0x100000`.
+2. The `boot.asm` loader (446 bytes of code + Protective MBR `0xEE` / GPT `LBA 1..33`, reserving `LBA 4096+` for `IPO_FS` and capping unified `IPO_OS.bin` at `4078` sectors) sets up a real-mode stack (`0x7C00`), verifies `INT 13h, AH=41h` extensions, and reads the kernel binary (`KERNEL_TOTAL_SECTORS` starting at LBA 34 after the 33-sector GPT gap) in 64-sector (32 KB) DAP chunks (`INT 13h, AH=42h`) into physical memory starting at `0x100000`.
 3. Next, `boot.asm` queries the BIOS memory map (`INT 15h, EAX=0xE820`, with fallback to `AX=0xE801`), writing 20-byte descriptors at `0x6000` and the `e820_map_header_t` header at `0x8FE0`–`0x8FF7`.
 
 ### 4. Transition to 32-bit Protected Mode
@@ -50,10 +50,10 @@ The transition from cold hardware power-on to the interactive kernel shell occur
 1. Control transfers to `_start` in `src/kernel/entry32.asm`, which sets up the `0x500000` kernel stack, writes `'K'` to `0xB8000`, and calls `kmain()` (`src/kernel/kernel32.c`).
 2. The kernel executes initialization routines in strict dependency order:
    - Initializes the VGA console (`terminal_initialize()`) and UART COM1 debug serial port (`serial_init()`).
-   - Initializes the 64 MB kernel heap (`kmalloc_init()`, `0x04000000`–`0x04FFFFFF`) and the BIOS E820 Physical Memory Map Manager (`memory_map_init()`, parsing the header at `0x8FE0` and entries at `0x6000`).
+   - Initializes the 64 MB kernel heap (`kmalloc_init()`, `0x04000000`–`0x07FFFFFF`) and the BIOS E820 Physical Memory Map Manager (`memory_map_init()`, parsing the header at `0x8FE0` and entries at `0x6000`).
    - Initializes keyboard layouts, the runtime driver subsystem (`driver_init()`), shared system variables (`sysvar_init()`), process table (`process_init()`), and asynchronous worker scheduler (`async_init()`).
    - Installs the 256-gate Interrupt Descriptor Table (`syscall_init()`) with CPU exception handlers (`0x00`–`0x1F`) and system call vector `0x80`.
    - Initializes **Symmetric Multiprocessing (`smp_init()`)**: enables the Local APIC (`0xFEE00000`), parses ACPI MADT / Intel MP tables, installs the AP trampoline at `0x8000`, and wakes Application Processors (APs) via `INIT-SIPI-SIPI`.
-   - Initializes the generic block device layer (`block_dev_init()`), ATA PIO driver (`ata_init()`), MBR/GPT partition scanner (`partition_scan()`), and **persistent Multi-Disk Storage Pool (`storage_pool_init()`)** with primary/backup superblock verification (LBA 2030/2039) and Write-Ahead Logging (WAL) recovery (LBA 2031–2038).
-   - Initializes the **Dynamic Kernel Module Loader (`kmod_init()`)** with ~1,700 exported kernel symbols and the **Unified Hardware Device Registry (`device_init()`)** (enumerating PCI, ISA, IDE, USB, CPU, and Memory nodes).
+   - Initializes the generic block device layer (`block_dev_init()`), ATA PIO driver (`ata_init()`), MBR/GPT partition scanner (`partition_scan()`), and **persistent Multi-Disk Storage Pool (`storage_pool_init()`)** with primary/backup superblock verification (LBA 4078/4087) and Write-Ahead Logging (WAL) recovery (LBA 4079–4086).
+   - Initializes the **Dynamic Kernel Module Loader (`kmod_init()`)** with 3,436 exported kernel symbols and the **Unified Hardware Device Registry (`device_init()`)** (enumerating PCI, ISA, IDE, USB, CPU, and Memory nodes).
    - Mounts the root `IPO_FS` filesystem (`ipo_fs_init()`, `ensure_fs_mounted()`), loads fonts and keymaps, initializes the TCP/IP stack (`net_init()`), and enters the main polling loop (`timer_tick()`, `async_scheduler_tick()`, `net_poll()`, `terminal_console()`, and background COM1 serial command execution via `terminal_poll_serial_commands()`).

@@ -32,7 +32,7 @@ The physical memory map and total usable RAM are detected by the MBR bootloader 
 - `memory_map_init()` parses all E820 regions (`E820_RAM`, `E820_RESERVED`, `E820_ACPI`, `E820_NVS`, `E820_BADMEM`) into a dynamically growing array, reserves the first 64 MB of the `0x04000000` region for `kmalloc`, allocates contiguous physical blocks in PMM `0x08000000`–`0x0FFFFFFF` via `memory_map_alloc()`, and exposes system-wide telemetry via `free` and `hardware memory`.
 
 ### 2. Kernel Heap Allocator (`src/kernel/mm/kmalloc.c`)
-The kernel heap spans physical addresses `0x04000000` (64 MiB) to `0x08000000` (128 MiB) with a capacity of **64 MB** (`KMALLOC_HEAP_SIZE = 0x04000000`), protected by the SMP spinlock `s_kmalloc_lock`:
+The kernel heap spans physical addresses `0x04000000` (64 MiB) to `0x08000000` (128 MiB) with a capacity of **64 MB** (`KMALLOC_HEAP_SIZE = kmalloc_get_heap_capacity()`, up to 64 MiB at `0x04000000`–`0x08000000` + PMM overflow), protected by the SMP spinlock `s_kmalloc_lock`:
 - Each allocated block has a 16-byte boundary-tag header `kmalloc_block_t` containing validation magic `0xDEADBEEF` (allocated) or `0xDEADC0DE` (freed).
 - Provides `kmalloc()`, `kcalloc()`, `krealloc()`, and `kfree()`, automatically running `kmalloc_coalesce_and_shrink()` to merge contiguous free blocks and lower the heap watermark.
 

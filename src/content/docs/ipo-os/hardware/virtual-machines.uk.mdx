@@ -63,4 +63,4 @@ mouse: enabled=1, type=ps2
      ```
    - Attach `IPO_OS.vdi` as Primary Master.
 3. **Мережевий адаптер:**
-   - Тип адаптера: **Realtek RTL8139** (PCI ID `0x10EC:0x8139`). Примітка: PCnet та Intel PRO/1000 ядром не підтримуються.
+   - Тип адаптера: **Realtek RTL8139** (`0x10EC:0x8139`), **Intel E1000 / PRO/1000** або **VirtIO-Net** (підтримуються через `/drivers/rtl8139`). Примітка: AMD PCnet ядром не підтримується.

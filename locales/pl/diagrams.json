@@ -51,7 +51,7 @@
       "prot_mode": "Przejście do 32-bitowego trybu chronionego (załadowano GDT, CR0 PE=1)",
       "kernel_load": "Załadowanie jądra ELF32 pod fizyczny adres 0x10000",
       "mm_init": "PMM (0x08000000+), Dynamic kmalloc (0x04000000+) & User Heaps (0x10000000+)",
-      "fs_mount": "Montowanie głównego systemu plików (partycja IPO_FS od LBA 2048)",
+      "fs_mount": "Montowanie głównego systemu plików (partycja IPO_FS od LBA 4096)",
       "drivers_init": "Warstwa blokowa, ATA, Storage Pool + WAL, KMOD i rejestr urządzeń",
       "launch_shell": "Uruchomienie interaktywnego terminala i konsoli szeregowej"
     }
@@ -72,7 +72,7 @@
   },
   "syscall_pipeline": {
     "title": "Potok Wywołań Systemowych (int 0x80)",
-    "caption": "Przejście Ring 3 -> Ring 0 dla 305 wywołań jądra i KMD sieci.",
+    "caption": "Przejście Ring 3 -> Ring 0 dla 306 wywołań jądra i KMD sieci.",
     "labels": {
       "app_call": "Application executes ipo_syscall(num, argc, argv)",
       "trap_gate": "Assembly 'int 0x80' triggers CPU Software Interrupt Gate",
@@ -83,13 +83,13 @@
   },
   "fs_layout": {
     "title": "Struktura Dyskowa 64-bitowego Dynamicznego IPO_FS",
-    "caption": "Układ puli z dziennikiem WAL (LBA 2030..2039), 104 B superblokiem (LBA 2048) i dynamicznymi fragmentami.",
+    "caption": "Układ puli z dziennikiem WAL (LBA 4078..4095), 104 B superblokiem (LBA 4096) i dynamicznymi fragmentami.",
     "labels": {
       "mbr_title": "MBR / Pool+WAL",
-      "mbr_lba": "LBA 0..2047",
-      "wal_lba": "(WAL 2030..2039)",
+      "mbr_lba": "LBA 0..4095",
+      "wal_lba": "(Pool/WAL 4078..4095)",
       "superblock_title": "Superblok",
-      "superblock_lba": "LBA 2048",
+      "superblock_lba": "LBA 4096",
       "bitmap_title": "Mapy bitowe",
       "bitmap_desc": "Inody + bloki",
       "inode_table_title": "Tabela inodów",
@@ -156,7 +156,7 @@
       "firmware": "IPO_Firmware (Dynamic AP SMP, IVT, ACPI, PCI 0..7, Multi-Bus Storage)",
       "contract_3": "Contract 3 Przekazanie (CS:IP 0x0000:7C00, DL=Drive ID)",
       "kernel": "IPO_OS Kernel (Long Mode + 32-bit Fallback, SMP, VFS/IPO_FS, VirGL/HDR)",
-      "syscall_gate": "Syscall Gate (int 0x80, 305 OS + Net Calls)",
+      "syscall_gate": "Syscall Gate (int 0x80, 306 OS + Net Calls)",
       "userland": "Userspace (0x800000 ELF, 0x10000000+ Heaps, /drivers/*, WM Apps)"
     }
   },
@@ -290,7 +290,7 @@
       "irq_12": "IRQ 14/15: ATA / AHCI / VirtIO-Blk",
       "irq_ipi": "LAPIC IPI 0xE0 (All-Core Dispatch)",
       "traps_title": "Userland Syscall",
-      "trap_80": "int 0x80 (305 Calls)",
+      "trap_80": "int 0x80 (306 Calls)",
       "ring0_handlers": "Ring-0 ISR Dispatcher + Callback Subscriptions (0x1160..0x1165)",
       "eoi_text": "EOI (PIC 0x20 / LAPIC 0xB0)",
       "iret_text": "iret / iretq to Thread Context"

@@ -55,3 +55,7 @@ Offset      Size    Field               Content
 0x0010      4 B     rsdt_address        Physical pointer to RSDT table (SCRATCH_ACPI_BASE (below TOLUD))
 0x0014      44 B    reserved            Internal storage driver queues
 ```
+
+### Low-RAM Handoff Scratch Variables (`boot_constants.inc`)
+- **`SCRATCH_CPU_BITS` (`0x0000:051E`):** CPU bitness from Boot ROM (`16` -> `fw_16bit_mode`; `32`/`64` -> full PCI/ACPI/SMP path).
+- **`SCRATCH_ACPI_BASE` / `SCRATCH_CPU_COUNT`:** Dynamic ACPI RSDT/MADT base below TOLUD and discovered AP core count.

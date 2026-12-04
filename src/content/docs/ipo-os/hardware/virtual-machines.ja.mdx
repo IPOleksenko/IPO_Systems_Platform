@@ -63,4 +63,4 @@ mouse: enabled=1, type=ps2
      ```
    - Attach `IPO_OS.vdi` as Primary Master.
 3. **Network Adapter:**
-   - アダプター タイプ: **Realtek RTL8139** (PCI ID `0x10EC:0x8139`)。注: PCnet および Intel PRO/1000 はカーネルでサポートされていません。
+   - アダプター タイプ: **Realtek RTL8139** (`0x10EC:0x8139`)、**Intel E1000 / PRO/1000**、または **VirtIO-Net** (`/drivers/rtl8139` で対応)。注: AMD PCnet はサポートされていません。

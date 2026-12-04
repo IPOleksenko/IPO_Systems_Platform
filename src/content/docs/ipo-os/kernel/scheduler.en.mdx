@@ -50,12 +50,12 @@ Each process in IPO_OS is tracked by a kernel-managed `process_t` structure (`sr
 | **`binary_storage`**| `void *` | Dedicated backup storage buffer when swapped out |
 | **`data_offset`** | `uint32_t` | Offset where writable `.data` and `.bss` begin |
 | **`data_size`** | `uint32_t` | Size of writable data to preserve |
-| **`stack_base`** | `void *` | Allocated process stack memory (256 KB initial) |
+| **`stack_base`** | `void *` | Guard-paged virtual stack (16 KiB initial at `0xC0000000`, grows on `#PF`) |
 | **`stack_ptr`** | `uint32_t` | Saved `%esp` stack pointer during context switch |
 | **`exit_code`** | `int` | Returned termination exit code |
 | **`is_running`** | `uint8_t` | Flag indicating active execution |
 | **`waiting_for_input`**| `bool` | True when blocked waiting for keyboard keystrokes |
-| **`text_vram_backup`** | `uint16_t *` | Saved 80x25 text mode framebuffer for workspace switching |
+| **`text_vram_backup`** | `uint16_t *` | Dynamic text-mode framebuffer (`VGA_WIDTH × VGA_HEIGHT`) for workspace switching |
 | **`gfx_vram_backup` / `gfx_palette_backup`** | `uint8_t *` | Saved VGA graphics framebuffer and 256-color DAC palette (768 bytes) |
 | **`gfx_overlay_flags`** | `uint32_t` | VGA overlay visibility flags (`0x01` hide close button, `0x02` hide cursor) |
 | **`text_output_buf`** | `char *` | Self-expanding buffer capturing process text output (`len`/`cap`) |
@@ -119,3 +119,11 @@ On multi-core systems, the SMP subsystem (`src/kernel/arch/x86/smp.c`) extends s
 - Each secondary **Application Processor (AP)** runs on its own dedicated 16 KB stack (`cpu_info_t`) inside the `smp_ap_entry()` work loop.
 - The kernel can dispatch parallel workloads across all online cores simultaneously via `smp_broadcast_task(smp_task_fn_t fn, void *arg)`, waking idle cores immediately with cross-core interrupt **IPI `0xE0`** (`lapic_send_ipi`).
 - Shared kernel structures and the hardware device registry are protected across cores using atomic hardware spinlocks (`spinlock_acquire` / `spinlock_release` and `spinlock_irqsave` / `spinlock_irqrestore`).
+
+---
+
+## 🧵 Nested Batch Execution (`process_run_batch_ex`), Dynamic Trampoline Stack & SMP Isolation
+
+- **Heap-Copied Batch State & Growing Kernel Stack:** Nested `process_run_batch_ex()` copies process descriptors onto the kernel heap (`kmalloc`/`krealloc`) and executes on a **dynamically growing trampoline kernel stack**, preserving CPU register state across nested batches.
+- **SMP Batch Preemption & Thread-Exit Safety:** Secondary APs are safely preempted/synchronized during active batch orchestration to eliminate SMP deadlocks and thread-exit races.
+- **Isolated `&` Workspaces:** Each `&`-separated command launches inside its own isolated virtual workspace guarded by `ws_switch_lock`, `vga_gfx_lock`, and foreground ownership checks.

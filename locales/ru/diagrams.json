@@ -9,7 +9,7 @@
       "firmware": "IPO_Firmware (Динамический AP SMP, IVT, ACPI, PCI 0..7, шины хранения)",
       "contract_3": "Контракт 3 (CS:IP 0x0000:7C00, DL=ID загрузочного диска)",
       "kernel": "Ядро IPO_OS (Long Mode + 32-bit fallback, SMP, VFS/IPO_FS, VirGL/HDR)",
-      "syscall_gate": "Шлюз системных вызовов (int 0x80, 305 вызовов ОС и сети)",
+      "syscall_gate": "Шлюз системных вызовов (int 0x80, 306 вызовов ОС и сети)",
       "userland": "Пользователи (0x800000 ELF, кучи 0x10000000+, /drivers/*, WM)"
     }
   },
@@ -72,24 +72,24 @@
   },
   "syscall_pipeline": {
     "title": "Конвейер обработки системных вызовов (int 0x80)",
-    "caption": "Переход Ring 3 -> Ring 0 для 305 системных вызовов ядра и сетевого KMD (с поддержкой живого перехвата .kmd / DYNMOD).",
+    "caption": "Переход Ring 3 -> Ring 0 для 306 системных вызовов ядра и сетевого KMD (с поддержкой живого перехвата .kmd / DYNMOD).",
     "labels": {
       "app_call": "Приложение вызывает Си-обёртку (libc / libapp_api)",
       "trap_gate": "Инструкция 'int 0x80' срабатывает через шлюз с DPL=3",
       "ring_switch": "Аппаратный переход Ring 3 -> Ring 0 и сохранение регистров",
-      "dispatcher": "Диспетчер проверяет 305 зарегистрированных и динамических вызовов",
+      "dispatcher": "Диспетчер проверяет 306 зарегистрированных и динамических вызовов",
       "return_ring": "Выполнение в подсистеме / KMD, возврат EAX/RAX через iret"
     }
   },
   "fs_layout": {
     "title": "Дисковая структура 64-битной динамической ФС IPO_FS",
-    "caption": "Разметка пула с WAL-журналом (LBA 2030..2039), 104-байтным суперблоком (LBA 2048), битовыми картами, деревом чанков инодов и экстентами.",
+    "caption": "Разметка пула с WAL-журналом (LBA 4078..4095), 104-байтным суперблоком (LBA 4096), битовыми картами, деревом чанков инодов и экстентами.",
     "labels": {
       "mbr_title": "MBR / Ядро + WAL",
-      "mbr_lba": "LBA 0..2047",
-      "wal_lba": "Pool SB 2030/2039, WAL 2031..2038",
+      "mbr_lba": "LBA 0..4095",
+      "wal_lba": "Pool SB 4078/4087, WAL 4079..4086",
       "superblock_title": "Суперблок",
-      "superblock_lba": "LBA 2048 (104 Б)",
+      "superblock_lba": "LBA 4096 (104 Б)",
       "bitmap_title": "Карты",
       "bitmap_desc": "Иноды + Блоки",
       "inode_table_title": "Таблица инодов",
@@ -136,14 +136,14 @@
   },
   "net_stack": {
     "title": "Модульный сетевой стек IPO_OS (/drivers/rtl8139 KMD)",
-    "caption": "Динамический стек от контроллеров RTL8139, Intel E1000 и VirtIO-Net через Ethernet/ARP/IPv4/ICMP/UDP/TCP/DHCP/DNS к BSD-сокетам (0x12000+).",
+    "caption": "Динамический стек от контроллеров RTL8139, Intel E1000 и VirtIO-Net через Ethernet/ARP/IPv4/ICMP/UDP/TCP/DHCP/DNS к BSD-сокетам (0x1090+).",
     "labels": {
       "nic_driver": "Драйверы контроллеров (RTL8139 / Intel E1000 / VirtIO-Net DMA)",
       "ethernet_l2": "Кадры Ethernet II L2 и универсальные каналы данных (eth0)",
       "arp_layer": "Динамический кэш ARP и разрешение MAC-адресов",
       "ipv4_l3": "Уровень IPv4, маршрутизация, контрольные суммы и ICMP Ping",
       "transport_l4": "UDP, конечный автомат TCP (RFC 793/9293), клиенты DHCP и DNS",
-      "socket_api": "Совместимый BSD Socket API (системные вызовы 0x12000–0x1200F)"
+      "socket_api": "Совместимый BSD Socket API (системные вызовы 0x1090–0x109F)"
     }
   },
   "vertical_platform_stack": {
@@ -156,7 +156,7 @@
       "firmware": "IPO_Firmware (Динамический AP SMP, IVT, ACPI, PCI 0..7, шины хранения)",
       "contract_3": "Контракт 3 (CS:IP 0x0000:7C00, DL=ID загрузочного диска)",
       "kernel": "Ядро IPO_OS (Long Mode + 32-bit fallback, SMP, VFS/IPO_FS, VirGL/HDR)",
-      "syscall_gate": "Шлюз системных вызовов (int 0x80, 305 вызовов ОС и сети)",
+      "syscall_gate": "Шлюз системных вызовов (int 0x80, 306 вызовов ОС и сети)",
       "userland": "Пользователи (0x800000 ELF, кучи 0x10000000+, /drivers/*, WM)"
     }
   },
@@ -290,7 +290,7 @@
       "irq_12": "IRQ 14/15: ATA / AHCI / VirtIO-Blk",
       "irq_ipi": "LAPIC IPI 0xE0 (Все ядра)",
       "traps_title": "Системные вызовы",
-      "trap_80": "int 0x80 (305 вызовов)",
+      "trap_80": "int 0x80 (306 вызовов)",
       "ring0_handlers": "Диспетчер Ring 0 + подписки драйверов (0x1160..0x1165)",
       "eoi_text": "EOI (PIC 0x20 / LAPIC 0xB0)",
       "iret_text": "iret / iretq возврат в поток"

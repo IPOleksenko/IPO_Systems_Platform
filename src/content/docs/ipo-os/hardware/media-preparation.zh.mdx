@@ -11,9 +11,9 @@ The current IPO_OS build creates a boot image, an auxiliary data disk, and a bla
 
 | Artifact | Build target | Contents |
 | :--- | :--- | :--- |
-| `build/disks/disk.img` | `make image` | MBR bootloader, kernel image, and padding. With the current default MBR geometry it is at least 128 MiB; a larger kernel-sector requirement can increase the size. It is separate from the 512 MiB data disk. |
-| `build/disks/disk.img` | `make disks` | Separate, blank 512 MiB auxiliary raw disk. IPO_OS does not pre-populate it with applications. |
-| `build/disks/disk.img` | `make disks` | Separate, blank 5 MiB raw image attached as a virtual CD-ROM by the Makefile's QEMU run target. It is not a populated ISO filesystem. |
+| `build/IPO_OS.bin` | `make image` | Unified OS image: MBR (`boot.bin` at LBA 0) + 33-sector GPT gap (`LBA 1..33`) + `kernel.bin` (`LBA 34+`), capped at `4078` sectors (`4078 * 512` B before Storage Pool metadata `LBA 4078..4095`). |
+| `build/disks/disk.img` | `make disks` | **8 GiB (`8192 MiB`)** sparse raw disk image with `build/IPO_OS.bin` written at LBA 0+. Its `IPO_FS` partition (`LBA 4096+`) is unpopulated until formatted at boot or via `IPO_OS_Software`. |
+| Downloadable userland disks | `IPO_OS_Software` | Prebuilt `512 MiB` virtual disks (`disk-clean.img`, `disk-installed.img`) or `2 GiB` (`DISK_SIZE_MB=2048`) disks formatted at `LBA 4096`. |
 
 
 
@@ -26,5 +26,5 @@ The current IPO_OS source tree no longer includes `disk_editor.py` or host-side 
 ## Physical Media
 
 <Callout type="caution" title="The boot image is not a complete Live USB">
-`build/disks/disk.img` contains the bootloader and kernel only; the auxiliary data disk is a separate artifact. Do not treat the boot image as the former combined 512 MiB image or expect it to contain a prepared IPO_FS volume.
+`make disks` creates an 8 GiB `build/disks/disk.img` carrying only the bootloader and kernel (`LBA 0..4077`); it does not pre-populate userland applications. Use **IPO_OS_Software** (`make format-disk`, `make load-apps`, `make load-firefox`) to populate `/applications`, `/drivers`, `/lib`, and `/fonts` at `LBA 4096`.
 </Callout>

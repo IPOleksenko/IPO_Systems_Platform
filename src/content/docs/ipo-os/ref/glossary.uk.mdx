@@ -1,83 +1,82 @@
 ---
-title: "Архитектурный глоссарий"
-description: "Подробные визначення низкоуровневых терминов: микрокод, прошивки, регістры x86, ядра та файліві системи."
+title: "Архітектурний глосарій"
+description: "Докладні визначення низькорівневих термінів: мікрокод, прошивки, регістри x86, ядра та файлові системи."
 ---
 
-# Архитектурный глоссарий
+# Архітектурний глосарій
 
-This glossary clarifies technical terminology and hardware concepts used throughout the documentation for **IPO_OS**, **IPO_Boot_ROM**, and **IPO_Firmware**.
+Цей глосарій роз'яснює технічну термінологію та апаратні концепції, що використовуються в документації до **IPO_OS**, **IPO_Boot_ROM** та **IPO_Firmware**.
 
 ---
 
 ### A20 Gate
-A hardware gate line (controlled via keyboard controller port `0x64` or Fast Port `0x92`) that enables or disables address bit 20. When disabled, addresses wrap around at 1 MB (emulating 8086 20-bit addressing). It must be enabled to access memory beyond 1 MB in real and protected modes.
+Апаратна лінія керування (керована через порт контролера клавіатури `0x64` або Fast Port `0x92`), яка вмикає чи вимикає 20-й біт адреси. Коли вона вимкнена, адреси циклічно загортаються на межі 1 МБ (емулюючи 20-бітну адресацію 8086). Її необхідно ввімкнути для доступу до пам'яті за межами 1 МБ у реальному та захищеному режимах.
 
 ### BDA (BIOS Data Area)
-A 256-byte data structure located at physical address `0x00000400`..`0x000004FF` containing low-level hardware state initialized by the BIOS (COM ports, LPT ports, keyboard buffer, video mode).
+256-байтна структура даних, розташована за фізичною адресою `0x00000400`..`0x000004FF`, яка містить низькорівневий стан обладнання, ініціалізований BIOS (COM-порти, LPT-порти, буфер клавіатури, відеорежим).
 
 ### CAR (Cache-as-RAM)
-A boot technique where the CPU's internal L1/L2 caches are configured as temporary read-write RAM via MTRRs before physical DRAM has been initialized. Enables executing C code and maintaining a stack before DRAM initialization.
+Техніка завантаження, за якої внутрішні кеші L1/L2 процесора налаштовуються як тимчасова пам'ять для читання й запису (RAM) через регістри MTRR до ініціалізації фізичної DRAM. Дає змогу виконувати код мовою C і підтримувати стек до ініціалізації DRAM.
 
 ### Contract 1
-The inter-layer interface contract defining handover from hardware reset (`0xFFFFFFF0`) to the Boot ROM entry point.
+Міжрівневий інтерфейсний контракт, що визначає передачу керування від апаратного скидання (`0xFFFFFFF0`) до точки входу Boot ROM.
 
 ### Contract 2
-The binary handover contract where **IPO_Boot_ROM** transfers control to **IPO_Firmware** at physical address `0xF000:000C` after DRAM initialization and PAM shadowing. The firmware header uses the magic signature `'IPO_Firmware'` (`0x4F504920 ('IPO_Firmware' 12B)`).
+Бінарний контракт передачі керування, за яким **IPO_Boot_ROM** передає керування **IPO_Firmware** за фізичною адресою `0xF000:000C` після ініціалізації DRAM і налаштування тіньової пам'яті PAM. Заголовок прошивки використовує магічну сигнатуру `'IPO_Firmware'` (`0x4F504920 ('IPO_Firmware' 12B)`).
 
 ### Contract 3
-The classic PC BIOS boot contract where **IPO_Firmware** transfers control to the operating system bootloader by loading sector 0 (MBR) to `0x0000:7C00` with register `DL` set to the boot drive ID and verifying magic `0x55AA`.
+Класичний контракт завантаження PC BIOS, за яким **IPO_Firmware** передає керування завантажувачу операційної системи, завантажуючи сектор 0 (MBR) за адресою `0x0000:7C00` із регістром `DL`, встановленим на ідентифікатор завантажувального диска, та перевіряючи сигнатуру `0x55AA`.
 
 ### E820 Memory Map
-The standard BIOS system service (`INT 0x15, AX=0xE820`) used by operating systems to discover physical RAM ranges, reserved ACPI regions, and unusable address windows.
+Стандартна системна служба BIOS (`INT 0x15, AX=0xE820`), яку операційні системи використовують для виявлення діапазонів фізичної RAM, зарезервованих областей ACPI та непридатних адресних вікон.
 
 ### EBDA (Extended BIOS Data Area)
-A reserved segment of conventional memory (typically located at `0x9FC00`) allocated by the BIOS for runtime private state, ACPI tables, and multi-processor MPS tables.
+Зарезервований сегмент звичайної пам'яті (зазвичай розташований за адресою `0x9FC00`), який BIOS виділяє для приватного стану часу виконання, таблиць ACPI та багатопроцесорних таблиць MPS.
 
 ### Extent
-A contiguous sequence of physical disk blocks allocated to a file. In `IPO_FS`, each inode stores four primary 24-byte extent descriptors, providing high throughput for large file sequential reads.
+Неперервна послідовність фізичних блоків диска, виділена файлу. В `IPO_FS` кожний inode зберігає чотири первинні 24-байтні дескриптори екстентів, що забезпечує високу пропускну здатність для послідовного читання великих файлів.
 
 ### GDT (Global Descriptor Table)
-An x86 processor structure defining flat memory segment base addresses and limits (0x00 Null, 0x08 Code, 0x10 Data) mapping the full 4 GB physical address space in Protected Mode.
+Структура процесора x86, яка визначає базові адреси та ліміти плоских сегментів пам'яті (0x00 Null, 0x08 Code, 0x10 Data), що відображають увесь 4 ГБ простір фізичної пам'яті в захищеному режимі (Protected Mode).
 
 ### IDT (Interrupt Descriptor Table)
-An x86 table containing 256 gate descriptors mapping hardware IRQs, CPU exceptions, and software interrupts (`int 0x80`) to kernel handler routines.
+Таблиця x86, що містить 256 дескрипторів шлюзів, які пов'язують апаратні IRQ, винятки CPU та програмні переривання (`int 0x80`) із процедурами-обробниками ядра.
 
 ### Inode
-An on-disk data structure (128 bytes in `IPO_FS`) that represents a file or directory, containing metadata, file sizes, permissions, and extent block pointers.
+Дискова структура даних (128 байтів в `IPO_FS`), що представляє файл або каталог і містить метадані, розміри файлів, права доступу та вказівники блоків екстентів.
 
 ### LBA (Logical Block Addressing)
-A linear addressing scheme where disk sectors are numbered sequentially starting from block 0, replacing legacy Cylinder-Head-Sector (CHS) geometry.
+Лінійна схема адресації, де сектори диска нумеруються послідовно, починаючи з блока 0, замінюючи застарілу геометрію Cylinder-Head-Sector (CHS).
 
 ### LFB (Linear Framebuffer)
-A continuous physical memory aperture mapped into CPU address space allowing direct 32-bit ARGB pixel writing without bank switching.
+Неперервна апертура фізичної пам'яті, відображена в адресний простір CPU, що дає змогу напряму записувати 32-бітні пікселі ARGB без перемикання банків пам'яті.
 
 ### MRC (Memory Reference Code)
-Boot-stage code that reads extended-memory size from CMOS (using a 64 MiB fallback when unavailable) and configures host-bridge DRAM registers. It does not read SPD or run a DRAM pattern test.
+Код етапу завантаження, який зчитує обсяг розширеної пам'яті з CMOS (використовуючи резервне значення 64 MiB, якщо дані недоступні) та налаштовує регістри DRAM головного моста (host bridge). Він не зчитує SPD і не виконує тест DRAM шаблонами.
 
 ### MTRR (Memory Type Range Register)
-Model-specific CPU registers that define cacheability attributes (Write-Back, Write-Combining, Uncacheable) for designated physical address ranges.
+Моделезалежні регістри CPU, що визначають атрибути кешування (Write-Back, Write-Combining, Uncacheable) для визначених діапазонів фізичних адрес.
 
 ### PAM (Programmable Attribute Map)
-Chipset registers controlling read and write permissions to the shadow BIOS memory region (`0x000C0000`..`0x000FFFFF`).
+Регістри чипсета, які керують правами читання та запису до тіньової області пам'яті BIOS (`0x000C0000`..`0x000FFFFF`).
 
 ### PMM (Physical Memory Manager)
-Memory allocation architecture in IPO_OS: BIOS E820 descriptors are passed at `0x6000` with an `e820_map_header_t` header at `0x8FE0` (`'E820'`), the kernel heap is managed via `kmalloc` (64 MB at `0x04000000`–`0x07FFFFFF`), page frames (`memory_map_alloc`) start at `0x08000000+`, and dynamic process heaps (`sbrk`) are partitioned into isolated physical slots starting at `0x10000000` (`USER_HEAP_START`) with 256 MB dynamic stride.
+Архітектура виділення пам'яті в IPO_OS: дескриптори BIOS E820 передаються за адресою `0x6000` із заголовком `e820_map_header_t` за адресою `0x8FE0` (`'E820'`), купа ядра керується через `kmalloc` (64 МБ за адресами `0x04000000`–`0x07FFFFFF`), сторінкові фрейми (`memory_map_alloc`) починаються з `0x08000000+`, а динамічні купи процесів (`sbrk`) поділені на ізольовані фізичні слоти, починаючи з `0x10000000` (`USER_HEAP_START`) із динамічним кроком 256 МБ.
 
 ### TSS (Task State Segment)
-Legacy x86 hardware task structure. In IPO_OS's flat protected mode model, context switching and system call dispatch are implemented in software routines without hardware TSS stack switching.
+Застаріла апаратна структура задач x86. У плоскій моделі захищеного режиму IPO_OS перемикання контексту та диспетчеризація системних викликів реалізовані у програмних процедурах без апаратного перемикання стеків TSS.
 
 ### VMM (Virtual Memory Manager)
-The kernel subsystem that manages page directories and page tables, providing isolated linear 4 GB address spaces for each process.
+Підсистема ядра, що керує каталогами та таблицями сторінок, надаючи ізольований лінійний 4 ГБ адресний простір для кожного процесу.
 
 ### KMOD (Relocatable Kernel Module)
-IPO_OS's runtime-loadable kernel module and driver binary format (`.kmd`, magic `'IKMD'` `0x444D4B49`, ABI `0x0100`). Supports runtime symbol resolution against ~1,700 exported kernel symbols (`generate_ksyms.py`) and 32-bit `ABS32`/`REL32` code relocations.
+Підсистема динамічно завантажуваних модулів ядра та драйверів IPO_OS (`kmod_t` / `.kmd`). Модулі, скомпільовані за допомогою `build_kmd.py`, створюють беззаголовкові бінарні PIC-образи із вбудованими саморелокаціями `KMOD_RELOC_ABS32`/`KMOD_RELOC_REL32`, що розв'язуються відносно 3,436 експортованих символів ядра (`generate_ksyms.py` / `kmod_resolve_symbol()`), із можливістю підключення завантажувачів власних форматів через `kmod_register_format()`.
 
-### SMP & Local APIC (Symmetric Multiprocessing)
-Multi-core x86 execution architecture where the Bootstrap Processor (BSP) discovers Application Processors (APs) via ACPI MADT / Intel MP tables and wakes them using `INIT-SIPI-SIPI` commands over the Local APIC MMIO controller (`0xFEE00000`) and the physical trampoline at `0x8000`.
+### SMP & Local APIC (Симетрична багатопроцесорність)
+Багатоядерна архітектура виконання x86, у якій завантажувальний процесор (Bootstrap Processor, BSP) виявляє вторинні ядра (Application Processors, AP) через таблиці ACPI MADT / Intel MP та пробуджує їх командами `INIT-SIPI-SIPI` через MMIO-контролер Local APIC (`0xFEE00000`) і фізичний трамплін за адресою `0x8000`.
 
-### Storage Pool (Multi-Disk Spanned Volume)
-Persistent block virtualization layer (`storage_pool.c`) that combines one or more physical drives (`ata0`, `ata1`, ...) into a unified linear logical volume backed by primary and backup superblocks at LBA 2030 and LBA 2039 (`'POOL'`, CRC32).
+### Storage Pool (Багатодисковий об'єднаний том)
+Персистентний рівень віртуалізації блокових пристроїв (`storage_pool.c`), що об'єднує один або кілька фізичних накопичувачів (`ata0`, `ata1`, ...) в єдиний лінійний логічний том, підкріплений основним і резервним суперблоками в LBA 4078 та LBA 4087 (`'POOL'`, CRC32).
 
 ### WAL (Write-Ahead Logging)
-An 8-sector (64-entry) on-disk transaction journal at LBA 2031–2038 (`'TXNL'`) that logs block write intents (`PENDING` → `COMMITTED`) prior to modification, guaranteeing automatic crash recovery on boot.
-
+8-секторний (64-записний) дисковий журнал транзакцій у LBA 4079–4086 (`'TXNL'`), який фіксує наміри запису блоків (`PENDING` → `COMMITTED`) перед модифікацією, гарантуючи автоматичне відновлення після збою під час завантаження.

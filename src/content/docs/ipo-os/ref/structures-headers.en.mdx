@@ -13,7 +13,7 @@ This reference defines the core binary structures utilized across the **IPO_OS**
 
 ## 🗄️ IPO_FS Superblock (`struct ipo_superblock`)
 
-Located at LBA 2048 (offset 1 MB) of the filesystem partition (`src/include/file_system/ipo_fs.h`):
+Located at LBA 4096 (offset 2 MiB) of the filesystem partition (`src/include/file_system/ipo_fs.h`):
 
 <SharedStruct id="ipo_superblock" />
 
@@ -69,7 +69,7 @@ The 8-byte x86 interrupt and syscall gate descriptor defined in `src/kernel/sysc
 
 ## 🔗 Storage Pool On-Disk Superblock (`storage_pool_raw_sb_t`)
 
-Primary and backup multi-disk storage pool superblocks located at LBA 2030 and LBA 2039 (`src/include/storage/storage_pool.h`):
+Primary and backup multi-disk storage pool superblocks located at LBA 4078 and LBA 4087 (with extended member table at LBA 4088–4095) (`src/include/storage/storage_pool.h`):
 
 <SharedStruct id="storage_pool_raw_sb" />
 
@@ -77,15 +77,15 @@ Primary and backup multi-disk storage pool superblocks located at LBA 2030 and L
 
 ## 📓 WAL Transaction Journal Entry (`storage_raw_disk_tx_entry_t`)
 
-64-byte Write-Ahead Logging (WAL) transaction record stored across LBA 2031–2038 (8 entries per sector, 64 entries total):
+64-byte Write-Ahead Logging (WAL) transaction record stored across LBA 4079–4086 (8 entries per sector, 64 entries total):
 
 <SharedStruct id="storage_raw_disk_tx_entry" />
 
 ---
 
-## 📦 Relocatable Kernel Module Header (`kmod_raw_header_t` / `kmod_header_t`)
+## 📦 Relocatable Kernel Module Descriptor (`kmod_t` & `kmod_init_meta_t`)
 
-On-disk `.kmd` binary header and its dynamic in-memory representation (`src/include/kernel/kmod.h`):
+Runtime kernel descriptor and entry metadata returned by headerless bare-metal PIC `.kmd` modules (`src/include/kernel/kmod.h`):
 
 <SharedStruct id="kmod_header" />
 

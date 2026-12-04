@@ -29,8 +29,8 @@ The firmware payload must reside at segment `0xF000` with this exact 16-byte hea
 
 ```
 Address         Offset   Field          Value
-0x000F0000      0x00     magic          0x4F504920 ('IPO_Firmware' 12B) ("IPO" in ASCII)
-0x000F000C      0x04     entry_point    Firmware initialization code begins directly here
+0x000F0000      0x00     magic          "IPO_Firmware" (12B ASCII, 0x5F4F5049 "IPO_" prefix)
+0x000F000C      0x0C     entry_point    Firmware initialization code begins directly here
 ```
 
 ### 2. CPU State at Handover Jump (`0xF000:000C`)
@@ -45,3 +45,12 @@ Address         Offset   Field          Value
 | **`DS`, `ES`** | `0x0000` |
 | **`EFLAGS`** | `IF` is cleared; other flag bits are not specified by the handover. |
 | **PAM State** | PAM0 is configured with `WE = 0`, `RE = 1`; the register is not read back for verification. |
+
+### 3. CPU Bitness Handoff (`SCRATCH_CPU_BITS` & `romstage_handoff_t`)
+
+| Symbol | Address / Offset | Purpose |
+| :--- | :--- | :--- |
+| **`SCRATCH_CPU_BITS`** | `0x0000:051E` | Detected CPU bitness (`16` = `boot_16bit_fallback`, `32` = 32-bit, `64` = Long Mode `EDX[29]`) |
+| **`CAR_CPU_BITS`** | `0x7000:0016` | Max CPU bitness cached inside CAR (`32` or `64`) |
+| **`CAR_HAS_LM`** | `0x7000:0017` | `1` when `CPUID 0x80000001:EDX[29]` (Long Mode) is supported |
+| **`HO_OFF_CPU_BITS` / `HO_OFF_HAS_LM`** | Offset `36` / `37` | Packed fields inside `romstage_handoff_t` at `0x70040` (`HO_MAGIC = 'IPOR'`) |

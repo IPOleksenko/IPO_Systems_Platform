@@ -6,9 +6,13 @@ Compiles once, caching outputs in public/downloads/ for fast delivery on GitHub 
 """
 
 import argparse
+import bz2
+import concurrent.futures
 import datetime
+import gzip
 import hashlib
 import json
+import lzma
 import os
 import shutil
 import subprocess
@@ -58,8 +62,9 @@ def sha256_file(filepath: Path) -> str:
     return h.hexdigest()
 
 
-def create_tar_archive_from_zip(source_path: Path, destination_path: Path, compression: str) -> None:
-    with zipfile.ZipFile(source_path) as source, tarfile.open(destination_path, f"w:{compression}") as archive:
+def write_tar_from_zip(source_path: Path, raw_tar_path: Path) -> None:
+    """Extract members from a ZIP archive once into a staging uncompressed TAR file."""
+    with zipfile.ZipFile(source_path) as source, tarfile.open(raw_tar_path, "w") as archive:
         for member in source.infolist():
             info = tarfile.TarInfo(member.filename)
             info.size = member.file_size
@@ -74,6 +79,26 @@ def create_tar_archive_from_zip(source_path: Path, destination_path: Path, compr
                     archive.addfile(info, content)
 
 
+def compress_tar_variant(raw_tar_path: Path, destination_path: Path, compression: str) -> None:
+    """Compress a staged TAR archive using native multi-core tools when available."""
+    tool_cmds = {
+        "gz": (["pigz", "-c"], ["gzip", "-c"]),
+        "bz2": (["pbzip2", "-c"], ["bzip2", "-c"]),
+        "xz": (["xz", "-T0", "-c"],),
+    }
+    for cmd_base in tool_cmds.get(compression, ()):
+        exe = shutil.which(cmd_base[0])
+        if exe:
+            with destination_path.open("wb") as out_file:
+                res = subprocess.run([exe, *cmd_base[1:], str(raw_tar_path)], stdout=out_file, check=False)
+            if res.returncode == 0:
+                return
+
+    openers = {"gz": gzip.open, "bz2": bz2.open, "xz": lzma.open}
+    with raw_tar_path.open("rb") as src_file, openers[compression](destination_path, "wb") as dst_file:
+        shutil.copyfileobj(src_file, dst_file, length=1024 * 1024)
+
+
 def add_tar_archive_variants(
     source_path: Path,
     artifact: dict,
@@ -81,6 +106,7 @@ def add_tar_archive_variants(
     archive_group: str | None = None,
     extra_metadata: dict | None = None,
 ) -> None:
+    """Stage TAR compression in /tmp so 9P/networked mounts avoid random-write overhead."""
     variants = [
         ("tar.gz", "gz", "TAR.GZ"),
         ("tar.bz2", "bz2", "TAR.BZ2"),
@@ -92,9 +118,23 @@ def add_tar_archive_variants(
     if extra_metadata:
         artifact.update(extra_metadata)
 
-    for extension, compression, label in variants:
-        destination = DOWNLOADS_DIR / f"{source_path.stem}.{extension}"
-        create_tar_archive_from_zip(source_path, destination, compression)
+    with tempfile.TemporaryDirectory(prefix="ipo-tar-stage-") as stage_dir:
+        stage_path = Path(stage_dir)
+        raw_tar = stage_path / f"{source_path.stem}.tar"
+        write_tar_from_zip(source_path, raw_tar)
+
+        def build_variant(extension: str, compression: str, label: str) -> tuple[str, str, str, Path]:
+            staged_out = stage_path / f"{source_path.stem}.{extension}"
+            compress_tar_variant(raw_tar, staged_out, compression)
+            destination = DOWNLOADS_DIR / f"{source_path.stem}.{extension}"
+            shutil.copyfile(staged_out, destination)
+            return extension, compression, label, destination
+
+        with concurrent.futures.ThreadPoolExecutor(max_workers=len(variants)) as pool:
+            futures = [pool.submit(build_variant, ext, comp, lbl) for ext, comp, lbl in variants]
+            built = [f.result() for f in futures]
+
+    for extension, _compression, label, destination in built:
         variant = artifact.copy()
         variant.update({
             "id": f"{artifact['id']}-{extension.replace('.', '-')}",
@@ -319,9 +359,9 @@ def build_software(repo_dir: Path, os_bin: Path | None = None) -> dict:
 
     def verify_ipo_fs(image_path: Path) -> None:
         with image_path.open("rb") as image:
-            image.seek(2048 * 512)
+            image.seek(4096 * 512)
             if image.read(6) != b"IPO_FS":
-                raise RuntimeError(f"{image_path.name} does not contain an IPO_FS filesystem at LBA 2048.")
+                raise RuntimeError(f"{image_path.name} does not contain an IPO_FS filesystem at LBA 4096.")
 
     def disk_directory_entries(image_path: Path, directory: str) -> set[str]:
         result = subprocess.run(
@@ -330,6 +370,8 @@ def build_software(repo_dir: Path, os_bin: Path | None = None) -> dict:
                 str(repo_dir / "tools" / "disk_editor.py"),
                 "-i",
                 str(image_path),
+                "-s",
+                "4096",
                 "ls",
                 directory,
             ],
@@ -390,43 +432,72 @@ def build_software(repo_dir: Path, os_bin: Path | None = None) -> dict:
     disk_clean = build_dir / "disk-clean.img"
     applications_zip = build_dir / "applications.zip"
 
-    if disk_installed.exists():
-        disk_installed.unlink()
-    print("[IPO_OS_Software] Populating IPO_FS disk with applications (disk-installed.img)...")
-    if os_bin and os_bin.is_file():
-        shutil.copyfile(os_bin, disk_installed)
-        with disk_installed.open("r+b") as disk:
+    with tempfile.TemporaryDirectory(prefix="ipo-sw-disks-") as temp_dir:
+        temp_path = Path(temp_dir)
+        staged_installed = temp_path / "disk-installed.img"
+        staged_clean = temp_path / "disk-clean.img"
+
+        print("[IPO_OS_Software] Populating IPO_FS disk with applications (disk-installed.img)...")
+        if os_bin and os_bin.is_file():
+            shutil.copyfile(os_bin, staged_installed)
+            with staged_installed.open("r+b") as disk:
+                disk.truncate(512 * 1024 * 1024)
+        else:
+            with staged_installed.open("wb") as disk:
+                disk.truncate(512 * 1024 * 1024)
+        subprocess.run(
+            [
+                sys.executable,
+                str(repo_dir / "tools" / "disk_editor.py"),
+                "-i",
+                str(staged_installed),
+                "-s",
+                "4096",
+                "format",
+            ],
+            cwd=repo_dir,
+            check=True,
+        )
+        subprocess.run(
+            [
+                sys.executable,
+                str(repo_dir / "tools" / "load_applications.py"),
+                "--disk",
+                str(staged_installed),
+                "--start-lba",
+                "4096",
+                "--no-firefox",
+            ],
+            cwd=repo_dir,
+            check=True,
+        )
+
+        print("[IPO_OS_Software] Creating clean 512 MiB IPO_FS disk (disk-clean.img)...")
+        with staged_clean.open("wb") as disk:
             disk.truncate(512 * 1024 * 1024)
-    subprocess.run(
-        [
-            sys.executable,
-            str(repo_dir / "tools" / "load_applications.py"),
-            "--disk",
-            str(disk_installed),
-            "--format",
-        ],
-        cwd=repo_dir,
-        check=True,
-    )
+        subprocess.run(
+            [
+                sys.executable,
+                str(repo_dir / "tools" / "disk_editor.py"),
+                "-i",
+                str(staged_clean),
+                "-s",
+                "4096",
+                "format",
+            ],
+            cwd=repo_dir,
+            check=True,
+        )
+
+        if disk_installed.exists():
+            disk_installed.unlink()
+        if disk_clean.exists():
+            disk_clean.unlink()
+        shutil.copyfile(staged_installed, disk_installed)
+        shutil.copyfile(staged_clean, disk_clean)
+
     if not disk_installed.exists() or disk_installed.stat().st_size == 0:
         raise RuntimeError("IPO_OS_Software build did not produce disk-installed.img")
-
-    if disk_clean.exists():
-        disk_clean.unlink()
-    print("[IPO_OS_Software] Creating clean 512 MiB IPO_FS disk (disk-clean.img)...")
-    with disk_clean.open("wb") as disk:
-        disk.truncate(512 * 1024 * 1024)
-    subprocess.run(
-        [
-            sys.executable,
-            str(repo_dir / "tools" / "disk_editor.py"),
-            "-i",
-            str(disk_clean),
-            "format",
-        ],
-        cwd=repo_dir,
-        check=True,
-    )
     if not disk_clean.exists() or disk_clean.stat().st_size == 0:
         raise RuntimeError("IPO_OS_Software build did not produce disk-clean.img")
     verify_ipo_fs(disk_installed)
@@ -437,75 +508,79 @@ def build_software(repo_dir: Path, os_bin: Path | None = None) -> dict:
     if applications_zip.exists():
         applications_zip.unlink()
     print("[IPO_OS_Software] Packaging compiled applications and SDK artifacts...")
-    with zipfile.ZipFile(applications_zip, "w", compression=zipfile.ZIP_DEFLATED) as archive:
-        written_members = set()
+    with tempfile.TemporaryDirectory(prefix="ipo-apps-zip-") as zip_stage:
+        staged_applications_zip = Path(zip_stage) / "applications.zip"
+        with zipfile.ZipFile(staged_applications_zip, "w", compression=zipfile.ZIP_DEFLATED) as archive:
+            written_members = set()
 
-        def add_file(file: Path, archive_name: str) -> None:
-            if archive_name not in written_members:
-                archive.write(file, arcname=archive_name)
-                written_members.add(archive_name)
+            def add_file(file: Path, archive_name: str) -> None:
+                if archive_name not in written_members:
+                    archive.write(file, arcname=archive_name)
+                    written_members.add(archive_name)
 
-        apps_build = build_dir / "applications"
-        if apps_build.exists():
-            for file in sorted(apps_build.rglob("*")):
-                if file.is_file() and file.suffix in {".bin", ".wad"}:
-                    name = file.stem if file.suffix == ".bin" else file.name
-                    add_file(file, f"applications/{name}")
+            apps_build = build_dir / "applications"
+            if apps_build.exists():
+                for file in sorted(apps_build.rglob("*")):
+                    if file.is_file() and file.suffix in {".bin", ".wad"}:
+                        name = file.stem if file.suffix == ".bin" else file.name
+                        add_file(file, f"applications/{name}")
 
-        drivers_build = build_dir / "drivers"
-        if drivers_build.is_dir():
-            for file in sorted(drivers_build.iterdir()):
-                if file.is_file() and ("." not in file.name or file.suffix == ".kmd"):
-                    add_file(file, f"drivers/{file.name}")
+            drivers_build = build_dir / "drivers"
+            if drivers_build.is_dir():
+                for file in sorted(drivers_build.iterdir()):
+                    if file.is_file() and ("." not in file.name or file.suffix == ".kmd"):
+                        add_file(file, f"drivers/{file.name}")
 
-        doom_wad = repo_dir / "applications" / "doom" / "doom1.wad"
-        if doom_wad.exists():
-            add_file(doom_wad, "applications/doom1.wad")
+            doom_wad = repo_dir / "applications" / "doom" / "doom1.wad"
+            if doom_wad.exists():
+                add_file(doom_wad, "applications/doom1.wad")
 
-        data_dir = repo_dir / "data"
-        if data_dir.is_dir():
-            for file in sorted(data_dir.rglob("*")):
-                if file.is_file():
-                    add_file(file, f"data/{file.relative_to(data_dir).as_posix()}")
+            data_dir = repo_dir / "data"
+            if data_dir.is_dir():
+                for file in sorted(data_dir.rglob("*")):
+                    if file.is_file():
+                        add_file(file, f"data/{file.relative_to(data_dir).as_posix()}")
 
-        for directory, suffixes, archive_root in [
-            (build_dir / "toolchain", {".elf"}, "toolchain"),
-            (build_dir / "lib", {".a", ".o", ".ld"}, "lib"),
-        ]:
-            if directory.exists():
-                for file in sorted(directory.rglob("*")):
-                    if file.is_file() and file.suffix in suffixes:
-                        add_file(file, f"{archive_root}/{file.name}")
+            for directory, suffixes, archive_root in [
+                (build_dir / "toolchain", {".elf"}, "toolchain"),
+                (build_dir / "lib", {".a", ".o", ".ld"}, "lib"),
+            ]:
+                if directory.exists():
+                    for file in sorted(directory.rglob("*")):
+                        if file.is_file() and file.suffix in suffixes:
+                            add_file(file, f"{archive_root}/{file.name}")
 
-        linker_script = repo_dir / "lib" / "linker.ld"
-        if linker_script.exists():
-            add_file(linker_script, "lib/linker.ld")
+            linker_script = repo_dir / "lib" / "linker.ld"
+            if linker_script.exists():
+                add_file(linker_script, "lib/linker.ld")
 
-        autorun = repo_dir / "assets" / "autorun"
-        if autorun.is_file():
-            add_file(autorun, "autorun")
+            autorun = repo_dir / "assets" / "autorun"
+            if autorun.is_file():
+                add_file(autorun, "autorun")
 
-        fonts_build = build_dir / "fonts"
-        fonts_dir = (
-            fonts_build
-            if fonts_build.exists() and any(fonts_build.glob("*.fnt"))
-            else repo_dir / "assets" / "fonts"
-        )
-        if fonts_dir.exists():
-            for file in sorted(fonts_dir.rglob("*.fnt")):
-                add_file(file, f"fonts/{file.name}")
+            fonts_build = build_dir / "fonts"
+            fonts_dir = (
+                fonts_build
+                if fonts_build.exists() and any(fonts_build.glob("*.fnt"))
+                else repo_dir / "assets" / "fonts"
+            )
+            if fonts_dir.exists():
+                for file in sorted(fonts_dir.rglob("*.fnt")):
+                    add_file(file, f"fonts/{file.name}")
 
-        tcc_include = repo_dir / "applications" / "tcc" / "include"
-        if tcc_include.is_dir():
-            for file in sorted(tcc_include.rglob("*")):
-                if file.is_file():
-                    add_file(file, f"include/{file.relative_to(tcc_include).as_posix()}")
+            tcc_include = repo_dir / "applications" / "tcc" / "include"
+            if tcc_include.is_dir():
+                for file in sorted(tcc_include.rglob("*")):
+                    if file.is_file():
+                        add_file(file, f"include/{file.relative_to(tcc_include).as_posix()}")
 
-        include_dir = repo_dir / "include"
-        if include_dir.exists():
-            for file in sorted(include_dir.rglob("*")):
-                if file.is_file():
-                    add_file(file, f"include/{file.relative_to(include_dir).as_posix()}")
+            include_dir = repo_dir / "include"
+            if include_dir.exists():
+                for file in sorted(include_dir.rglob("*")):
+                    if file.is_file():
+                        add_file(file, f"include/{file.relative_to(include_dir).as_posix()}")
+
+        shutil.copyfile(staged_applications_zip, applications_zip)
 
     if not applications_zip.exists() or applications_zip.stat().st_size == 0:
         raise RuntimeError("IPO_OS_Software build did not produce applications.zip")
@@ -625,27 +700,30 @@ def package_artifacts(fw: dict, br: dict, os_art: dict, sw_art: dict) -> list:
     # IPO_Boot_ROM binaries for standard flash chip sizes
     build_bootrom_binaries(br, manifest_entries)
 
-    # Full System Turnkey Bundle
+    # Full System Turnkey Bundle (staged in /tmp to avoid slow 9P random writes)
     full_bundle_path = DOWNLOADS_DIR / "ipo-system-bundle.zip"
-    with zipfile.ZipFile(full_bundle_path, "w", compression=zipfile.ZIP_DEFLATED) as z:
-        z.write(br["bin"], "bootrom.bin")
-        z.write(fw["bin"], "firmware.bin")
-        z.write(os_art["os_img"], "IPO_OS.bin")
-        z.write(sw_art["disk_installed"], "disk-installed.img")
-        z.write(sw_art["disk_clean"], "disk-clean.img")
-        z.write(sw_art["applications_zip"], "applications.zip")
-    manifest_entries.append({
-        "id": "ipo-system-bundle",
-        "file": "ipo-system-bundle.zip",
-        "name": "Complete IPO Systems Bundle (All Projects & Disks)",
-        "category": "bundle",
-        "featured": True,
-        "description": "Compiled binaries from IPO_Boot_ROM, IPO_Firmware, and IPO_OS, plus IPO_OS_Software disks and applications.",
-        "size_bytes": full_bundle_path.stat().st_size,
-        "size_formatted": format_size(full_bundle_path.stat().st_size),
-        "sha256": sha256_file(full_bundle_path),
-    })
-    add_tar_archive_variants(full_bundle_path, manifest_entries[-1], manifest_entries)
+    with tempfile.TemporaryDirectory(prefix="ipo-bundle-stage-") as bundle_stage:
+        staged_bundle_path = Path(bundle_stage) / "ipo-system-bundle.zip"
+        with zipfile.ZipFile(staged_bundle_path, "w", compression=zipfile.ZIP_DEFLATED) as z:
+            z.write(br["bin"], "bootrom.bin")
+            z.write(fw["bin"], "firmware.bin")
+            z.write(os_art["os_img"], "IPO_OS.bin")
+            z.write(sw_art["disk_installed"], "disk-installed.img")
+            z.write(sw_art["disk_clean"], "disk-clean.img")
+            z.write(sw_art["applications_zip"], "applications.zip")
+        shutil.copyfile(staged_bundle_path, full_bundle_path)
+        manifest_entries.append({
+            "id": "ipo-system-bundle",
+            "file": "ipo-system-bundle.zip",
+            "name": "Complete IPO Systems Bundle (All Projects & Disks)",
+            "category": "bundle",
+            "featured": True,
+            "description": "Compiled binaries from IPO_Boot_ROM, IPO_Firmware, and IPO_OS, plus IPO_OS_Software disks and applications.",
+            "size_bytes": full_bundle_path.stat().st_size,
+            "size_formatted": format_size(full_bundle_path.stat().st_size),
+            "sha256": sha256_file(full_bundle_path),
+        })
+        add_tar_archive_variants(staged_bundle_path, manifest_entries[-1], manifest_entries)
 
     # Clean up obsolete archives
     for obsolete in [
@@ -690,6 +768,12 @@ def package_artifacts(fw: dict, br: dict, os_art: dict, sw_art: dict) -> list:
 
 
 def main():
+    cargo_bin = Path.home() / ".cargo" / "bin"
+    if cargo_bin.is_dir():
+        path_parts = os.environ.get("PATH", "").split(os.pathsep)
+        if str(cargo_bin) not in path_parts:
+            os.environ["PATH"] = f"{cargo_bin}{os.pathsep}{os.environ.get('PATH', '')}"
+
     parser = argparse.ArgumentParser(description="Build and package IPO Systems artifacts")
     parser.add_argument("--force", action="store_true", help="Force rebuild even if artifacts already exist")
     parser.add_argument("--update", action="store_true", help="Sync and reset git submodules before building")

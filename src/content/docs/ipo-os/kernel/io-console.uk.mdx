@@ -1,25 +1,25 @@
 ---
-title: "Ввод/вывод, видео та текстовая консоль"
-description: "Текстовая консоль VGA Mode 03h, загрузка шрифтов, графика Bochs VBE та віконний менеджер (WM)."
+title: "Введення/виведення, відео та текстова консоль"
+description: "Текстова консоль VGA Mode 03h, завантаження шрифтів, графіка Bochs VBE та віконний менеджер (WM)."
 ---
 
-# Ввод/вывод, видео та текстовая консоль
+# Введення/виведення, відео та текстова консоль
 
-IPO_OS provides a dual-mode video architecture: a hardware VGA arbitrary CRTC-dimension text console (default auto-detected from hardware, e.g. 80x25+) with custom glyph rendering, and a managed graphical Window Manager (WM) with hardware acceleration under Bochs VBE/BGA.
+IPO_OS забезпечує дворежимну відеоархітектуру: апаратну текстову консоль VGA із довільними розмірами CRTC (за замовчуванням визначаються автоматично з обладнання, наприклад 80x25+) із рендерингом користувацьких гліфів і керований графічний віконний менеджер (WM) з апаратним прискоренням під Bochs VBE/BGA.
 
 ---
 
-## 📺 VGA Text Mode Console (`0xB8000`)
+## 📺 Текстова консоль VGA (`0xB8000`)
 
-The primary teletype console operates in standard IBM VGA Mode 03h:
-- **Base Memory:** Physical linear address `0x000B8000` (reserves 32 KB, active window 4000 bytes).
-- **Character Grid:** 80 columns by 25 rows = 2,000 character cells.
-- **Cell Structure:** Each screen position consists of two bytes:
-  - Byte 0: ASCII / Unicode font glyph index.
-  - Byte 1: Attribute byte (Bits 0–3: Foreground color 0–15; Bits 4–6: Background color 0–7; Bit 7: Blink/Bright).
+Основна телетайпна консоль працює в стандартному режимі IBM VGA Mode 03h:
+- **Базова пам'ять:** фізична лінійна адреса `0x000B8000` (резервує 32 КБ, активне вікно — 4000 байтів).
+- **Сітка символів:** 80 стовпців на 25 рядків = 2,000 комірок символів.
+- **Структура комірки:** кожна позиція на екрані складається з двох байтів:
+  - Байт 0: індекс гліфа шрифту ASCII / Unicode.
+  - Байт 1: байт атрибутів (біти 0–3: колір символу 0–15; біти 4–6: колір тла 0–7; біт 7: мерехтіння/яскравість).
 
-### Hardware Cursor Positioning:
-The blinking hardware cursor is programmed via VGA CRTC registers:
+### Позиціювання апаратного курсора:
+Миготливий апаратний курсор програмується через регістри VGA CRTC:
 ```c
 void vga_set_cursor(uint16_t x, uint16_t y) {
     uint16_t pos = y * 80 + x;
@@ -30,36 +30,44 @@ void vga_set_cursor(uint16_t x, uint16_t y) {
 }
 ```
 
-### Font Loading & Cyrillic Support:
-The system call `IPO_SYSCALL_FONT_LOAD` (`0x1052`) allows loading custom 8x16 bitmap fonts into VGA character generator memory (Plane 2), enabling full native rendering of Latin and Cyrillic character sets without leaving text mode.
+### Завантаження шрифтів та підтримка кирилиці:
+Системний виклик `IPO_SYSCALL_FONT_LOAD` (`0x1052`) дає змогу завантажувати користувацькі растрові шрифти 8x16 у пам'ять генератора символів VGA (Plane 2), забезпечуючи повноцінний нативний рендеринг латинських і кириличних наборів символів без виходу з текстового режиму.
 
 ---
 
-## 🖼️ Graphical Window Manager (WM)
+## 🖼️ Графічний віконний менеджер (WM)
 
-When switched to graphical mode, the kernel interfaces with the **Bochs VBE / BGA (Bochs Graphic Adapter)** registers:
-- **I/O Ports:** Index Register `0x01CE`, Data Register `0x01CF`.
-- **Supported Modes:** Arbitrary desktop resolution synchronized to hardware (`resolution set <W> <H>` / default derived from terminal pixels), RGBA64F HDR compositor (`0x11E0`–`0x11EA`), and VirtIO-GPU VirGL 3D (`0x11F0`–`0x11F7`, `gpu_info`).
-- **Framebuffer Base:** Memory-mapped linear frame buffer assigned via PCI BAR 0.
+Після перемикання в графічний режим ядро взаємодіє з регістрами **Bochs VBE / BGA (Bochs Graphic Adapter)**:
+- **Порти введення-виведення:** регістр індексу `0x01CE`, регістр даних `0x01CF`.
+- **Підтримувані режими:** довільна роздільна здатність робочого столу, синхронізована з обладнанням (`resolution set <W> <H>` / за замовчуванням обчислюється з пікселів термінала), HDR-композитор RGBA64F (`0x11E0`–`0x11EA`) і VirtIO-GPU VirGL 3D (`0x11F0`–`0x11F7`, `gpu_info`).
+- **База кадрового буфера:** відображений у пам'ять лінійний буфер кадру, призначений через PCI BAR 0.
 
-### Window Management Syscalls:
-Applications create and manage graphical windows using the WM API:
-- `IPO_SYSCALL_WM_CREATE_WINDOW` (`0x1070`): Allocates a window buffer with specified coordinates, width, height, and title.
-- `IPO_SYSCALL_WM_DESTROY_WINDOW` (`0x1071`): Closes window and invalidates its screen region.
-- `IPO_SYSCALL_WM_SET_FOCUS` (`0x1077`): Brings window to top of z-order and sets input focus.
-- `IPO_SYSCALL_WM_INVALIDATE` (`0x107A`): Marks window contents as dirty for the compositor to redraw.
+### Системні виклики керування вікнами:
+Застосунки створюють графічні вікна та керують ними через API віконного менеджера:
+- `IPO_SYSCALL_WM_CREATE_WINDOW` (`0x1070`): виділяє буфер вікна із заданими координатами, шириною, висотою та заголовком.
+- `IPO_SYSCALL_WM_DESTROY_WINDOW` (`0x1071`): закриває вікно та позначає його область екрана як недійсну.
+- `IPO_SYSCALL_WM_SET_FOCUS` (`0x1077`): виводить вікно на вершину z-порядку та встановлює фокус введення.
+- `IPO_SYSCALL_WM_INVALIDATE` (`0x107A`): позначає вміст вікна як змінений для перемальовування композитором.
 
 ---
 
-## 💻 Interactive Terminal Shell (`terminal.c`, 33 Built-In Commands (+ /applications/gpu_info)) & COM1 Serial Console
+## 💻 Інтерактивна термінальна оболонка (`terminal.c`, 33 вбудовані команди (+ /applications/gpu_info)) та послідовна консоль COM1
 
-The built-in kernel shell (`src/kernel/core/terminal.c`) features command history, `Tab` auto-completion, batch execution pipelines (`run`), background interactive command execution over **UART COM1 (`0x3F8`, `terminal_poll_serial_commands()`)** (including while the graphical Window Manager `startwm` is active), and **self-expanding dynamic buffers** (`terminal_cwd`, input line, and history buffers grow automatically via `krealloc` without fixed array length caps):
+Вбудована оболонка ядра (`src/kernel/core/terminal.c`) має історію команд, автодоповнення за `Tab`, пакетні конвеєри виконання (`run`), фонове інтерактивне виконання команд через **UART COM1 (`0x3F8`, `terminal_poll_serial_commands()`)** (зокрема коли активний графічний віконний менеджер `startwm`) і **саморозширювані динамічні буфери** (`terminal_cwd`, буфер вхідного рядка та буфери історії автоматично зростають через `krealloc` без фіксованих обмежень довжини масивів):
 
-| Category | Built-In Shell Commands (`terminal_is_builtin`) |
+| Категорія | Вбудовані команди оболонки (`terminal_is_builtin`) |
 | :--- | :--- |
-| **Filesystem & Navigation (`IPO_FS`)** | `ls`, `cd`, `pwd`, `mkdir`, `touch`, `cat`, `echo`, `rm`, `mv`, `cp`, `stat`, `df`, `reinstall_fs` |
-| **Storage Pool & WAL (`storage_pool`)** | `storage [list \| status \| usage \| check \| create [uuid] [dev] \| add &lt;dev&gt; \| recover \| save]` |
-| **Drivers & KMOD Modules (`.kmd`)** | `drivers [list \| info \| load <path.kmd> \| unload \| status \| symbols]`, `kernel_symbols [filter]` |
-| **Hardware Registry & SMP** | `hardware [overview \| list \| cpu \| memory \| pci \| storage \| network \| usb \| refresh \| info <id> \| status]` |
-| **Memory, Processes & Keymaps** | `free`, `ps`, `kill`, `killall`, `run`, `return`, `keymap` |
-| **Graphics, Networking & System** | `startwm`, `stopwm`, `resolution`, `cursor`, `rtc`, `cpuinfo`, `kernel_symbols`, `clear`, `help`, `reboot`, `shutdown` |
+| **Файлова система та навігація (`IPO_FS`)** | `ls`, `cd`, `pwd`, `mkdir`, `touch`, `cat`, `echo`, `rm`, `mv`, `cp`, `stat`, `df`, `reinstall_fs` |
+| **Пул зберігання та WAL (`storage_pool`)** | `storage [list \| status \| usage \| check \| create [uuid] [dev] \| add &lt;dev&gt; \| recover \| save]` |
+| **Драйвери та модулі KMOD (`.kmd`)** | `drivers [list \| info \| load <path.kmd> \| unload \| status \| symbols]`, `kernel_symbols [filter]` |
+| **Реєстр обладнання та SMP** | `hardware [overview \| list \| cpu \| memory \| pci \| storage \| network \| usb \| refresh \| info <id> \| status]` |
+| **Пам'ять, процеси та розкладки** | `free`, `ps`, `kill`, `killall`, `run`, `return`, `keymap` |
+| **Графіка, мережа та система** | `startwm`, `stopwm`, `resolution`, `cursor`, `rtc`, `cpuinfo`, `kernel_symbols`, `clear`, `help`, `reboot`, `shutdown` |
+
+---
+
+## 🪟 Ізоляція робочих просторів (`&`), відстеження модифікаторів та іконка згорнутої панелі завдань
+
+- **Ізоляція на рівні робочого простору:** конкурентні застосунки з `&` ізолюють прокрутку консолі (довільні обмеження розміру усунуто), `Ctrl+C`/фокус, хуки PS/2, блокування VGA Mode 13h (`vga_gfx_lock`) та стан WM (`ws_switch_lock`).
+- **Синхронізація стану модифікаторів:** фізичні клавіші-модифікатори (`Right Ctrl`, `Shift`, `Alt`) відстежуються під час перемикання робочих просторів і очищення введення, завдяки чому утримувані комбінації на кшталт `Right Ctrl + PgUp/PgDn` спрацьовують надійно.
+- **Іконка згорнутої вкладки `7x9` у WM (`wm_draw_minimized_tab_icon`):** неоднозначний префікс `_` на згорнутих вкладках панелі завдань WM замінено на чітку графічну іконку вікна `7x9` і виправлено перевірку перемальовування `!win->minimized` під час згортання/відновлення.

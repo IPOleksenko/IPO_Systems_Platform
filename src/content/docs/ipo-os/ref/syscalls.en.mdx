@@ -1,6 +1,6 @@
 ---
 title: "Complete System Calls Reference"
-description: "Exhaustive reference of all 305 system calls in IPO_OS: call numbers, C signatures, x86 int 0x80 ABI registers, parameters, and error codes."
+description: "Exhaustive reference of all 306 system calls in IPO_OS: call numbers, C signatures, x86 int 0x80 ABI registers, parameters, and error codes."
 ---
 
 import SharedSyscallTable from '../../../../components/SharedSyscallTable.astro';
@@ -37,7 +37,7 @@ When `int 0x80` is triggered, the CPU transfers execution to IDT gate `0x80` (`s
 
 ## 📋 Comprehensive System Calls Table
 
-Below is the complete interactive list of all 305 registered system calls:
+Below is the complete interactive list of all 306 registered system calls:
 
 <SharedSyscallTable />
 
@@ -268,7 +268,7 @@ The WM compositor is updated from the active process/console loop; there is no f
 
 - **`0x1070` `IPO_SYSCALL_WM_CREATE_WINDOW`:** Creates managed desktop window with titlebar, borders, framebuffer, and event callbacks.
 - **`0x1071` `IPO_SYSCALL_WM_DESTROY_WINDOW`:** Destroys window and frees framebuffer.
-- **`0x1072` `IPO_SYSCALL_WM_SESSION_START`:** Enters VGA Mode 13h, allocates a backbuffer, and starts the compositor session.
+- **`0x1072` `IPO_SYSCALL_WM_SESSION_START`:** Starts the WM compositor session (enters VGA Mode 13h if not already in LFB/VirGL graphics mode, initializes palette/mouse bounds, and renders).
 - **`0x1073` `IPO_SYSCALL_WM_SESSION_STOP`:** Stops compositor, restores 80x25 text mode.
 - **`0x1074` `IPO_SYSCALL_WM_SESSION_ACTIVE`:** Returns true if GUI session active.
 - **`0x1075` `IPO_SYSCALL_WM_GET_COUNT`:** Returns total registered windows count.
@@ -381,12 +381,13 @@ Kernel executable registration and binary format dispatch (`binfmt`):
 
 ---
 
-## 🚀 Extended Syscall Subsystems (`0x10F0`–`0x1208` & Net KMD `0x12000`–`0x1200F`)
+## 🚀 Extended Syscall Subsystems (`0x10F0`–`0x1208` & Net KMD `0x1090`–`0x109F`)
 
-All 305 active calls are searchable in the interactive table above, covering:
+All 306 active calls are searchable in the interactive table above, covering:
 - **Capability IPC, Pipes & SHM (`0x10F0`–`0x1104`):** Named endpoints, auto-growing unidirectional pipes, async notify events, zero-copy `0xD0000000+` shared memory.
 - **POSIX Signals & Pthreads/Sync (`0x1110`–`0x1130`, `0x1200`–`0x1208`):** `sigaction`, `sigprocmask`, `kill`, `sigaltstack`, kernel-scheduled threads, TLS, `futex`, `clock_gettime`, `nanosleep`, `mmap`/`munmap`/`mprotect`.
 - **Input Hub, PS/2 Hooks, IRQ, MMIO/DMA & PCI (`0x1140`–`0x1183`):** Extended multi-byte keys, custom shortcuts, virtual input devices, raw PS/2 byte hooks, IRQ subscriptions/callbacks, DMA allocation, 64-bit PCI config/BAR access, and Device Registry.
 - **WM Cursor Scale, KMOD/Extensions, SMP & DynMod (`0x1190`–`0x11C8`):** Arbitrary WM cursor sizing, runtime `.kmd` / channel hooks, all-core SMP task submit/wait, live kernel patching (`dynmod`).
 - **Audio v2, HDR GFX & VirGL GPU 3D (`0x11D0`–`0x11F7`):** Multi-backend audio handles/clocks (HDA/AC97/SB16/VirtIO), RGBA64F HDR surface presentation, and VirGL 3D contexts/resources/batches.
-- **Modular Network KMD (`0x12000`–`0x1200F`):** Dynamic socket/TCP/UDP/ICMP/DNS/DHCP syscalls provided by `/drivers/rtl8139`.
+- **Modular Network KMD (`0x1090`–`0x109F`) & 64-bit File Seek (`0x101E`):** Dynamic sockets via `/drivers/rtl8139` plus `IPO_SYSCALL_FS_LSEEK64` (`0x101E`).
+- **64-bit POSIX/ELF64 KMD (`0x2100` `IPO_SYSCALL_POSIX_ENTER64`):** Long Mode POSIX/Wayland execution trampoline provided by `/drivers/posix` for `/applications/elf64_loader` and ported Firefox.

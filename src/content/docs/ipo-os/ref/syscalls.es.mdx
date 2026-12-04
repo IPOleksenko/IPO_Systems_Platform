@@ -1,6 +1,6 @@
 ---
 title: "Referencia completa de llamadas al sistema"
-description: "Referencia exhaustiva de las 305 llamadas al sistema en IPO_OS: números de llamada, firmas C, registros ABI x86 int 0x80, parámetros y códigos de error."
+description: "Referencia exhaustiva de las 306 llamadas al sistema en IPO_OS: números de llamada, firmas C, registros ABI x86 int 0x80, parámetros y códigos de error."
 ---
 
 import SharedSyscallTable from '../../../../components/SharedSyscallTable.astro';
@@ -37,7 +37,7 @@ When `int 0x80` is triggered, the CPU transfers execution to IDT gate `0x80` (`s
 
 ## 📋 Comprehensive System Calls Table
 
-A continuación se presenta la lista interactiva completa de las 305 llamadas al sistema registradas:
+A continuación se presenta la lista interactiva completa de las 306 llamadas al sistema registradas:
 
 <SharedSyscallTable />
 
@@ -268,7 +268,7 @@ The WM compositor is updated from the active process/console loop; there is no f
 
 - **`0x1070` `IPO_SYSCALL_WM_CREATE_WINDOW`:** Creates managed desktop window with titlebar, borders, framebuffer, and event callbacks.
 - **`0x1071` `IPO_SYSCALL_WM_DESTROY_WINDOW`:** Destroys window and frees framebuffer.
-- **`0x1072` `IPO_SYSCALL_WM_SESSION_START`:** Enters VGA Mode 13h, allocates a backbuffer, and starts the compositor session.
+- **`0x1072` `IPO_SYSCALL_WM_SESSION_START`:** Starts the WM compositor session (enters VGA Mode 13h if not already in LFB/VirGL graphics mode, initializes palette/mouse bounds, and renders).
 - **`0x1073` `IPO_SYSCALL_WM_SESSION_STOP`:** Stops compositor, restores 80x25 text mode.
 - **`0x1074` `IPO_SYSCALL_WM_SESSION_ACTIVE`:** Returns true if GUI session active.
 - **`0x1075` `IPO_SYSCALL_WM_GET_COUNT`:** Returns total registered windows count.
@@ -378,3 +378,13 @@ Registro de ejecutables y enrutamiento de formatos binarios:
 ## 🛑 Grupo 16: Terminación de Proceso
 
 - **`0xFFFF` `IPO_SYSCALL_EXIT`:** `void ipo_exit(int status);` Finaliza el proceso actual, libera recursos y devuelve el código de estado al proceso padre.
+
+---
+
+## 🚀 Extended Syscall Subsystems (`0x10F0`–`0x1208`, Net KMD `0x1090`–`0x109F` & POSIX64 `0x2100`)
+
+All 306 active calls are searchable in the interactive table above, covering:
+- **64-bit File Seek (`0x101E` `IPO_SYSCALL_FS_LSEEK64`):** Explicit 64-bit file offset positioning.
+- **Modular Network KMD (`0x1090`–`0x109F`):** Dynamic socket/TCP/UDP/ICMP/DNS/DHCP syscalls via `/drivers/rtl8139`.
+- **64-bit POSIX/ELF64 KMD (`0x2100` `IPO_SYSCALL_POSIX_ENTER64`):** Long Mode POSIX/Wayland execution trampoline via `/drivers/posix`.
+- **Capability IPC, POSIX Signals/Pthreads/Mmap, Input Hub, PCI/DMA, KMOD/SMP & Audio v2 / VirGL (`0x10F0`–`0x1208`):** Searchable directly by hex ID or C name in the table.

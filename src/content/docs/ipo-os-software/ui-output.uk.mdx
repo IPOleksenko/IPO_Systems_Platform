@@ -1,74 +1,74 @@
 ---
-title: "Интерфейс користувача, Shell, GUI та Мультимедиа"
-description: "Полное керівництво за консольному Shell, оконному менеджеру WM, 3D графике TinyGL (OpenGL 1.1) та звуковой подсистеме Sound Blaster 16 в IPO_OS."
+title: "Інтерфейс користувача, Shell, GUI та мультимедіа"
+description: "Повний посібник із консольного Shell, віконного менеджера WM, 3D-графіки TinyGL (OpenGL 1.1) та звукової підсистеми Sound Blaster 16 в IPO_OS."
 ---
 
 import LocalizedDiagram from '../../../components/LocalizedDiagram.astro';
 import Callout from '../../../components/Callout.astro';
 
-# Користувачский интерфейс, Shell, GUI та Мультимедиа
+# Інтерфейс користувача, Shell, GUI та мультимедіа
 
-**IPO_OS** provides a comprehensive user experience:
-1. **Interactive Console Shell:** 33 built-in commands (+ `/applications/gpu_info`), multitasking virtual workspaces (`run &`), result-value argument passing (`|`), scrollback history, and ANSI colors.
-2. **Window Manager (WM):** 2D graphical desktop running in HDR RGBA64F & arbitrary pixel resolution (default synced to terminal geometry); compositor updates run from the active process/console loop without a fixed FPS cap, with a PS/2 software mouse pointer and event-driven windows.
-3. **TinyGL 3D Engine (OpenGL 1.1):** Software 3D rasterizer inside kernel space, featuring Z-buffering, dynamic lighting, texture mapping, and flat/smooth shading.
-4. **Audio Architecture:** Sound Blaster 16 DSP hardware driver (16-bit DMA Ch 5, 22050 Hz stereo mixer) and fallback PC Speaker PWM.
+**IPO_OS** надає повноцінні засоби взаємодії з користувачем:
+1. **Інтерактивна консольна оболонка Shell:** 33 вбудовані команди (+ `/applications/gpu_info`), багатозадачні віртуальні робочі столи (`run &`), передача значення повернення як аргументів (`|`), історія прокручування та кольори ANSI.
+2. **Віконний менеджер (WM):** 2D-графічний робочий стіл у режимі HDR RGBA64F із довільною роздільністю в пікселях (за замовчуванням синхронізується з геометрією термінала); оновлення композитора виконуються з циклу активного процесу/консолі без фіксованого обмеження FPS, із програмним курсором миші PS/2 та подієво-орієнтованими вікнами.
+3. **3D-рушій TinyGL (OpenGL 1.1):** Програмний 3D-растеризатор у просторі ядра з підтримкою Z-буфера, динамічного освітлення, текстурування та плоского/гладкого затінення.
+4. **Звукова архітектура:** Апаратний драйвер Sound Blaster 16 DSP (16-бітний DMA-канал 5, стереомікшер 22050 Гц) та резервний PC Speaker PWM.
 
 <LocalizedDiagram id="window_manager" />
 
 ---
 
-## 💻 1. Shell Console and Built-in Commands
+## 💻 1. Консольна оболонка Shell та вбудовані команди
 
-The kernel command line interpreter (`src/kernel/core/terminal.c`) provides interactive text navigation, remote serial command execution (`terminal_poll_serial_commands()`), and multitasking execution operators:
+Командний інтерпретатор ядра (`src/kernel/core/terminal.c`) забезпечує інтерактивну текстову навігацію, віддалене виконання команд через послідовний порт (`terminal_poll_serial_commands()`) та оператори багатозадачного виконання:
 
-### 📋 Complete 33 Built-in Shell Command Reference (+ `/applications/gpu_info`) (`terminal_is_builtin`)
+### 📋 Повний довідник 33 вбудованих команд Shell (+ `/applications/gpu_info`) (`terminal_is_builtin`)
 
-| Command | Syntax | Description |
+| Команда | Синтаксис | Опис |
 | :--- | :--- | :--- |
-| `help` | `help` | Displays full system help and syntax reference. |
-| `clear` | `clear` | Clears terminal screen and resets cursor position. |
-| `pwd` | `pwd` | Prints canonical absolute path of current working directory. |
-| `cd` | `cd <path>` | Changes directory (`cd ..`, `cd /`). |
-| `ls` | `ls [path]` | Lists directory contents showing file type and exact byte size. |
-| `cat` | `cat <file>...` | Displays contents of files to the console. |
-| `touch` | `touch <file>...` | Creates a new empty file. |
-| `mkdir` | `mkdir <dir>...` | Creates a new directory. |
-| `rm` | `rm <path>...` | Deletes files or empty directories. |
-| `cp` | `cp <src> <dst>` | Copies files from source to destination. |
-| `mv` | `mv <src> <dst>` | Moves or renames files and directories. |
-| `stat` | `stat <path>` | Displays inode metadata: exact 64-bit size, flags, and extent table. |
-| `echo` | `echo <text> [> / >> file]` | Prints text to stdout or redirects to file (`>` overwrite or `>>` append). |
-| `ps` | `ps` | Lists active processes with PID, state, and stack/heap metrics. |
-| `kill` | `kill <pid>` | Terminates a process by PID. |
-| `killall` | `killall` | Terminates all active processes and stops background async tasks. |
-| `run` | `run <cmd> [&\|&&\|\|\|;]` | Launches executables (ELF32, `.bin`, `#!` scripts) with multitasking operators. |
-| `startwm` | `startwm` | Launches graphical Window Manager desktop session in HDR RGBA64F & arbitrary desktop resolution. |
-| `stopwm` | `stopwm` | Terminates graphical WM session and restores `80x25` text mode. |
-| `gpu_info` (app) | `gpu_info [gpu|auto|cpu]` | Inspects VirtIO-GPU / VirGL 3D capabilities and toggles hardware vs software 3D backend (network setup uses `/drivers/rtl8139`). |
-| `df` | `df` | Reports `IPO_FS` storage capacity, used/free 4 KB blocks, and inodes. |
-| `free` | `free` | Reports physical RAM, 64 MB kernel heap (`kmalloc`), and PMM frame statistics. |
-| `drivers` | `drivers [list\|info\|load\|unload\|status\|symbols]` | Manages dynamic kernel modules (`.kmd`, ABI 0x0100) and lists registered drivers. |
-| `hardware` | `hardware [overview\|list\|cpu\|memory\|pci\|storage\|network\|usb\|refresh\|info\|status]` | Inspects live hardware resources probed from buses, ACPI, SMBIOS, and Option ROMs. |
-| `kernel_symbols` | `kernel_symbols [filter]` | Displays the kernel exported symbol table (`EXPORT_SYMBOL`). |
-| `resolution` | `resolution [show\|default\|set <w> <h>]` | Sets arbitrary desktop pixel resolution (default derived automatically from hardware terminal size). |
-| `cursor` | `cursor [show\|default\|set <w> <h>]` | Inspects or sets arbitrary pixel cursor dimensions. |
-| `rtc` | `rtc [status\|resync\|fmt\|datefmt\|set\|add]` | Inspects and configures CMOS MC146818 clock and taskbar date/time formats. |
-| `cpuinfo` | `cpuinfo` | Prints CPU vendor, brand, caches, and instruction feature flags. |
-| `storage` | `storage [list\|status\|usage\|check\|create\|add\|recover\|save]` | Manages multi-disk storage pool (`IPO_STORAGE_POOL`), block devices, superblocks, and WAL. |
-| `reinstall_fs`| `reinstall_fs` | Formats the disk partition with a clean `IPO_FS` filesystem. |
-| `keymap` | `keymap [list\|on\|off\|rm] [name]` | Manages runtime keyboard layouts (`/etc/keymaps/*.kmap`). |
-| `return` | `return [on\|off]` | Toggles display of process exit status codes. |
-| `reboot` | `reboot` | Reboots machine via 8042 controller (`0x64`) or triple fault. |
-| `shutdown` | `shutdown` | Shuts down machine safely via ACPI/QEMU/Bochs/VirtualBox ports. |
+| `help` | `help` | Виводить повну системну довідку та довідник синтаксису. |
+| `clear` | `clear` | Очищує екран термінала та скидає позицію курсора. |
+| `pwd` | `pwd` | Виводить канонічний абсолютний шлях поточного робочого каталогу. |
+| `cd` | `cd <path>` | Змінює каталог (`cd ..`, `cd /`). |
+| `ls` | `ls [path]` | Виводить вміст каталогу із зазначенням типу файлу та точного розміру в байтах. |
+| `cat` | `cat <file>...` | Виводить вміст файлів у консоль. |
+| `touch` | `touch <file>...` | Створює новий порожній файл. |
+| `mkdir` | `mkdir <dir>...` | Створює новий каталог. |
+| `rm` | `rm <path>...` | Видаляє файли або порожні каталоги. |
+| `cp` | `cp <src> <dst>` | Копіює файли з джерела до місця призначення. |
+| `mv` | `mv <src> <dst>` | Переміщує або перейменовує файли й каталоги. |
+| `stat` | `stat <path>` | Відображає метадані інода: точний 64-бітний розмір, прапорці та таблицю екстентів. |
+| `echo` | `echo <text> [> / >> file]` | Виводить текст у stdout або переспрямовує у файл (`>` перезапис або `>>` дописування). |
+| `ps` | `ps` | Виводить список активних процесів із PID, станом та метриками стека/купи. |
+| `kill` | `kill <pid>` | Завершує процес за його PID. |
+| `killall` | `killall` | Завершує всі активні процеси та зупиняє фонові асинхронні задачі. |
+| `run` | `run <cmd> [&\|&&\|\|\|;]` | Запускає виконувані файли (ELF32, `.bin`, скрипти `#!`) із багатозадачними операторами. |
+| `startwm` | `startwm` | Запускає сеанс графічного віконного менеджера WM у режимі HDR RGBA64F із довільною роздільністю робочого столу. |
+| `stopwm` | `stopwm` | Завершує графічний сеанс WM та відновлює текстовий режим `80x25`. |
+| `gpu_info` (app) | `gpu_info [gpu|auto|cpu]` | Перевіряє можливості VirtIO-GPU / VirGL 3D і перемикає апаратний або програмний 3D-бекенд (налаштування мережі використовує `/drivers/rtl8139`). |
+| `df` | `df` | Повідомляє ємність сховища `IPO_FS`, зайняті/вільні блоки по 4 КБ та іноди. |
+| `free` | `free` | Повідомляє обсяг фізичної RAM, 64 МБ купи ядра (`kmalloc`) та статистику фреймів PMM. |
+| `drivers` | `drivers [list\|info\|load\|unload\|status\|symbols]` | Керує динамічними модулями ядра (`.kmd`, ABI 0x0100) та виводить список зареєстрованих драйверів. |
+| `hardware` | `hardware [overview\|list\|cpu\|memory\|pci\|storage\|network\|usb\|refresh\|info\|status]` | Перевіряє апаратні ресурси в реальному часі, виявлені через шини, ACPI, SMBIOS та Option ROM. |
+| `kernel_symbols` | `kernel_symbols [filter]` | Відображає таблицю експортованих символів ядра (`EXPORT_SYMBOL`). |
+| `resolution` | `resolution [show\|default\|set <w> <h>]` | Встановлює довільну піксельну роздільність робочого столу (за замовчуванням визначається автоматично за розміром апаратного термінала). |
+| `cursor` | `cursor [show\|default\|set <w> <h>]` | Переглядає або встановлює довільний піксельний розмір курсора. |
+| `rtc` | `rtc [status\|resync\|fmt\|datefmt\|set\|add]` | Переглядає та налаштовує годинник CMOS MC146818 і формати дати/часу на панелі завдань. |
+| `cpuinfo` | `cpuinfo` | Виводить виробника, модель, кеші та прапорці можливостей інструкцій CPU. |
+| `storage` | `storage [list\|status\|usage\|check\|create\|add\|recover\|save]` | Керує багатодисковим пулом сховища (`IPO_STORAGE_POOL`), блочними пристроями, суперблоками та WAL. |
+| `reinstall_fs`| `reinstall_fs` | Форматує дисковий розділ чистою файловою системою `IPO_FS`. |
+| `keymap` | `keymap [list\|on\|off\|rm] [name]` | Керує розкладками клавіатури під час роботи (`/etc/keymaps/*.kmap`). |
+| `return` | `return [on\|off]` | Вмикає або вимикає відображення кодів статусу завершення процесів. |
+| `reboot` | `reboot` | Перезавантажує машину через контролер 8042 (`0x64`) або потрійну відмову (triple fault). |
+| `shutdown` | `shutdown` | Безпечно вимикає машину через порти ACPI/QEMU/Bochs/VirtualBox. |
 
 ---
 
-### ⚡ Multitasking Pipeline Operators in `run`
+### ⚡ Оператори багатозадачного конвеєра в `run`
 
 ```bash
 # 1. '&' operator — separate virtual workspaces (Ctrl+PgUp / Ctrl+PgDn to switch):
-run edit & links & hosting_server
+run edit & firefox & hosting_server
 
 # 2. '&&' operator — asynchronous shared workspace (run multiple GUI/3D apps on same desktop):
 run gl_cube && gl_gears && fps_meter
@@ -80,29 +80,29 @@ run producer | consumer
 run setfont /fonts/terminus.fnt ; startwm
 ```
 
-### ⌨️ Terminal Navigation Shortcuts
-- **`Ctrl + Page Up` / `Ctrl + Page Down`:** Cycle between multitasking workspaces.
-- **`Ctrl + Left Shift` / `Ctrl + Right Shift`:** Cycle active keyboard layout.
-- **`Ctrl + C`:** Interrupt active task or close current workspace.
-- **`Page Up` / `Page Down`:** Scroll terminal output buffer (dynamic scrollback).
-- **`Up / Down Arrows`:** Command history recall.
+### ⌨️ Клавіатурні скорочення термінала
+- **`Ctrl + Page Up` / `Ctrl + Page Down`:** Перемикання між багатозадачними робочими столами.
+- **`Ctrl + Left Shift` / `Ctrl + Right Shift`:** Циклічне перемикання активної розкладки клавіатури.
+- **`Ctrl + C`:** Переривання активної задачі або закриття поточного робочого столу.
+- **`Page Up` / `Page Down`:** Прокручування буфера виводу термінала (динамічний scrollback).
+- **`Стрілки вгору / вниз`:** Виклик історії команд.
 
 ---
 
-## 🪟 2. Window Manager (WM)
+## 🪟 2. Віконний менеджер (WM)
 
-The graphical desktop compositor is updated by the active process/console loop in HDR RGBA64F & arbitrary pixel resolution (default synced to terminal geometry), without a fixed 60 FPS cap:
-- Window decoration styles: `WM_DECOR_DEFAULT`, `WM_DECOR_THIN`, `WM_DECOR_NONE`.
-- Event model: `WM_EVENT_CLICK`, `WM_EVENT_KEY_DOWN`, `WM_EVENT_MOVE`, `WM_EVENT_RESIZE`, `WM_EVENT_CLOSE`.
-- Drag a standard window by its title bar only; clicking the client area sends `WM_EVENT_CLICK` and does not move the window. Resize using the window borders, and maximize/restore with the title-bar button or a double-click on the title bar.
-- Use the taskbar's **Close** button to end the WM session and return to text mode.
+Композитор графічного робочого столу оновлюється з циклу активного процесу/консолі в режимі HDR RGBA64F та довільній піксельній роздільності (за замовчуванням синхронізується з геометрією термінала), без фіксованого обмеження 60 FPS:
+- Стилі оформлення вікон: `WM_DECOR_DEFAULT`, `WM_DECOR_THIN`, `WM_DECOR_NONE`.
+- Модель подій: `WM_EVENT_CLICK`, `WM_EVENT_KEY_DOWN`, `WM_EVENT_MOVE`, `WM_EVENT_RESIZE`, `WM_EVENT_CLOSE`.
+- Стандартне вікно можна перетягувати лише за рядок заголовка; клік по клієнтській області надсилає `WM_EVENT_CLICK` і не переміщує вікно. Розмір змінюється за межі вікна, а розгортання/відновлення виконується кнопкою в рядку заголовка або подвійним кліком по ньому.
+- Використовуйте кнопку **Close** на панелі завдань, щоб завершити сеанс WM і повернутися в текстовий режим.
 
 ### 🔘 Уніфікована 3D-кнопка Close та системний оверлей VGA Mode 13h
 
 В IPO_OS реалізовано **єдину уніфіковану кнопку Close**, що однаково функціонує як на панелі завдань віконного менеджера (`startwm`), так і в оверлеї повноекранних графічних застосунків VGA Mode 13h (`wm_draw_close_button`):
-- **Розміри та координати:** $40 \times 10$ пікселів з прив'язкою до координат $(2, 188)$ у лівому нижньому кутку екрана $320 \times 200$.
+- **Розміри та розташування:** Використовує `wm_get_taskbar_layout()` у режимі WM (`close_x = 2`, `close_w = 40`, `box_h = 17` px на `tb.y + 2`) для довільної роздільності робочого столу та розміщення в нижньому лівому куті в сирому режимі VGA Mode 13h ($320 \times 200$).
 - **Візуальний дизайн:** Об'ємний 3D-рельєф зі скошеними гранями (світла рамка зверху/зліва, темна тінь знизу/справа), кольоровий індикатор $6 \times 6$ пікселів і центрований напис "Close".
-- **Єдина логіка роботи:** Натискання на кнопку викликає обробник `wm_handle_close_button_click()`, який коректно завершує активний графічний сеанс або процес і повертає систему в текстовий режим $80 \times 25$.
+- **Єдина логіка роботи:** Натискання викликає `wm_handle_close_button_click()`, завершуючи активний процес/сеанс (або закриваючи поточний ізольований простір `&`) і відновлюючи текстовий режим консолі.
 
 ### 👁️ Керування видимістю системного оверлею (`<vga_gfx.h>`)
 
@@ -125,7 +125,8 @@ void vga_show_overlay_cursor(void); // Відновити системний к�
 
 ### 🖱️ API перевірки координат курсора та кліків по областях (`<driver/input/mouse.h>`)
 
-- **`void mouse_get_position(int32_t *out_x, int32_t *out_y);`** — Отримання обмежених координатами екрана $(x, y)$ координат курсора в межах роздільності $320 \times 200$.
+Застосунки можуть перевіряти координати, стан кнопок і виконувати перевірку влучання в прямокутні області:
+- **`void mouse_get_position(int32_t *out_x, int32_t *out_y);`** — Повертає поточні координати курсора $(x, y)$, обмежені активною роздільністю дисплея (`mouse_set_bounds_from_display()`).
 - **`bool mouse_is_pressed(int button);`** — Перевірка утримання кнопки миші (`MOUSE_BTN_LEFT`, `MOUSE_BTN_RIGHT`, `MOUSE_BTN_MIDDLE`).
 - **`bool mouse_is_in_region(int32_t x, int32_t y, int32_t w, int32_t h);`** — Перевірка знаходження курсора всередині прямокутної області $[x, x+w) \times [y, y+h)$.
 - **`bool mouse_is_clicked_in_region(int32_t x, int32_t y, int32_t w, int32_t h, int button);`** — Перевірка факту кліку в заданій області.
@@ -133,18 +134,21 @@ void vga_show_overlay_cursor(void); // Відновити системний к�
 
 ---
 
-## 🧊 3. TinyGL 3D Graphics (OpenGL 1.1)
+## 🧊 3. 3D-графіка TinyGL (OpenGL 1.1)
 
-Integrated bare-metal software 3D rasterizer:
-- **Primitives:** Points, lines, triangles, quads, polygons.
-- **Lighting:** Up to 8 light sources, diffuse/specular/ambient illumination, normal vectors.
-- **Z-Buffer:** 16-bit depth buffer for hidden surface removal.
-- **Applications in `applications/`:** `gl_gears`, `gl_teapot`, `gl_cube`, `fps_meter`, `doom` (офіційний порт id Software `linuxdoom-1.10`; автоматично викликає `vga_hide_close_button()` та `vga_hide_overlay_cursor()` для повноекранного ігрового процесу).
+Інтегрований програмний bare-metal 3D-растеризатор:
+- **Примітиви:** Точки, лінії, трикутники, чотирикутники, полігони.
+- **Освітлення:** До 8 джерел світла, дифузне/дзеркальне/фонове освітлення, вектори нормалей.
+- **Z-буфер:** 16-бітний буфер глибини для видалення невидимих поверхонь.
+- **Застосунки в `applications/`:** `gl_gears`, `gl_teapot`, `gl_cube`, `fps_meter`, `doom` (офіційний порт id Software `linuxdoom-1.10`; автоматично викликає `vga_hide_close_button()` та `vga_hide_overlay_cursor()` для безперешкодного повноекранного ігрового процесу).
 
 ---
 
-## 🔊 4. Sound Blaster 16 & PC Speaker Audio
+## 🔊 4. Аудіопідсистема Sound Blaster 16 та PC Speaker
 
-- **Sound Blaster 16:** Base port `0x220`, 16-bit DMA Channel 5, double buffering at `0x600000`, 22050 Hz stereo mixer.
-- **PC Speaker:** Dynamic PWM frequency tracking using Zero-Crossing rate analysis.
-- **Audio & Multimedia applications:** `doom`, `quake`, `sdk_3d_audio_demo`.
+- **Sound Blaster 16:** Базовий порт `0x220`, 16-бітний DMA-канал 5, подвійна буферизація за адресою `0x600000`, стереомікшер 22050 Гц.
+- **PC Speaker:** Динамічне відстеження частоти ШІМ (PWM) за допомогою аналізу частоти перетину нуля (Zero-Crossing rate).
+- **Аудіо- та мультимедійні застосунки:** `doom`, `quake`, `sdk_3d_audio_demo`.
+
+
+> **Ізоляція робочих столів та іконка згорнутої вкладки на панелі завдань:** Окремі пакетні команди `&` суворо ізолюють віртуальні робочі столи між VGA, WM, перехоплювачами PS/2 та `Ctrl+C` (відстежуючи затиснуті модифікатори на зразок `Right Ctrl + PgUp/PgDn`), а згорнуті вкладки на панелі завдань відображають чітку іконку `7x9` (`wm_draw_minimized_tab_icon`) замість `_`.

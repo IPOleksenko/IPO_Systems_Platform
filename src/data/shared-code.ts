@@ -259,7 +259,7 @@ prog
     lang: 'bash',
     title: 'Shell Multitasking & Workspace Operators',
     code: `# Run programs in separate virtual workspaces (Ctrl+PgUp / Ctrl+PgDn to switch):
-run edit & links & hosting_server
+run edit & firefox & hosting_server
 
 # Run multiple GUI/3D applications concurrently on the same desktop:
 run gl_cube && gl_gears && gl_teapot
@@ -308,7 +308,7 @@ make all
 make lib          # Builds kernel standard library (src/lib/libk.a)
 make kernel       # Builds kernel.bin + symbol table via generate_ksyms.py
 make boot         # Builds MBR + Stage 2 bootloader (build/boot/boot.bin)
-make image        # Builds bootable IPO_OS.bin (boot.bin + kernel.bin, max 2030 sectors)
+make image        # Builds bootable IPO_OS.bin (boot.bin + kernel.bin, max 4078 sectors)
 make disks        # Prepares build/disks/disk.img with Partition 1 + IPO_FS
 
 # Host TAP networking configuration (direct L2 communication, host 192.168.7.1):
@@ -324,7 +324,7 @@ make clean-lib    # Cleans kernel library artifacts
 make clean-disks  # Removes build/disks directory
 
 # === IPO_OS_Software (Userland Ecosystem & Modular Drivers) ===
-# Build all libraries, /drivers/* KMD executables, 34 apps, 15 toolchain ELFs, and fonts:
+# Build all libraries, 5 /drivers/* executables (.kmd), 35 apps, 15 toolchain ELFs, and fonts:
 make -C ../IPO_OS_Software all
 make -C ../IPO_OS_Software drivers
 make -C ../IPO_OS_Software load-apps DISK=../IPO_OS/build/disks/disk.img
@@ -356,7 +356,7 @@ curl http://192.168.7.2:8000/
     title: 'Running Complete Vertical Stack in QEMU',
     code: `# Execute unified Boot ROM + Firmware + IPO_OS disk (default x86_64 SMP + VirGL + Audio):
 qemu-system-x86_64 \\
-    -M pc -cpu qemu64,+rdrand -smp 4 -m 2048 \\
+    -M pc -cpu qemu64,+rdrand -smp 4 -m 2048 \  # (Makefile MEM auto-sizes up to 8192 MiB)\
     -bios ../IPO_Boot_ROM/build/bootrom.bin \\
     -drive format=raw,file=build/disks/disk.img,if=ide,index=0 \\
     -device virtio-vga-gl -display gtk,gl=on \\
@@ -617,7 +617,7 @@ curl http://192.168.7.2:8000/
 export const sharedStructTables: StructTable[] = [
   {
     id: 'ipo_superblock',
-    totalSize: '104 bytes (Root superblock of 512-byte LBA 2048 block)',
+    totalSize: '104 bytes (Root superblock of 512-byte LBA 4096 block)',
     fields: [
       { offset: '0x00', size: '8 bytes', type: 'uint64_t', name: 'magic' },
       { offset: '0x08', size: '8 bytes', type: 'uint64_t', name: 'fs_size_blocks' },
@@ -660,7 +660,7 @@ export const sharedStructTables: StructTable[] = [
   },
   {
     id: 'storage_pool_raw_sb',
-    totalSize: '512 bytes (LBA 2030/2039 + XTMB extension blocks 2040..2047)',
+    totalSize: '512 bytes (LBA 4078/4087 + XTMB extension blocks 4088..4095)',
     fields: [
       { offset: '0x00', size: '4 bytes', type: 'uint32_t', name: 'magic' },
       { offset: '0x04', size: '4 bytes', type: 'uint32_t', name: 'version' },
@@ -678,7 +678,7 @@ export const sharedStructTables: StructTable[] = [
   },
   {
     id: 'storage_raw_disk_tx_entry',
-    totalSize: '64 bytes (8 entries per 512-byte sector, LBA 2031..2038)',
+    totalSize: '64 bytes (8 entries per 512-byte sector, LBA 4079..4086)',
     fields: [
       { offset: '0x00', size: '4 bytes', type: 'uint32_t', name: 'magic' },
       { offset: '0x04', size: '4 bytes', type: 'uint32_t', name: 'tx_id' },
@@ -2651,6 +2651,12 @@ export const sharedSyscallsList: SyscallDoc[] = [
     numDec: 4616,
     name: 'IPO_SYSCALL_MPROTECT',
     signature: 'int ipo_mprotect(void *addr, uint32_t len, uint32_t prot)',
+  },
+  {
+    numHex: '0x2100',
+    numDec: 8448,
+    name: 'IPO_SYSCALL_POSIX_ENTER64',
+    signature: 'int ipo_posix_enter64(uint32_t entry_rip, uint32_t user_rsp, uint32_t fs_base, const char *exec_path)',
   },
   {
     numHex: '0xFFFF',

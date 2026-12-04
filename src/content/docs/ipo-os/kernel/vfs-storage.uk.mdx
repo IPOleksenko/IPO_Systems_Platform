@@ -1,39 +1,39 @@
 ---
-title: "Виртуальная файліва система (VFS) та драйвер хранилища"
-description: "Архитектура 64-битной файлівої системи IPO_FS, структура суперблока, экстенты, битовые карты та аппаратный драйвер ATA PIO в IPO_OS."
+title: "Віртуальна файлова система (VFS) та драйвер сховища"
+description: "Архітектура 64-бітної файлової системи IPO_FS, структура суперблока, екстенти, бітові карти та апаратний драйвер ATA PIO в IPO_OS."
 ---
 
 import LocalizedDiagram from '../../../../components/LocalizedDiagram.astro';
 import SharedStruct from '../../../../components/SharedStruct.astro';
 
-# Виртуальная файліва система (VFS) та IPO_FS
+# Віртуальна файлова система (VFS) та IPO_FS
 
-Storage in IPO_OS is managed through a Virtual File System (VFS) layer backed by **IPO_FS** — an extent-based 64-bit filesystem designed for direct block-level performance.
+Зберігання даних в IPO_OS керується через рівень віртуальної файлової системи (VFS), що спирається на **IPO_FS** — екстентну 64-бітну файлову систему, спроєктовану для прямої продуктивності на рівні блоків.
 
 ---
 
-## 🗄️ IPO_FS Partition Layout
+## 🗄️ Розміщення структур розділу IPO_FS
 
 <LocalizedDiagram id="fs_layout" figureNum={7} />
 
 ---
 
-## 📑 Superblock Specification (LBA 2048)
+## 📑 Специфікація суперблока (LBA 4096)
 
-The filesystem begins with a 64-byte superblock header located at LBA 2048:
+Файлова система починається зі 104-байтного заголовка суперблока (`struct ipo_superblock`), розташованого в LBA 4096:
 
 <SharedStruct id="ipo_superblock" />
 
 ---
 
-## 📄 Inode Structure & 64-bit Extents
+## 📄 Структура Inode та 64-бітні екстенти
 
-Each file or directory is represented by a compact **128-byte inode** (packed 4 inodes per 512-byte block):
+Кожний файл або каталог представлено компактним **128-байтним inode** (по 4 inode в одному 512-байтному блоці):
 
 <SharedStruct id="ipo_inode" />
 
-### Extent-Based Allocation Mechanism
-Unlike traditional filesystems that use multi-level pointer blocks (indirect blocks) which require multiple seeks per read, `IPO_FS` uses contiguous **extents**:
+### Механізм екстентного виділення
+На відміну від традиційних файлових систем, які використовують багаторівневі блоки вказівників (непрямі блоки), що потребують кількох позиціонувань головки на одне читання, `IPO_FS` застосовує неперервні **екстенти**:
 ```c
 struct ipo_extent {
     uint64_t logical_block;   /* Logical offset inside the file */
@@ -42,70 +42,75 @@ struct ipo_extent {
     uint32_t flags;
 };
 ```
-- The first **4 extents** are embedded directly inside the 128-byte inode.
-- For files requiring more than 4 non-contiguous extents, `next_extent_node` references an `ipo_extent_node` block containing **20 chained extents** (480 bytes + 32-byte header/pad).
+- Перші **4 екстенти** вбудовані безпосередньо всередину 128-байтного inode.
+- Для файлів, яким потрібно понад 4 несуміжні екстенти, `next_extent_node` посилається на блок `ipo_extent_node`, що містить **20 зв'язаних у ланцюжок екстентів** (480 байтів + 32-байтний заголовок/вирівнювання).
 
 ---
 
-## 📂 Directory Entries (`ipo_dir_entry`)
+## 📂 Записи каталогу (`ipo_dir_entry`)
 
-Directories in `IPO_FS` are regular files whose payload consists of linear arrays of variable-length directory records:
+Каталоги в `IPO_FS` є звичайними файлами, корисне навантаження яких складається з лінійних масивів записів каталогу змінної довжини:
 
 ```c
 struct ipo_dir_entry {
-    uint32_t inode;       /* Target inode index */
+    uint32_t inode;       /* Lower 32 bits of 56-bit target inode index */
     uint32_t rec_len;     /* Total record byte length (including padding) */
-    uint32_t name_len;    /* Filename length in bytes (up to 64 bytes) */
+    uint32_t name_len;    /* Dynamic filename length in bytes */
     uint8_t  type;        /* 0x1 = Directory, 0x2 = Regular File */
-    uint8_t  reserved[3];
-    /* char name[] follows immediately */
+    uint8_t  inode_hi0;   /* Inode bits 32..39 */
+    uint8_t  inode_hi1;   /* Inode bits 40..47 */
+    uint8_t  inode_hi2;   /* Inode bits 48..55 */
+    /* char name[] + padding follow immediately */
 };
 ```
 
 ---
 
-## 🧱 Generic Block Device Layer (`block_dev.c`) & Partition Scanner (`partition.c`)
+## 🧱 Узагальнений рівень блокових пристроїв (`block_dev.c`) та сканер розділів (`partition.c`)
 
-Beneath `IPO_FS` sits a generic block storage stack built with dynamically growing descriptors (free of fixed array length limits):
-- **Block Devices (`block_device_t`):** Every physical or virtual drive (`ata0`, `ata1`, etc.) registers via `block_dev_register()` with a dynamically allocated `char *name`, sector size, total sector count, and `read_sectors()`, `write_sectors()`, and `flush()` hooks.
-- **MBR & GPT Partition Scanner (`partition_scan`):** Automatically parses classic **MBR** partition tables (`0x55AA`, up to 4 primary slots, type `0x83` for `IPO_FS`) as well as **GPT** headers (`"EFI PART"` at LBA 1), populating a self-expanding `partition_table_t`.
+Під `IPO_FS` розташований узагальнений стек блокового зберігання, побудований на дескрипторах, що динамічно розширюються (без фіксованих обмежень довжини масивів):
+- **Блокові пристрої (`block_device_t`):** кожний фізичний або віртуальний накопичувач (`ata0`, `ata1` тощо) реєструється через `block_dev_register()` із динамічно виділеним `char *name`, розміром сектора, загальною кількістю секторів та перехоплювачами `read_sectors()`, `write_sectors()` і `flush()`.
+- **Сканер розділів MBR і GPT (`partition_scan`):** автоматично розбирає класичні таблиці розділів **MBR** (`0x55AA`, до 4 основних слотів, тип `0x83` для `IPO_FS`), а також заголовки **GPT** (`"EFI PART"` у LBA 1), заповнюючи саморозширювану структуру `partition_table_t`.
 
 ---
 
-## 🔗 Persistent Multi-Disk Storage Pool (`storage_pool.c`) & WAL Journal
+## 🔗 Персистентний багатодисковий пул зберігання (`storage_pool.c`) та журнал WAL
 
-The **Storage Pool** subsystem (`src/kernel/storage/storage_pool.c`, `src/include/storage/storage_pool.h`) aggregates one or more block devices (`ata0`, `ata1`, ...) into a unified linear logical volume (**Spanned JBOD**) protected by redundant superblocks and a Write-Ahead Logging (WAL) transaction journal:
+Підсистема **Storage Pool** (`src/kernel/storage/storage_pool.c`, `src/include/storage/storage_pool.h`) об'єднує один або кілька блокових пристроїв (`ata0`, `ata1`, ...) в єдиний лінійний логічний том (**Spanned JBOD**), захищений резервними суперблоками та журналом транзакцій Write-Ahead Logging (WAL):
 
-### 1. On-Disk Pool Metadata Layout (LBA 2030–2039)
-Pool metadata is stored in the reserved sectors immediately preceding the `IPO_FS` partition (`LBA 2048`):
+### 1. Розміщення метаданих пулу на диску (LBA 4078–4095)
+Метадані пулу зберігаються в зарезервованих секторах безпосередньо перед розділом `IPO_FS` (`LBA 4096`):
 
-| LBA Sectors | Size | Structure | Purpose |
+| Сектори LBA | Розмір | Структура | Призначення |
 | :--- | :--- | :--- | :--- |
-| **`LBA 2030`** | 512 B (1 sector) | `storage_pool_raw_sb_t` | **Primary Pool Superblock** (`magic = 0x504F4F4C` `'POOL'`, Version 2, CRC32 checksum, flexible `members[]` array) |
-| **`LBA 2031–2038`** | 4 KB (8 sectors) | `storage_raw_disk_tx_entry_t[64]` | **Write-Ahead Logging (WAL) Journal**: 64 entries of 64 bytes (`magic = 0x54584E4C` `'TXNL'`, states `INIT` → `PENDING` → `COMMITTED`) |
-| **`LBA 2039`** | 512 B (1 sector) | `storage_pool_raw_sb_t` | **Backup Pool Superblock** for automatic failover and recovery if LBA 2030 is corrupted |
+| **`LBA 4078`** | 512 Б (1 сектор) | `storage_pool_raw_sb_t` | **Основний суперблок пулу** (`magic = 0x504F4F4C` `'POOL'`, версія 2, контрольна сума CRC32, гнучкий масив `members[]`) |
+| **`LBA 4079–4086`** | 4 КБ (8 секторів) | `storage_raw_disk_tx_entry_t[64]` | **Журнал випереджувального запису (WAL)**: 64 записи по 64 байти (`magic = 0x54584E4C` `'TXNL'`, стани `INIT` → `PENDING` → `COMMITTED`) |
+| **`LBA 4087`** | 512 Б (1 сектор) | `storage_pool_raw_sb_t` | **Резервний суперблок пулу** для автоматичного перемикання та відновлення в разі пошкодження LBA 4078 |
+| **`LBA 4088–4094`** | 3.5 КБ (7 секторів) | `XTMB` | **Розширена таблиця учасників пулу** (`STORAGE_POOL_EXT_MEMBERS_LBA`) |
+| **`LBA 4095`** | 512 Б (1 сектор) | `storage_pool_raw_sb_t` | **Резервний сектор розширених учасників** (`STORAGE_POOL_BACKUP_EXT_LBA`) |
 
 <SharedStruct id="storage_pool_raw_sb" />
 
-### 2. Write-Ahead Logging (WAL) & Crash Recovery
-Every block write through `storage_pool_write_blocks()` is bracketed by an atomic WAL journal transaction (LBA 2031–2038):
-1. A 64-byte `storage_raw_disk_tx_entry_t` record is written with a monotonic `seq_id`, timestamp, target `start_lba`, `sector_count`, member index, and CRC32 in state `STORAGE_TX_PENDING`.
-2. The payload blocks are written to the underlying member disk.
-3. The WAL entry is updated to `STORAGE_TX_COMMITTED`, the superblock `generation` counter is incremented, and the device is flushed.
-4. During boot or `storage_pool_recover()`, the kernel validates the primary superblock CRC32 (failing over to LBA 2039 if needed) and scans the WAL journal, automatically rolling back any interrupted `PENDING` transactions.
+### 2. Журнал Write-Ahead Logging (WAL) та аварійне відновлення
+Кожний запис блоків через `storage_pool_write_blocks()` обрамлюється атомарною транзакцією журналу WAL (LBA 4079–4086):
+1. 64-байтний запис `storage_raw_disk_tx_entry_t` записується з монотонним `seq_id`, часовою міткою, цільовим `start_lba`, `sector_count`, індексом учасника та CRC32 у стані `STORAGE_TX_PENDING`.
+2. Блоки корисного навантаження записуються на відповідний диск-учасник.
+3. Запис WAL оновлюється до `STORAGE_TX_COMMITTED`, лічильник `generation` суперблока збільшується, а пристрій скидає кеш (`flush`).
+4. Під час завантаження або виклику `storage_pool_recover()` ядро перевіряє CRC32 основного суперблока (за потреби перемикаючись на LBA 4087) і сканує журнал WAL, автоматично відкочуючи будь-які перервані транзакції у стані `PENDING`.
 
 <SharedStruct id="storage_raw_disk_tx_entry" />
 
-### 3. Shell Management (`storage`) & `statvfs` Syscall
-System call `IPO_SYSCALL_FS_STATVFS` (`0x1064`) exposes live filesystem capacity metrics to user applications, while the built-in `storage` shell command manages the pool interactively:
+### 3. Керування в оболонці (`storage`) та системний виклик `statvfs`
+Системний виклик `IPO_SYSCALL_FS_STATVFS` (`0x1064`) надає користувацьким застосункам актуальні метрики ємності файлової системи, тоді як вбудована команда оболонки `storage` дає змогу інтерактивно керувати пулом:
 ```bash
-storage status                  # Display pool health, UUID, generation, and WAL state
-storage list                    # List all registered block devices and pool members
-storage usage                   # Show detailed IPO_FS used/free block & inode statistics
-storage check                   # Verify CRC32 checksums of primary/backup superblocks & WAL
-storage create [uuid] [dev]    # Create and persist a new storage pool on disk
-storage add <dev>                # Dynamically expand the pool with an additional disk
-storage recover                 # Restore superblock from backup and replay/abort WAL entries
-storage save                    # Force immediate synchronization of pool metadata to disk
+storage status                  # Відобразити стан пулу, UUID, покоління та стан WAL
+storage list                    # Перелік усіх зареєстрованих блокових пристроїв та учасників пулу
+storage usage                   # Показати докладну статистику зайнятих/вільних блоків та inode у IPO_FS
+storage check                   # Перевірити контрольні суми CRC32 основного/резервного суперблоків і WAL
+storage create [uuid] [dev]    # Створити та зберегти новий пул зберігання на диску
+storage add <dev>                # Динамічно розширити пул додатковим диском
+storage recover                 # Відновити суперблок із резервної копії та відтворити/скасувати записи WAL
+storage save                    # Виконати негайну синхронізацію метаданих пулу на диск
 ```
 
+> **Багатоблокове виділення екстентів і пакетний запис:** `IPO_FS` виділяє неперервні багатоблокові екстенти та виконує пакетний запис блоків, а довільні обмеження ємності пулу зберігання та каталогів усунуто.

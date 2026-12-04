@@ -1,6 +1,6 @@
 ---
 title: "Диагностика накопителей и восстановление"
-description: "Устранение таймаутов накопителей, расшифровка ошибки 0x29 (timeout / no bootable disk) (отсутствие загрузочного диска) и анализ логов COM1 в IPO_Firmware."
+description: "Устранение таймаутов накопителей, расшифровка ошибки 0x29 (timeout / no bootable disk) и анализ логов COM1 в IPO_Firmware."
 ---
 
 import Callout from '../../../components/Callout.astro';
@@ -11,7 +11,7 @@ import Callout from '../../../components/Callout.astro';
 
 ---
 
-## 🛑 Расшифровка кода ошибки `0x29` (`POST_DISK_SPINUP_WAIT` / timeout) (`COM1 Boot Failure Diagnostic`)
+## 🛑 Расшифровка кода ошибки `0x29` (`POST_DISK_SPINUP_WAIT` / timeout)
 
 Самый распространённый код остановки — **`0x29` (`POST_DISK_SPINUP_WAIT` / timeout)**, означающий, что контроллеры накопителей были успешно найдены и настроены, но **ни один из дисков не содержит валидного сектора MBR** (сигнатуры `0x55AA` в байте 510).
 
@@ -64,3 +64,6 @@ import Callout from '../../../components/Callout.astro';
    ==================================================
    ```
 3. Опрашивает прерывание клавиатуры (`INT 16h, AH=00h`), позволяя подключить флешку или диск и повторить попытку без выключения питания.
+
+
+> **Примечание по таймаутам ATA:** В `src/int13.asm` циклы ожидания `ata_wait_not_busy` и `ata_wait_drq` увеличены до `32 * 0xFFFF` итераций (`bx = 32`), что предотвращает ложный таймаут на медленных контроллерах IDE и в `fw_16bit_mode`.

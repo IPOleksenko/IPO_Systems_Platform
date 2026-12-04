@@ -46,7 +46,7 @@
     <g transform="translate(0, 315)">
       <rect width="720" height="60" rx="6" fill="#1e293b" stroke="#8b5cf6" stroke-width="1.5"/>
       <text x="20" y="28" font-family="sans-serif" font-size="13" font-weight="700" fill="#c084fc">TRANSPORT LAYER: TCP State Machine, UDP &amp; BearSSL TLS</text>
-      <text x="20" y="48" font-family="monospace" font-size="11" fill="#ddd6fe">3-Way Handshake • Sliding Window • DNS Resolver (Port 53) • TLS 1.2 HTTPS (links)</text>
+      <text x="20" y="48" font-family="monospace" font-size="11" fill="#ddd6fe">3-Way Handshake • Sliding Window • DNS Resolver (Port 53) • TLS 1.2 HTTPS (BearSSL)</text>
     </g>
 
     <!-- Arrow -->
@@ -57,7 +57,7 @@
     <g transform="translate(0, 420)">
       <rect width="720" height="50" rx="6" fill="#3b0764" stroke="#e879f9" stroke-width="1.5"/>
       <text x="360" y="25" font-family="sans-serif" font-size="13" font-weight="700" fill="#f5d0fe" text-anchor="middle">USERSPACE SOCKETS API: socket(), bind(), connect(), send(), recv()</text>
-      <text x="360" y="42" font-family="sans-serif" font-size="11" fill="#ffffff" text-anchor="middle">Used by links, hosting_server, hosting_client, and ping utilities</text>
+      <text x="360" y="42" font-family="sans-serif" font-size="11" fill="#ffffff" text-anchor="middle">Used by firefox, hosting_server, hosting_client, and ping utilities</text>
     </g>
   </g>
 </svg>

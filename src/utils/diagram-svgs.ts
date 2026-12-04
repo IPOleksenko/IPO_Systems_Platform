@@ -180,7 +180,7 @@ export function generateDiagramSvg(id: string, labels: Record<string, string>): 
 
       <path d="M420 345 L420 370" class="arrow" />
       <rect x="70" y="370" width="700" height="45" class="box" />
-      <text x="420" y="397" text-anchor="middle" class="text-title">6️⃣ ${labels.fs_mount || 'Mount IPO_FS (LBA 2048) & Storage Pool + WAL'}</text>
+      <text x="420" y="397" text-anchor="middle" class="text-title">6️⃣ ${labels.fs_mount || 'Mount IPO_FS (LBA 4096) & Storage Pool + WAL'}</text>
 
       <path d="M420 415 L420 440" class="arrow" />
       <rect x="70" y="440" width="700" height="45" class="box" />
@@ -254,12 +254,12 @@ export function generateDiagramSvg(id: string, labels: Record<string, string>): 
       <g transform="translate(50, 40)">
         <rect x="0" y="0" width="140" height="80" class="box" />
         <text x="70" y="38" text-anchor="middle" class="text-title">${labels.mbr_title || 'MBR / Pool+WAL'}</text>
-        <text x="70" y="56" text-anchor="middle" class="text-desc">${labels.mbr_lba || 'LBA 0..2047'}</text>
-        <text x="70" y="70" text-anchor="middle" class="text-desc">${labels.wal_lba || '(WAL 2030..2039)'}</text>
+        <text x="70" y="56" text-anchor="middle" class="text-desc">${labels.mbr_lba || 'LBA 0..4095'}</text>
+        <text x="70" y="70" text-anchor="middle" class="text-desc">${labels.wal_lba || '(Pool/WAL 4078..4095)'}</text>
 
         <rect x="150" y="0" width="140" height="80" class="box-warn" />
         <text x="220" y="45" text-anchor="middle" class="text-title">${labels.superblock_title || 'Superblock'}</text>
-        <text x="220" y="65" text-anchor="middle" class="text-desc">${labels.superblock_lba || 'LBA 2048'}</text>
+        <text x="220" y="65" text-anchor="middle" class="text-desc">${labels.superblock_lba || 'LBA 4096'}</text>
 
         <rect x="300" y="0" width="140" height="80" class="box" />
         <text x="370" y="45" text-anchor="middle" class="text-title">${labels.bitmap_title || 'Bitmaps'}</text>
@@ -661,7 +661,7 @@ export function generateDiagramSvg(id: string, labels: Record<string, string>): 
         <text x="115" y="290" text-anchor="middle" class="text-desc">0x00: Divide Error (#DE)</text>
         <text x="115" y="315" text-anchor="middle" class="text-desc">0x0D: Protection Fault (#GP)</text>
         <text x="115" y="340" text-anchor="middle" class="text-desc">0x0E: #PF (Dynamic Stack)</text>
-        <text x="115" y="375" text-anchor="middle" class="text-title">${labels.trap_80 || 'int $0x80: 305 Syscalls'}</text>
+        <text x="115" y="375" text-anchor="middle" class="text-title">${labels.trap_80 || 'int $0x80: 306 Syscalls'}</text>
 
         <path d="M230 110 L300 230" class="arrow" />
         <path d="M230 320 L300 250" class="arrow" />
@@ -811,7 +811,7 @@ export function generateDiagramSvg(id: string, labels: Record<string, string>): 
         <text x="130" y="90" text-anchor="middle" class="text-desc">${labels.wm_client1_desc || 'wm_poll_event() & Buffers'}</text>
 
         <rect x="20" y="150" width="220" height="90" class="box-accent" />
-        <text x="130" y="185" text-anchor="middle" class="text-title">${labels.wm_client2 || '2D/HDR Apps (links, SENSE)'}</text>
+        <text x="130" y="185" text-anchor="middle" class="text-title">${labels.wm_client2 || '2D/HDR Apps (Firefox, SENSE)'}</text>
         <text x="130" y="210" text-anchor="middle" class="text-desc">${labels.wm_client2_desc || 'RGBA64F -> Native Format'}</text>
 
         <rect x="20" y="270" width="220" height="90" class="box-accent" />

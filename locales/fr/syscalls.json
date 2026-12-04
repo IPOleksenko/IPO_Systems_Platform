@@ -1215,6 +1215,10 @@
     "description": "Changes page protection flags (PROT_READ/WRITE/EXEC) on mapped range.",
     "return": "0 en succès, code d'erreur négatif en échec"
   },
+  "IPO_SYSCALL_POSIX_ENTER64": {
+    "description": "Fait basculer un thread POSIX/ELF64 64 bits en exécution Long Mode via posix.kmd.",
+    "return": "0 ou statut de sortie en cas de succès, code d'erreur négatif sinon"
+  },
   "IPO_SYSCALL_EXIT": {
     "description": "Termine le processus appelant, libère la mémoire et change de contexte.",
     "return": "Ne retourne pas (contexte de processus détruit)"

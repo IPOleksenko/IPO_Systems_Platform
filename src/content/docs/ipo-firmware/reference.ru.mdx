@@ -55,3 +55,7 @@ IPO_Firmware выводит байтовые коды прогресса и за
 0x0010      4 Б     rsdt_address        Физический адрес таблицы RSDT (SCRATCH_ACPI_BASE (below TOLUD))
 0x0014      44 Б    reserved            Очереди драйверов контроллеров накопителей
 ```
+
+### Переменные обмена в нижней памяти (`boot_constants.inc`)
+- **`SCRATCH_CPU_BITS` (`0x0000:051E`):** Разрядность ЦП от Boot ROM (`16` — запуск `fw_16bit_mode`, `32`/`64` — полная 32/64-битная инициализация PCI/ACPI).
+- **`SCRATCH_ACPI_BASE` / `SCRATCH_CPU_COUNT`:** Динамический адрес ACPI RSDT/MADT ниже TOLUD и число обнаруженных ядер.

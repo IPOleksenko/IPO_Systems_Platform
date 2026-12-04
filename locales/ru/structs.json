@@ -1,7 +1,7 @@
 {
   "ipo_superblock": {
-    "title": "Структура суперблока IPO_FS (LBA 2048)",
-    "totalSize": "104 байта (заголовок 512-байтного блока LBA 2048)",
+    "title": "Структура суперблока IPO_FS (LBA 4096)",
+    "totalSize": "104 байта (заголовок 512-байтного блока LBA 4096)",
     "fields": {
       "magic": "Сигнатура файловой системы (\"IPO_FS\\0\\0\")",
       "fs_size_blocks": "Общее число блоков по 512 байт в пуле хранения",
@@ -43,7 +43,7 @@
     }
   },
   "storage_pool_raw_sb": {
-    "title": "Суперблок Storage Pool (storage_pool_raw_sb_t, LBA 2030 и 2039)",
+    "title": "Суперблок Storage Pool (storage_pool_raw_sb_t, LBA 4078 и 4087)",
     "totalSize": "512 байт (68 Б заголовок + гибкий массив members[] + CRC32)",
     "fields": {
       "magic": "Сигнатура пула хранения (0x504F4F4C \"POOL\")",
@@ -61,7 +61,7 @@
     }
   },
   "storage_raw_disk_tx_entry": {
-    "title": "Запись WAL-журнала Storage Pool (storage_raw_disk_tx_entry_t, LBA 2031–2038)",
+    "title": "Запись WAL-журнала Storage Pool (storage_raw_disk_tx_entry_t, LBA 4079–4086)",
     "totalSize": "64 байта (8 записей на сектор 512 Б, 64 записи в кольце)",
     "fields": {
       "magic": "Сигнатура записи журнала (0x54584E4C \"TXNL\")",
@@ -77,18 +77,18 @@
     }
   },
   "kmod_header": {
-    "title": "Дескриптор переносимого модуля ядра (kmod_t / .kmd PIC)",
-    "totalSize": "72 Б заголовок / динамическая структура kmod_t (src/include/kernel/kmod.h)",
+    "title": "Дескриптор релоцируемого модуля ядра (kmod_t / .kmd)",
+    "totalSize": "48 байт (kmod_t) + 24 байта (kmod_init_meta_t), src/include/kernel/kmod.h",
     "fields": {
       "id": "Уникальный монотонный ID модуля при регистрации",
       "name": "Динамическая строка имени модуля",
       "author": "Динамическая строка автора модуля",
       "description": "Динамическое описание назначения модуля",
-      "flags": "Флаги состояния (BUILTIN, LOADED, ACTIVE, PERM)",
+      "flags": "Флаги состояния (KMOD_FLAG_BUILTIN, KMOD_FLAG_LOADED, KMOD_FLAG_ACTIVE)",
       "image_base": "Виртуальный адрес загрузки переносимого образа .kmd",
       "image_size": "Размер отображённого модуля в байтах",
-      "init": "Указатель на точку входа инициализации int (*init)(void)",
-      "cleanup": "Указатель на функцию выгрузки void (*cleanup)(void)",
+      "init": "Указатель на точку входа (kmod_entry_fn_t(resolve_sym, &meta))",
+      "cleanup": "Указатель на деструктор выгрузки (int (*cleanup)(void))",
       "ref_count": "Счётчик активных зависимостей",
       "next": "Указатель на следующий модуль в списке ядра",
       "resolve_sym_metadata": "Хук разрешения динамических символов модуля"

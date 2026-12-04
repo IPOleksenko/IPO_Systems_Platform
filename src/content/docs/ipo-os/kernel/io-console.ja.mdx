@@ -63,3 +63,11 @@ The built-in kernel shell (`src/kernel/core/terminal.c`) features command histor
 | **Hardware Registry & SMP** | `hardware [overview \| list \| cpu \| memory \| pci \| storage \| network \| usb \| refresh \| info <id> \| status]` |
 | **Memory, Processes & Keymaps** | `free`, `ps`, `kill`, `killall`, `run`, `return`, `keymap` |
 | **Graphics, Networking & System** | `startwm`, `stopwm`, `resolution`, `cursor`, `rtc`, `cpuinfo`, `kernel_symbols`, `clear`, `help`, `reboot`, `shutdown` |
+
+---
+
+## 🪟 Workspace Isolation (`&`), Modifier Tracking & Minimized Taskbar Icon
+
+- **Per-Workspace Isolation:** Concurrent `&` applications isolate console scrollback (arbitrary size limits removed), `Ctrl+C`/focus, PS/2 hooks, VGA Mode 13h locks (`vga_gfx_lock`), and WM state (`ws_switch_lock`).
+- **Modifier State Synchronization:** Physical modifier keys (`Right Ctrl`, `Shift`, `Alt`) are tracked across workspace switches and input flushes so held shortcuts like `Right Ctrl + PgUp/PgDn` switch reliably.
+- **WM `7x9` Minimized Taskbar Icon (`wm_draw_minimized_tab_icon`):** Replaced the ambiguous `_` prefix on minimized WM taskbar tabs with a clean `7x9` graphical window icon and fixed `!win->minimized` redraw gating on minimize/restore.

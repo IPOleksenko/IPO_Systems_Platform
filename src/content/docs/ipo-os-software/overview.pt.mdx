@@ -33,16 +33,17 @@ O repositório `IPO_OS_Software` está estruturado em camadas funcionais:
 3. **Toolchain interno (`build/toolchain/`):**
    - **TinyCC (`tcc`):** Compilador C99 rápido executado diretamente dentro do IPO_OS.
    - **Lua 5.3 (`lua`, `luac`):** Interpretador de scripts e compilador de bytecode.
-   - **MicroPython (`python.elf`):** Runtime leve de Python 3.
+   - **MicroPython (`/applications/micropython`, built as `python.elf`):** Runtime leve de Python 3.
    - **NASM:** Assembler x86 de 32 bits.
    - **GNU Binutils (`gcc`, `g++`, `as`, `ld`, `ar`, `ranlib`, `objcopy`, `objdump`, `readelf`, `nm`, `strip`).**
 
 4. **Aplicativos e utilitários (`applications/`):**
-   - **DOOM (`doom`):** Port de `linuxdoom-1.10` a 320x200 a 60 FPS com áudio Sound Blaster 16.
+   - **DOOM (`doom`):** Port completo de `linuxdoom-1.10` em resolução de área de trabalho/VGA flexível sem limite artificial de FPS e com áudio.
    - **Editor de texto (`edit`):** Editor interativo.
    - **Demos 3D (`gl_gears`, `gl_cube`, `gl_teapot`):** Demonstrações gráficas TinyGL.
    - **Ferramentas de rede (`hosting_server.bin`, `hosting_client.bin`, `ping.bin`):** Servidor HTTP, cliente e ping.
-   - **Utilitários de terminal:** `echo.bin` imprime os argumentos recebidos; `hello.bin` é um exemplo Hello World; `gpu_info` / `links` / `SENSE-The-Game` reproduz conteúdo multimídia; `setfont.bin` lista e altera as fontes do console; `term_ctl.bin` envia texto ao terminal e pode executá-lo.
+   - **Navegador e runtime POSIX64 (`firefox`, `elf64_loader`, `/drivers/posix`):** **Firefox 128.5.0esr** em ambiente POSIX/Wayland de 64 bits.
+   - **Utilitários de terminal:** `echo`, `hello`, `gpu_info`, `SENSE: The Game`, `git`, `setfont` e `term_ctl`.
 
 ---
 
@@ -51,7 +52,7 @@ O repositório `IPO_OS_Software` está estruturado em camadas funcionais:
 Duas opções de distribuição oficiais estão disponíveis:
 
 ### Opção 1: Disco limpo + Pacote de aplicativos pré-compilados
-- **`disk-clean.img`:** Imagem de disco limpa de 512 MB formatada com `IPO_FS`.
+- **`disk-clean.img`:** Imagem de disco limpa de 512 MiB (`2 GiB` via `make create-disk`) formatada com `IPO_FS`.
 - **`applications.zip`:** Arquivo contendo **exclusivamente binários pré-compilados** (sem código-fonte ou scripts de build):
   - Binários de aplicativos (`applications/*.bin` + `doom1.wad`)
   - Executáveis do toolchain (`toolchain/*.elf`)
@@ -60,7 +61,7 @@ Duas opções de distribuição oficiais estão disponíveis:
   - Fontes de console (`fonts/*.fnt`)
 
 ### Opção 2: Imagem de disco pré-instalada
-- **`disk-installed.img`:** Imagem de 512 MB pronta com todos os aplicativos, DOOM, compiladores e bibliotecas instalados em `/applications`, `/lib`, `/include` e `/fonts`.
+- **`disk-installed.img`:** Imagem de 512 MiB (`2 GiB` via `make create-disk`) pronta com todos os aplicativos, DOOM, compiladores e bibliotecas instalados em `/applications`, `/lib`, `/include` e `/fonts`.
 
 ---
 

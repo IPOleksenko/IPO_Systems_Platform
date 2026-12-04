@@ -7,20 +7,20 @@ import Callout from '../../../components/Callout.astro';
 
 # Diagnostics & Hardware Failures
 
-On physical motherboards, failures may appear as a black screen or a halted boot. The current code emits only `0x12` and `0x13` as normal Port `0x80` progress markers; the error constants listed below are not necessarily emitted.
+On physical motherboards, failures may appear as a black screen or a halted boot. Current boot stages emit `0x12`, `0x13`, `0x15`, `0x16`, `0x1F`, and `0x2E` to Port `0x80`.
 
 ---
 
-## 🛑 Decoding Port 0x80 Kody błędów
+## 🛑 Understanding Port 0x80 Diagnostic & Warning Codes
 
-| Hex Code | Meaning | Root Cause & Resolution |
+| Hex Code | Constant | Behavior & Resolution |
 | :--- | :--- | :--- |
-| **`0x2E`** | `POST_NOMTRR_BYPASS` (non-fatal CAR bypass) | Defined CAR setup failure code; this does not establish that the current code performs an MTRR capability check. |
-| **`0x15`** | `POST_ROMSTAGE_START` | Defined constant; current code reports raw PCI host-bridge IDs and does not reject unknown IDs. |
-| **`0x16`** | `POST_ROMSTAGE_OK` | Defined constant; current MRC configures DRAM controller registers and does not run a pattern test. |
-| **`0x1F`** | `POST_WARN_SPD_FAIL` | Defined constant; current mismatch handling reports a diagnostic and halts without emitting POST code `0x1F`; check the payload at `0xF000:0000`. |
+| **`0x12` / `0x13`** | `POST_CAR_START` / `POST_CAR_OK` | Normal CAR entry and completion for `0x70000`..`0x77FFF`. |
+| **`0x15` / `0x16`** | `POST_ROMSTAGE_START` / `POST_ROMSTAGE_OK` | 32-bit Flash-XIP C `romstage` execution and shadow handoff readiness. |
+| **`0x1F`** | `POST_WARN_SPD_FAIL` | Non-fatal SMBus SPD warning; falls back to safe DRAM timings. |
+| **`0x2E`** | `POST_NOMTRR_BYPASS` | Non-fatal CAR bypass when emulator/host lacks MTRR support (e.g. v86). |
 
----
+If a firmware magic mismatch occurs at `0xF000:0000` (missing `"IPO_Firmware"`), Boot ROM prints a serial COM1 diagnostic and halts cleanly.
 
 ## ⚡ Hardware Rozwiązywanie problemów Scenarios
 
@@ -38,3 +38,7 @@ When troubleshooting custom boards:
 - **Pin 6 (CLK - Clock):** Should exhibit active square wave clock bursts (typically 20 MHz to 50 MHz).
 - **Pin 5 (DI / MOSI):** Carries the standard SPI Read command (`0x03` or Fast Read `0x0B`).
 - **Pin 2 (DO / MISO):** Carries the byte data returned by the SPI Flash chip to the chipset.
+
+
+### 3. 16-bit Real Mode Fallback (`8086`/`80286`)
+On pre-386 CPUs where `FLAGS` bits 12–15 remain fixed, `src/init.asm` bypasses CAR and 32-bit `romstage` via `boot_16bit_fallback` (setting `SCRATCH_CPU_BITS = 16` and assuming 1 MiB conventional RAM) before transferring to `IPO_Firmware` (`fw_16bit_mode`).
