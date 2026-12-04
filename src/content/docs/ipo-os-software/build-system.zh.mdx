@@ -36,10 +36,10 @@ make applications
 # Generate bitmap console font databases (.fnt):
 make font-databases
 
-# Create a clean 512 MB raw disk image:
+# Create a clean 2 GiB (`DISK_SIZE_MB=2048`) raw disk image:
 make create-disk DISK=/path/to/disk.img
 
-# Format partition at LBA 2048 with IPO_FS:
+# Format partition at LBA 4096 with IPO_FS:
 make format-disk DISK=/path/to/disk.img
 
 # Load all compiled applications, libraries, headers, and fonts onto the disk:
@@ -57,7 +57,7 @@ make clean
 - `CXX ?= g++` — C++ compiler for applications leveraging `libstdc++.a`.
 - `ASM ?= nasm` — Netwide Assembler for 32-bit ELF objects and raw binaries.
 - `DISK ?= /path/to/disk.img` — Target disk image path (can also be passed via the `DISK` environment variable).
-- `START_LBA ?= 2048` — Partition start sector (MBR partition 1 offset, default: 2048).
+- `START_LBA ?= 4096` — Partition start sector (MBR partition 1 offset, default: 4096).
 
 ---
 
@@ -69,7 +69,7 @@ The `tools/disk_editor.py` script provides direct command-line access to inspect
 
 ### Command-Line Arguments:
 - `-i, --image <path>` — Path to target disk image (e.g. `../IPO_OS/build/disks/disk.img`).
-- `-s, --start-lba <lba>` — Sector offset for the IPO_FS partition (default: `2048`).
+- `-s, --start-lba <lba>` — Sector offset for the IPO_FS partition (default: `4096`).
 
 ---
 
@@ -79,7 +79,8 @@ To populate a complete disk image with all system binaries and runtime assets in
 
 ```bash
 # Populate target disk image with automatic creation and IPO_FS formatting:
-python3 tools/load_applications.py --disk /path/to/disk.img --format
+make format-disk DISK=/path/to/disk.img
+python3 tools/load_applications.py --disk /path/to/disk.img --start-lba 4096
 
 # Or use the convenience shell wrapper:
 ./load_to_disk.sh /path/to/disk.img
@@ -88,7 +89,7 @@ python3 tools/load_applications.py --disk /path/to/disk.img --format
 make load-apps DISK=/path/to/disk.img
 ```
 
-`load_applications.py` checks for a valid `IPO_FS` superblock. If unformatted, it formats the partition at LBA 2048 before installing:
+`load_applications.py` requires an already-formatted `IPO_FS` partition at LBA 4096 (`--format` is disabled; format first via `make format-disk DISK=...` using `tools/format_disk_via_os.py`). Supports `--with-firefox` / `--no-firefox` (auto-enabled on disks >= 1 GiB) and `IPO_FS` multi-block directory hash buckets (`disk_editor.py` / `load_applications.py`). It installs:
 - `/applications/` — Executable binaries for userland applications and games.
 - `/lib/` — Static runtime libraries (`libc.a`, `libm.a`, `libapp.a`) and CRT objects.
 - `/include/` — Standard C99/POSIX/GL header files.
@@ -99,3 +100,6 @@ make load-apps DISK=/path/to/disk.img
 ## 🔤 Font Database Compiler (`tools/build_font_db.py`)
 
 The `tools/build_font_db.py` utility parses bitmap font sources and generates binary `.fnt` font databases for the IPO_OS console video driver, providing full support for Latin, Cyrillic, and Chinese glyph sets.
+
+
+> **Submodule Auto-Init, Firefox Staging & Directory Collisions:** `make all` runs `check-submodules` to auto-initialize `third_party/SENSE-The-Game` and `third_party/git` and bundles sysroot `.so`/`.a`/`.o` files. Use `make load-firefox DISK=...` to stage `/applications/firefox` and `ports/rootfs`/`ports/ff_rootfs`; both `disk_editor.py` and `load_applications.py` handle multi-block `IPO_FS` directory hash bucket chains.

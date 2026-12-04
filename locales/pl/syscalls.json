@@ -1215,6 +1215,10 @@
     "description": "Changes page protection flags (PROT_READ/WRITE/EXEC) on mapped range.",
     "return": "0 przy powodzeniu, ujemny kod błędu przy niepowodzeniu"
   },
+  "IPO_SYSCALL_POSIX_ENTER64": {
+    "description": "Przełącza wątek 64-bit POSIX/ELF64 w tryb Long Mode przez moduł posix.kmd.",
+    "return": "0 lub kod wyjścia przy powodzeniu, ujemny kod błędu przy niepowodzeniu"
+  },
   "IPO_SYSCALL_EXIT": {
     "description": "Kończy wywołujący proces, zwalnia pamięć i przełącza kontekst.",
     "return": "Nie powraca (kontekst procesu zniszczony)"

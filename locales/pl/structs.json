@@ -1,7 +1,7 @@
 {
   "ipo_superblock": {
-    "title": "Struktura Superbloku IPO_FS (LBA 2048)",
-    "totalSize": "104 bajty (nagłówek LBA 2048)",
+    "title": "Struktura Superbloku IPO_FS (LBA 4096)",
+    "totalSize": "104 bajty (nagłówek LBA 4096)",
     "fields": {
       "magic": "Magic signature (\"IPO_FS\\0\\0\")",
       "fs_size_blocks": "Total 512-byte blocks in storage pool",
@@ -43,7 +43,7 @@
     }
   },
   "storage_pool_raw_sb": {
-    "title": "Superblok Storage Pool (LBA 2030 i 2039)",
+    "title": "Superblok Storage Pool (LBA 4078 i 4087)",
     "totalSize": "512 bajtów (68 B + members[] + CRC32)",
     "fields": {
       "magic": "Pool magic signature (0x504F4F4C \"POOL\")",
@@ -61,7 +61,7 @@
     }
   },
   "storage_raw_disk_tx_entry": {
-    "title": "Wpis Dziennika WAL (LBA 2031–2038)",
+    "title": "Wpis Dziennika WAL (LBA 4079–4086)",
     "totalSize": "64 bajty",
     "fields": {
       "magic": "Journal entry signature (0x54584E4C \"TXNL\")",
@@ -77,18 +77,18 @@
     }
   },
   "kmod_header": {
-    "title": "Deskryptor Modułu Jądra (kmod_t / .kmd)",
-    "totalSize": "Nagłówek 72 B / dynamiczny kmod_t",
+    "title": "Relocatable Kernel Module Descriptor (kmod_t / .kmd PIC binary)",
+    "totalSize": "48 bytes (kmod_t) + 24 bytes (kmod_init_meta_t) (src/include/kernel/kmod.h)",
     "fields": {
       "id": "Unikalny identyfikator",
       "name": "Module identifier (dynamic char* in kmod_header_t)",
       "author": "Module author string (dynamic char* in kmod_header_t)",
       "description": "Module description (dynamic char* in kmod_header_t)",
-      "flags": "Module state/flags (BUILTIN, LOADED, ACTIVE, PERM)",
+      "flags": "Module state flags (KMOD_FLAG_BUILTIN, KMOD_FLAG_LOADED, KMOD_FLAG_ACTIVE)",
       "image_base": "Wirtualny adres bazowy modułu .kmd",
       "image_size": "Rozmiar zamapowanego modułu w bajtach",
-      "init": "Wskaźnik funkcji init()",
-      "cleanup": "Wskaźnik funkcji cleanup()",
+      "init": "Module entry point pointer (kmod_entry_fn_t(resolve_sym, &meta))",
+      "cleanup": "Module cleanup() destructor pointer (int (*cleanup)(void))",
       "ref_count": "Licznik odwołań zależności",
       "next": "Wskaźnik do kolejnego elementu",
       "resolve_sym_metadata": "Opcjonalny hook rozwiązywania symboli"
@@ -119,7 +119,7 @@
       "binary_base / entry_point": "64-bitowy adres bazowy i punkt wejścia (ELF64/ELF32)",
       "arch_ctx": "Pełny 64/32-bitowy kontekst rejestrów x86",
       "address_space": "Izolowane tablice stron PML4/LA57 lub PD procesu",
-      "stack_base / stack_size": "Stos ze stroną ochronną rosnący przy #PF od 4096 B",
+      "stack_base / stack_size": "Guard-paged thread stack growing dynamically on #PF (16 KiB main / 4 KiB per thread)",
       "return_val": "Unia strukturyzowanej wartości zwracanej",
       "user_heap_base / heap_chunks": "Izolowana sterta sbrk() (0x10000000+ / 0x09000000)",
       "mmap_regions": "Dynamiczna tablica mapowań ipo_mmap() i SHM",

@@ -36,10 +36,10 @@ make applications
 # Генерация баз данных консольных шрифтов (.fnt):
 make font-databases
 
-# Создание чистого дискового образа объемом 512 МБ:
+# Создание чистого дискового образа объемом 2 ГиБ (`DISK_SIZE_MB=2048`):
 make create-disk DISK=/path/to/disk.img
 
-# Форматирование раздела со смещением LBA 2048 в IPO_FS:
+# Форматирование раздела со смещением LBA 4096 в IPO_FS:
 make format-disk DISK=/path/to/disk.img
 
 # Развертывание всех приложений, библиотек, заголовков и шрифтов на диск:
@@ -57,7 +57,7 @@ make clean
 - `CXX ?= g++` — Компилятор C++ для приложений с поддержкой `libstdc++.a`.
 - `ASM ?= nasm` — Ассемблер NASM для сборки 32-битных объектных файлов и плоских бинарников.
 - `DISK ?= /path/to/disk.img` — Путь к целевому образу диска (можно также задать через переменную окружения `DISK`).
-- `START_LBA ?= 2048` — Начальный сектор раздела IPO_FS (смещение первого раздела MBR, по умолчанию: 2048).
+- `START_LBA ?= 4096` — Начальный сектор раздела IPO_FS (смещение первого раздела MBR, по умолчанию: 4096).
 
 ---
 
@@ -69,7 +69,7 @@ make clean
 
 ### Опции командной строки:
 - `-i, --image <path>` — Путь к образу диска (например, `../IPO_OS/build/disks/disk.img`).
-- `-s, --start-lba <lba>` — Смещение начала раздела IPO_FS в секторах LBA (по умолчанию: `2048`).
+- `-s, --start-lba <lba>` — Смещение начала раздела IPO_FS в секторах LBA (по умолчанию: `4096`).
 
 ---
 
@@ -79,7 +79,8 @@ make clean
 
 ```bash
 # Развертывание с автоматическим форматированием чистого диска:
-python3 tools/load_applications.py --disk /path/to/disk.img --format
+make format-disk DISK=/path/to/disk.img
+python3 tools/load_applications.py --disk /path/to/disk.img --start-lba 4096
 
 # Или с помощью удобного скрипта-обёртки:
 ./load_to_disk.sh /path/to/disk.img
@@ -99,3 +100,6 @@ make load-apps DISK=/path/to/disk.img
 ## 🔤 Генерация шрифтов (`tools/build_font_db.py`)
 
 Утилита `tools/build_font_db.py` компилирует растровые шрифты в специализированный бинарный формат `.fnt` для консольного видеодрайвера IPO_OS, поддерживая латиницу, кириллицу и китайские иероглифы. Команда `make font-databases` выполняет компиляцию перед развертыванием файлов на диск.
+
+
+> **Авто-инициализация подмодулей, Firefox и коллизии директорий:** `make all` запускает `check-submodules` для подмодулей `third_party/SENSE-The-Game` и `third_party/git`. Цель `make load-firefox` устанавливает `/applications/firefox` + `ports/rootfs` и `ports/ff_rootfs`. В `disk_editor.py` и `load_applications.py` устранены коллизии хэшей в многоблочных директориях `IPO_FS`, а `--format` отключён — используйте `make format-disk`.

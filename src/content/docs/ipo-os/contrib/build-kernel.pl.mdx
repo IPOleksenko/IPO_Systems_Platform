@@ -56,7 +56,7 @@ The userland ecosystem is a separate project: [IPO_OS_Software](https://github.c
 cd IPO_OS
 make all
 ```
-The default `make all` target cleans prior outputs, builds the bootloader, kernel, and **`build/IPO_OS.bin`** and `build/disks/disk.img`, creates the auxiliary disk images, and launches QEMU. Because the clean step removes `build/disks/`, back up any data stored there before running it.
+The default `make all` target cleans prior outputs, builds the bootloader, kernel, and **`build/IPO_OS.bin`** and the 8 GiB `build/disks/disk.img`, creates the auxiliary disk images, and launches QEMU. Because the clean step removes `build/disks/`, back up any data stored there before running it.
 
 ### 2. Userland Applications (separate project)
 

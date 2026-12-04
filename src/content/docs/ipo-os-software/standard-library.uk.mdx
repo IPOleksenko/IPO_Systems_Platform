@@ -1,23 +1,23 @@
 ---
 title: "Стандартна бібліотека C та середовище виконання"
-description: "Власна freestanding libc в IPO_OS: алокація пам’яті через sbrk (0x1045), рядкові операції та форматований вивід."
+description: "Власна freestanding libc в IPO_OS: виділення пам'яті через sbrk (0x1045), рядкові операції та форматований вивід."
 ---
 
 # Стандартна бібліотека C та середовище виконання
 
-Because standard POSIX GNU C Library (`glibc`) assumes a full Linux kernel environment with signals, threads, and dynamic linkers, IPO_OS applications link against a lightweight, dedicated freestanding C runtime (`libc.a`).
+Оскільки стандартна бібліотека GNU C (`glibc`) стандарту POSIX розрахована на повноцінне середовище ядра Linux із сигналами, потоками та динамічними лінкерами, застосунки IPO_OS лінкуються з легкою спеціалізованою бібліотекою часу виконання C у режимі freestanding (`libc.a`).
 
 ---
 
-## 📚 Supported Headers & Functions
+## 📚 Підтримувані заголовні файли та функції
 
-### 1. Formatted I/O (`<stdio.h>`)
-- `int printf(const char *format, ...)`: Prints formatted output to the active console and COM1 serial port. Supports format specifiers: `%s`, `%c`, `%d`, `%i`, `%u`, `%x`, `%X`, `%p`, `%%`.
-- `int snprintf(char *str, size_t size, const char *format, ...)`: Safe in-memory string formatting.
-- `int puts(const char *s)`: Writes string followed by newline.
-- `int putchar(int c)`: Writes single ASCII character.
+### 1. Форматоване введення-виведення (`<stdio.h>`)
+- `int printf(const char *format, ...)`: Виводить форматований текст в активну консоль і послідовний порт COM1. Підтримує специфікатори формату: `%s`, `%c`, `%d`, `%i`, `%u`, `%x`, `%X`, `%p`, `%%`.
+- `int snprintf(char *str, size_t size, const char *format, ...)`: Безпечне форматування рядків у буфері в пам'яті.
+- `int puts(const char *s)`: Записує рядок із подальшим переведенням рядка.
+- `int putchar(int c)`: Записує один символ ASCII.
 
-### 2. String & Memory Utilities (`<string.h>`)
+### 2. Утиліти роботи з рядками та пам'яттю (`<string.h>`)
 - `size_t strlen(const char *s)`
 - `int strcmp(const char *s1, const char *s2)`
 - `int strncmp(const char *s1, const char *s2, size_t n)`
@@ -27,39 +27,51 @@ Because standard POSIX GNU C Library (`glibc`) assumes a full Linux kernel envir
 - `void *memcpy(void *dest, const void *src, size_t n)`
 - `void *memmove(void *dest, const void *src, size_t n)`
 
-### 3. Memory Allocation (`<stdlib.h>`)
-- `void *malloc(size_t size)`: Dynamically allocates heap memory.
-- `void free(void *ptr)`: Returns memory chunk back to the heap pool.
-- `void *realloc(void *ptr, size_t size)`: Resizes existing allocated block.
-- `void *calloc(size_t nmemb, size_t size)`: Allocates and zeroes out memory.
-- `int atoi(const char *nptr)`: Converts ASCII string to integer.
-- `void exit(int status)`: Flushes buffers and terminates process via `IPO_SYSCALL_EXIT`.
+### 3. Виділення пам'яті (`<stdlib.h>`)
+- `void *malloc(size_t size)`: Динамічно виділяє пам'ять у купі.
+- `void free(void *ptr)`: Повертає блок пам'яті назад до пулу купи.
+- `void *realloc(void *ptr, size_t size)`: Змінює розмір раніше виділеного блоку.
+- `void *calloc(size_t nmemb, size_t size)`: Виділяє пам'ять та обнуляє її.
+- `int atoi(const char *nptr)`: Перетворює рядок ASCII на ціле число.
+- `void exit(int status)`: Скидає буфери та завершує процес через `IPO_SYSCALL_EXIT`.
 
-### 4. POSIX, Networking & Terminal Compatibility Headers (`include/`)
-To support complex POSIX software and self-hosted compilation inside IPO_OS using **TinyCC (`tcc.bin`)** and `libc_shim.c`, the SDK includes a comprehensive set of compatibility headers:
-- **BSD Sockets & Networking:** `<sys/socket.h>`, `<netinet/in.h>`, `<arpa/inet.h>`, `<netdb.h>` (`socket`, `bind`, `listen`, `accept`, `connect`, `send`, `recv`, `inet_aton`, `inet_ntoa`, `htons`, `htonl`, `gethostbyname`).
-- **I/O Multiplexing & Terminal Control:** `<sys/select.h>` (`select`, `FD_SET`, `FD_ZERO`), `<sys/ioctl.h>` (`ioctl`, `TIOCGWINSZ`), `<termios.h>` (`tcgetattr`, `tcsetattr`, `cfmakeraw`).
-- **System Identification & Resource Limits:** `<sys/utsname.h>` (`uname` reporting `"IPO_OS"` / `"i686"`), `<sys/resource.h>` (`getrlimit`, `setrlimit`, `getrusage`).
-- **Графика и управление оверлеем VGA (`<vga_gfx.h>`):** `vga_set_mode_13h()`, `vga_set_mode_text()`, `vga_set_overlay_flags()`, `vga_hide_close_button()`, `vga_show_close_button()`, `vga_hide_overlay_cursor()`, `vga_show_overlay_cursor()`.
-- **API мыши и проверка попадания в регионы (`<driver/input/mouse.h>`):** `mouse_get_position()`, `mouse_is_pressed()`, `mouse_is_in_region()`, `mouse_is_clicked_in_region()`, `mouse_check_click()`, `mouse_get_state()`.
-
----
-
-## 🔗 Runtime Module Loading (`<dlfcn.h>`)
-
-IPO_OS includes a user-space dynamic loader in `libc.a`. It is separate from the kernel's `.kmd` driver loader:
-- `dlopen()` loads 32-bit ELF relocatable objects (`ET_REL`) or shared objects (`ET_DYN`); modules may be addressed by path or found in `/applications/` and `/lib/`.
-- `dlsym()` resolves exported symbols from a module or with `RTLD_DEFAULT`; unresolved strong symbols cause `dlopen()` to fail.
-- `dlclose()` releases a module reference, and `dlerror()` returns the latest loader error.
-- `dlregister_symbol()` registers application callbacks for dynamically loaded code. `RTLD_GLOBAL` makes a loaded module's symbols visible to subsequent loads. The API is not a complete Linux/glibc dynamic linker.
-
-The English and Russian versions of this page include a `dlopen()`/`dlsym()` usage example.
+### 4. Заголовки сумісності POSIX, мережі та термінала (`include/`)
+Щоб забезпечити підтримку складного програмного забезпечення POSIX та самостійну компіляцію всередині IPO_OS за допомогою **TinyCC (`tcc.bin`)** і `libc_shim.c`, SDK містить розширений набір заголовків сумісності:
+- **Сокети BSD та мережа:** `<sys/socket.h>`, `<netinet/in.h>`, `<arpa/inet.h>`, `<netdb.h>` (`socket`, `bind`, `listen`, `accept`, `connect`, `send`, `recv`, `inet_aton`, `inet_ntoa`, `htons`, `htonl`, `gethostbyname`).
+- **Мультиплексування вводу-виводу та керування терміналом:** `<sys/select.h>` (`select`, `FD_SET`, `FD_ZERO`), `<sys/ioctl.h>` (`ioctl`, `TIOCGWINSZ`), `<termios.h>` (`tcgetattr`, `tcsetattr`, `cfmakeraw`).
+- **Ідентифікація системи та обмеження ресурсів:** `<sys/utsname.h>` (`uname`, що повертає `"IPO_OS"` / `"i686"`), `<sys/resource.h>` (`getrlimit`, `setrlimit`, `getrusage`).
+- **Графіка та керування оверлеєм VGA (`<vga_gfx.h>`):** `vga_set_mode_13h()`, `vga_set_mode_text()`, `vga_set_overlay_flags()`, `vga_hide_close_button()`, `vga_show_close_button()`, `vga_hide_overlay_cursor()`, `vga_show_overlay_cursor()`.
+- **API миші та перевірка влучання в області (`<driver/input/mouse.h>`):** `mouse_get_position()`, `mouse_is_pressed()`, `mouse_is_in_region()`, `mouse_is_clicked_in_region()`, `mouse_check_click()`, `mouse_get_state()`.
 
 ---
 
-## 🧱 The Dynamic Memory Allocator
+## 🔗 Динамічне завантаження модулів під час виконання (`<dlfcn.h>`)
 
-In `lib/libc/stdlib.c`, dynamic memory is managed by an 8-byte aligned doubly-linked list allocator operating on top of the `sbrk` system call (`IPO_SYSCALL_SBRK` `0x1045`):
+IPO_OS містить користувацький динамічний завантажувач у `libc.a`. Він працює окремо від ядерного завантажувача драйверів `.kmd`:
+- `dlopen()` завантажує 32-бітні переміщувані об'єкти ELF (`ET_REL`) або розділювані об'єкти (`ET_DYN`); модулі можна вказувати за шляхом або знаходити в `/applications/` та `/lib/`.
+- `dlsym()` розв'язує експортовані символи з модуля або через `RTLD_DEFAULT`; нерозв'язані сильні символи призводять до збою `dlopen()`.
+- `dlclose()` звільняє посилання на модуль, а `dlerror()` повертає останню помилку завантажувача.
+- `dlregister_symbol()` реєструє функції зворотного виклику застосунку для динамічно завантаженого коду. `RTLD_GLOBAL` робить символи завантаженого модуля видимими для подальших завантажень. Цей API не є повним динамічним лінкером Linux/glibc.
+
+```c
+#include <dlfcn.h>
+#include <stdio.h>
+
+void *module = dlopen("/applications/plugin.o", RTLD_NOW | RTLD_LOCAL);
+if (!module) {
+    printf("dlopen: %s\n", dlerror());
+} else {
+    void (*plugin_entry)(void) = (void (*)(void))dlsym(module, "plugin_entry");
+    if (plugin_entry) plugin_entry();
+    dlclose(module);
+}
+```
+
+---
+
+## 🧱 Динамічний аллокатор пам'яті
+
+У файлі `lib/libc/stdlib.c` керування динамічною пам'яттю реалізовано через двозв'язний список блоків із вирівнюванням по 8 байтах, що працює поверх системного виклику `sbrk` (`IPO_SYSCALL_SBRK` `0x1045`):
 
 ```c
 #define BLOCK_MAGIC 0x4D414C43 /* "MALC" */
@@ -76,19 +88,19 @@ typedef struct block_hdr {
 #define ALIGN8(s) (((s) + 7u) & ~7u)
 ```
 
-### Allocation Strategy:
-1. **Free-List Reuse:** Scans previously freed blocks validating `BLOCK_MAGIC`. If a block with sufficient size is found, it is reused.
-2. **Chunked Kernel Growth:** When the heap is exhausted, memory is requested from the kernel in **64 KB chunks** (`65536` bytes) to minimize system call overhead.
-3. **Safety Validation:** `free()` verifies `magic == BLOCK_MAGIC` before returning a block to the free list, catching memory corruption and double-free bugs immediately.
+### Стратегія виділення пам'яті:
+1. **Повторне використання зі списку вільних блоків (Free-List):** Переглядає раніше звільнені блоки, перевіряючи `BLOCK_MAGIC`. Якщо знайдено блок достатнього розміру, він використовується повторно.
+2. **Блокове розширення через ядро:** Коли купа вичерпується, пам'ять запитується в ядра блоками по **64 КБ** (`65536` байтів), щоб мінімізувати накладні витрати системних викликів.
+3. **Перевірка цілісності:** Функція `free()` перевіряє `magic == BLOCK_MAGIC` перед поверненням блоку до списку вільних, миттєво виявляючи пошкодження пам'яті та помилки подвійного звільнення (double-free).
 
 ---
 
-## 🚫 Runtime Differences vs Linux glibc
+## 🚫 Відмінності рантайму від Linux glibc
 
-| Feature | Linux `glibc` | IPO_OS `libipo` |
+| Можливість | Linux `glibc` | IPO_OS `libipo` |
 | :--- | :--- | :--- |
-| **Threads** | Full POSIX pthreads | Kernel-scheduled POSIX threads (`<pthread.h>`, `0x1120`–`0x1130`, `0x1200`–`0x1205` futex) |
-| **Locale / Wide Chars** | Complex locale tables | UTF-8 passthrough and ASCII |
-| **Dynamic Linking** | Full ELF runtime linker | User-space `dlopen()`/`dlsym()` for ELF32 `ET_REL` and `ET_DYN`; executables can also be raw flat binaries at `0x800000` |
-| **File Descriptors** | `read(fd, buf, count)` | `ipo_read(fd, buf, count, offset)` with explicit 64-bit offsets |
-| **Signals** | 32+ POSIX signals | POSIX signals (`sigaction`, `sigprocmask`, `kill`, `sigaltstack` `0x1110`–`0x1113`) |
+| **Потоки** | Повна підтримка POSIX pthreads | POSIX-потоки з планувальником ядра (`<pthread.h>`, `0x1120`–`0x1130`, `0x1200`–`0x1205` futex) |
+| **Локаль / широкі символи** | Складні таблиці локалей | Пряма передача UTF-8 та ASCII |
+| **Динамічне лінкування** | Повноцінний динамічний лінкер ELF | Користувацькі `dlopen()`/`dlsym()` для ELF32 `ET_REL` та `ET_DYN`; виконувані файли також можуть бути плоскими бінарниками за адресою `0x800000` |
+| **Файлові дескриптори** | `read(fd, buf, count)` | `ipo_read(fd, buf, count, offset)` із явним 64-бітним зміщенням |
+| **Сигнали** | Понад 32 сигнали POSIX | Сигнали POSIX (`sigaction`, `sigprocmask`, `kill`, `sigaltstack` `0x1110`–`0x1113`) |

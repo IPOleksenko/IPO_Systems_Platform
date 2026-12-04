@@ -1215,6 +1215,10 @@
     "description": "Changes page protection flags (PROT_READ/WRITE/EXEC) on mapped range.",
     "return": "成功時は 0、失敗時は負のエラーコード"
   },
+  "IPO_SYSCALL_POSIX_ENTER64": {
+    "description": "64-bit POSIX/ELF64 スレッドを posix.kmd 経由で Long Mode 実行へ移行します。",
+    "return": "成功時は 0 または終了ステータス、失敗時は負のエラーコード"
+  },
   "IPO_SYSCALL_EXIT": {
     "description": "呼び出し元プロセスを終了し、メモリを解放してコンテキストを切り替えます。",
     "return": "制御を返さない（プロセスコンテキストが破棄される）"

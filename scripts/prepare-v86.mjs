@@ -230,9 +230,24 @@ if (osDisk[510] !== 0x55 || osDisk[511] !== 0xAA) {
 }
 const installedDiskPath = path.join(output, 'disk-installed.img');
 const installedDisk = await readFile(installedDiskPath);
-const diskCapacity = osDisk.readUInt32LE(0x1BE + 8) + osDisk.readUInt32LE(0x1BE + 12);
-if (installedDisk.length !== diskCapacity * 512) {
-  throw new Error(`${installedDiskPath} does not match the disk capacity declared by IPO_OS.`);
+const partType = osDisk[0x1BE + 4];
+const partStart = osDisk.readUInt32LE(0x1BE + 8);
+const partSectors = osDisk.readUInt32LE(0x1BE + 12);
+const expectedFilesystemLba = 4096;
+if (partType === 0xEE && partStart === 1) {
+  const expectedBytes = partSectors > 0 ? (partStart + partSectors) * 512 : 512 * 1024 * 1024;
+  if (installedDisk.length !== expectedBytes) {
+    throw new Error(`${installedDiskPath} size (${installedDisk.length}) does not match expected ${expectedBytes} bytes.`);
+  }
+} else {
+  const diskCapacity = partStart + partSectors;
+  if (osDisk[0x1BE] !== 0x80 || partType !== 0x83 || partStart !== expectedFilesystemLba || installedDisk.length !== diskCapacity * 512) {
+    throw new Error(`${installedDiskPath} does not match the partition layout declared by IPO_OS.`);
+  }
+}
+const fsOffset = expectedFilesystemLba * 512;
+if (!installedDisk.subarray(fsOffset, fsOffset + 6).equals(Buffer.from('IPO_FS'))) {
+  throw new Error(`${installedDiskPath} does not contain an IPO_FS superblock at LBA ${expectedFilesystemLba}.`);
 }
 files['disk-installed.img'] = {
   size: installedDisk.length,

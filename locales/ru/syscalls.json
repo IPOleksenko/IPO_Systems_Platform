@@ -328,7 +328,7 @@
     "return": "0 при успехе"
   },
   "IPO_SYSCALL_WM_SESSION_START": {
-    "description": "Переходит в режим 320x200x256, выделяет backbuffer и запускает сессию композитора.",
+    "description": "Настраивает графический фреймбуфер (BGA/VirtIO в произвольном разрешении или Mode 13h), выделяет backbuffer и запускает сессию композитора.",
     "return": "0 при успехе"
   },
   "IPO_SYSCALL_WM_SESSION_STOP": {
@@ -1214,6 +1214,10 @@
   "IPO_SYSCALL_MPROTECT": {
     "description": "Изменяет флаги защиты страниц (PROT_READ/WRITE/EXEC) для диапазона памяти.",
     "return": "0 при успехе, отрицательный код ошибки при сбое"
+  },
+  "IPO_SYSCALL_POSIX_ENTER64": {
+    "description": "Переводит 64-битный поток POSIX/ELF64 в исполнение в Long Mode через posix.kmd.",
+    "return": "0 или код завершения при успехе, отрицательный код ошибки при сбое"
   },
   "IPO_SYSCALL_EXIT": {
     "description": "Завершает вызывающий процесс, освобождает ресурсы и переключает поток.",

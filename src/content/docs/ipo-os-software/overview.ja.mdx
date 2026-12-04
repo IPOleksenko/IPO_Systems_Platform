@@ -33,16 +33,17 @@ IPO_OS はカーネル、ハードウェアドライバ、メモリ管理、ス�
 3. **OS内開発ツールチェーン (`build/toolchain/`):**
    - **TinyCC (`tcc`):** IPO_OS 内で直接動作する高速 C99 コンパイラ。
    - **Lua 5.3 (`lua`, `luac`):** スクリプトインタープリタとバイトコードコンパイラ。
-   - **MicroPython (`python.elf`):** 軽量 Python 3 ランタイム。
+   - **MicroPython (`/applications/micropython`, built as `python.elf`):** 軽量 Python 3 ランタイム。
    - **NASM:** 32ビット x86 アセンブラ。
    - **GNU Binutils (`gcc`, `g++`, `as`, `ld`, `ar`, `ranlib`, `objcopy`, `objdump`, `readelf`, `nm`, `strip`)。**
 
 4. **アプリケーションとユーティリティ (`applications/`):**
-   - **DOOM (`doom`):** 320x200、60 FPS、Sound Blaster 16 音声対応の公式 `linuxdoom-1.10` 移植版。
+   - **DOOM (`doom`):** 可変デスクトップ／VGA 解像度・FPS 上限なし・オーディオ対応の公式 `linuxdoom-1.10` 完全移植版。
    - **テキストエディタ (`edit`):** インタラクティブエディタ。
    - **3Dデモ (`gl_gears`, `gl_cube`, `gl_teapot`):** TinyGL グラフィックテスト。
    - **ネットワークツール (`hosting_server.bin`, `hosting_client.bin`, `ping.bin`):** HTTP サーバー、クライアント、Ping。
-   - **コンソールユーティリティ:** `echo.bin` は引数を出力し、`hello.bin` は Hello World のサンプルです。`gpu_info` / `links` / `SENSE-The-Game` はマルチメディアを再生し、`setfont.bin` はコンソールフォントを表示・切り替えます。`term_ctl.bin` はテキストを端末に送り、オプションでコマンドを実行します。
+   - **ブラウザ・POSIX64 ランタイム (`firefox`, `elf64_loader`, `/drivers/posix`):** 64ビット POSIX/Wayland 環境で動作する **Firefox 128.5.0esr**。
+   - **コンソールユーティリティ:** `echo`、`hello`、`gpu_info`、`SENSE: The Game`、`git`、`setfont`、`term_ctl`。
 
 ---
 
@@ -51,7 +52,7 @@ IPO_OS はカーネル、ハードウェアドライバ、メモリ管理、ス�
 開発者およびユーザー向けに2つの配布形式を用意しています：
 
 ### オプション 1: クリーンディスク + コンパイル済みアプリケーションパッケージ
-- **`disk-clean.img`:** `IPO_FS` ファイルシステムでフォーマットされたクリーンな 512 MB ディスクイメージ。
+- **`disk-clean.img`:** `IPO_FS` ファイルシステムでフォーマットされたクリーンな 512 MiB (`2 GiB` via `make create-disk`) ディスクイメージ。
 - **`applications.zip`:** **コンパイル済みバイナリのみ** を含む軽量アーカイブ（ソースコードやビルドスクリプトは含まれません）：
   - アプリケーションバイナリ (`applications/*.bin` + `doom1.wad`)
   - ツールチェーン実行ファイル (`toolchain/*.elf`)
@@ -60,7 +61,7 @@ IPO_OS はカーネル、ハードウェアドライバ、メモリ管理、ス�
   - フォントデータベース (`fonts/*.fnt`)
 
 ### オプション 2: プリインストール済みシステムディスク
-- **`disk-installed.img`:** 全てのアプリ、DOOM、コンパイラ、ライブラリ、フォントが `/applications`, `/lib`, `/include`, `/fonts` にインストール済みの 512 MB ディスクイメージ。
+- **`disk-installed.img`:** 全てのアプリ、DOOM、コンパイラ、ライブラリ、フォントが `/applications`, `/lib`, `/include`, `/fonts` にインストール済みの 512 MiB (`2 GiB` via `make create-disk`) ディスクイメージ。
 
 ---
 

@@ -8,7 +8,7 @@ import Callout from '../../../components/Callout.astro';
 
 # Binary Architecture, Executable Formats & Memory Model
 
-IPO_OS implements a versatile and resilient application execution subsystem centered around the **Universal Executable Loader** (`exec_load()` in `src/kernel/core/process.c:3469`). Working in concert with `process_spawn()`, `kmod_load_file()`, and the userland dynamic linker (`dlopen()`), the kernel natively supports multiple binary and scripting formats, provides automatic DWARF return type reflection for ELF binaries, enforces text file safety guards, and executes processes in an optimized memory model with fast-path context swapping.
+IPO_OS implements a versatile and resilient application execution subsystem centered around the **Universal Executable Loader** (`exec_load()` in `src/kernel/core/process.c`). Working in concert with `process_spawn()`, `kmod_load_file()`, and the userland dynamic linker (`dlopen()`), the kernel natively supports multiple binary and scripting formats, provides automatic DWARF return type reflection for ELF binaries, enforces text file safety guards, and executes processes in an optimized memory model with fast-path context swapping.
 
 ---
 
@@ -23,7 +23,7 @@ Every user application in IPO_OS executes in a 32-bit flat address space. The me
 | PMM Page Frame Pool (memory_map_alloc) / Low-RAM Heap Base  |
 +-------------------------------------------------------------+ 0x08000000 (128 MiB)
 | Kernel Dynamic Heap (kmalloc, 64 MB capacity)               |
-|   • Process Stacks (256 KB each, setup_stack)               |
+|   • Guard-paged virtual stacks (16 KiB -> #PF, setup_stack) |
 |   • Process Argument Arrays (argv) & Environment            |
 +-------------------------------------------------------------+ 0x04000000 (64 MiB)
 | Dynamic Process Allocations Pool (PROCESS_HEAP_START)       |
@@ -48,7 +48,7 @@ When `process_spawn()` detects the standard ELF magic header (`0x7F 'E' 'L' 'F'`
 - **Memory Allocation & Page Alignment:** Allocates staging memory from `max_vaddr - min_vaddr` rounded up to 4 KB boundaries via `sbrk()`.
 - **Segment Loading & Relocations:** Reads segments directly from disk into staging memory and dynamically resolves `SHT_REL` relocations (`R_386_32`, `R_386_RELATIVE`) if relocated away from base address.
 - **Automatic `.bss` Allocation:** Zero-fills all uninitialized memory spans where `p_memsz > p_filesz`.
-- **Return Value & Calling Convention Detection:** Detects struct returns (`is_entry_struct_return`), hidden return buffer pointers, and parses embedded return format descriptors (`IPOR` magic `0x524F5049`), registering format metadata with the kernel via `SYS_SET_RETURN_VALUE` (0x1029).
+- **Return Value & Calling Convention Detection:** Detects struct returns (`is_entry_struct_return`), hidden return buffer pointers, and parses embedded return format descriptors (`IPOR` magic `0x524F5049`), registering format metadata with the kernel via `IPO_SYSCALL_SET_RETURN_VALUE` (0x1029).
 - **Zero-Copy Trampoline:** For binaries linked at base `0x00800000`, trampolines directly into the target entry point (`ehdr.e_entry`) with arguments and environment pointers.
 
 ### 2. Raw Bare-Metal Flat Binaries (`.bin`)
@@ -64,6 +64,7 @@ To dynamically support new file formats without kernel recompilation, IPO_OS pro
 - **Kernel Format Registry (`g_binfmt_list`):** Syscalls `0x10E0` (`IPO_SYSCALL_BINFMT_REGISTER`), `0x10E1` (`IPO_SYSCALL_BINFMT_UNREGISTER`), and `0x10E2` (`IPO_SYSCALL_BINFMT_LIST`) allow adding, removing, and listing runtime dispatchers.
 - **Automatic Boot Registration (`/autorun`):** During startup, `/autorun` runs `/applications/binfmt`, which registers all standard system formats:
   - `ELF32` (`\x7fELF` at offset 0) &rarr; `/applications/elf_loader`
+  - `ELF64` (`\x7fELF\x02` at offset 0) &rarr; `/applications/elf64_loader`
   - `LuaBytecode` (`\x1bLua` at offset 0) &rarr; `/applications/lua`
   - `PythonHashbang` (`#!/applications/python`, `#!/bin/python`, `#python`) &rarr; `/applications/python`
   - `LuaHashbang` (`#!/applications/lua`, `#!/bin/lua`, `#lua`) &rarr; `/applications/lua`
@@ -80,10 +81,9 @@ Interpreted scripts are intercepted at process creation via the `binfmt` subsyst
 
 ### 5. Dynamic Kernel Modules (`.kmd`, Ring 0)
 Loaded dynamically by `kmod_load_file()` in `src/kernel/core/kmod.c`:
-- **Format:** `kmod_raw_header_t` with magic `'KMOD'` (`0x444F4D4B`), ABI version verification, and CRC32 payload checksum validation.
-- **Dynamic Symbol Binding:** Resolves unresolved symbol references against the exported kernel symbol table (`ksymtab`, ~1,700 symbols) using binary search.
-- **Relocations:** Fixes up absolute (`KMOD_RELOC_ABSOLUTE`) and PC-relative (`KMOD_RELOC_PCREL`) addresses.
-- **Lifecycle:** Invokes the module's `init()` and `cleanup()` entrypoints.
+- **Headerless PIC Format (`build_kmd.py`):** Two-pass `build_kmd.py` outputs a pure headerless bare-metal PIC `.kmd` image with embedded `.kmd_self_relocs` (packaged as executable `/drivers/<name>` wrappers by `mk/drivers.mk`).
+- **Dynamic Symbol Binding:** `kmod_load_buffer_named()` passes `kmod_resolve_symbol` into `kmod_entry_fn_t(resolve_sym, &meta)`, resolving unresolved symbols via binary search over `s_kernel_syms` (3,436 exported kernel symbols).
+- **Self-Relocation & Lifecycle:** The module applies `KMOD_RELOC_ABS32` and `KMOD_RELOC_REL32` relocations in-place and returns `kmod_init_meta_t` (`name`, `author`, `description`, `cleanup()`, `abi_version`); custom container loaders can also register via `kmod_register_format()`.
 
 ### 6. Userland Shared Libraries & Relocatable Objects (`.so`, `.o`)
 Loaded dynamically in userspace via `dlopen()`, `dlsym()`, and `dlclose()` in `IPO_OS_Software/lib/libc/dlfcn.c`:
@@ -116,8 +116,7 @@ In IPO_OS, multitasking processes do not swap into a single static window. Inste
 
 Userland dynamic memory allocated via `malloc()` and `sbrk()` (`IPO_SYSCALL_SBRK`, `0x1045`) is completely isolated between processes:
 - **Base Address:** Starts at `USER_HEAP_START` (`0x10000000`, 256 MiB), or `0x09000000` (144 MiB) on `<= 256 MiB` RAM systems.
-- **Dynamic Stride:** Dynamically calculated from available physical RAM (256 MB default, 32 MB minimum).
-- **Slot Discovery:** Scans active processes to find the first non-overlapping, available slot.
+- **Largest-Gap Discovery & Dynamic Chunking (`heap_chunks[]`):** `process_heap_init()` collects active occupied intervals (`process_collect_occupied_intervals()`), selects the largest free gap between `USER_HEAP_START` and top of heap RAM, and allocates additional non-contiguous chunks on demand as `sbrk()` grows.
 - **Zero-Commit Startup:** Each process heap starts with **0 bytes committed**. Physical RAM is committed on-demand as `sbrk()` expands the heap break.
 - **Reclamation:** On process termination, the heap slot and all committed memory are immediately freed.
 
@@ -147,3 +146,7 @@ The `IPO_OS_Software` repository provides both full libc runtime files and minim
 
 ### Full C Runtime Startup Stub (`lib/crt/crt0.s`)
 <SharedCode id="app-entry-s" />
+
+
+### 64-bit ELF64 & POSIX/Wayland Execution (`/applications/elf64_loader` + `/drivers/posix`)
+The `binfmt` registry maps `ELF64` (`\x7FELF\x02`) executables to `/applications/elf64_loader`, entering Long Mode via `IPO_SYSCALL_POSIX_ENTER64` (`0x2100`) in `/drivers/posix` with page-backed `memfd` and `LD_LIBRARY_PATH` resolution (supporting repeated **Firefox 128.5.0esr** launches).

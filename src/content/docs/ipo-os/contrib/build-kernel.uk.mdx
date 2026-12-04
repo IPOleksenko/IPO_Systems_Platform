@@ -1,19 +1,19 @@
 ---
 title: "Збирання IPO_OS з вихідних кодів"
-description: "Пошаговая инструкция за компиляции ядра, сборке дисківых образов та налаштуванні флагов в Makefile."
+description: "Покрокова інструкція з компіляції ядра, збирання дискових образів та налаштування прапорців у Makefile."
 ---
 
 import Callout from '../../../../components/Callout.astro';
 
 # Збирання IPO_OS з вихідних кодів
 
-This guide explains how to compile the IPO_OS kernel and bootloader, generate bootable disk images, and run automated targets using GNU Make. Userland applications and libraries are maintained separately in IPO_OS_Software.
+Цей посібник пояснює, як скомпілювати ядро та завантажувач IPO_OS, згенерувати завантажувальні образи дисків і виконувати автоматизовані цілі за допомогою GNU Make. Користувацькі застосунки та бібліотеки супроводжуються окремо в проєкті IPO_OS_Software.
 
 ---
 
-## 🛠️ Build Prerequisites
+## 🛠️ Необхідні інструменти для збирання
 
-Verify you have installed the necessary toolchains:
+Переконайтеся, що встановлено необхідні набори інструментів:
 
 ```bash
 # Ubuntu / Debian
@@ -23,67 +23,67 @@ sudo apt install -y build-essential gcc-multilib nasm make python3 qemu-system-x
 
 ---
 
-## 📁 Source Code Organization
+## 📁 Організація вихідного коду
 
-The repository tree is organized into isolated modular layers:
+Дерево репозиторію поділене на ізольовані модульні шари:
 
 ```
 IPO_OS/
-├── Makefile                    # Root kernel build orchestrator
-├── mk/                         # Modular build rules (config.mk, boot.mk, kernel.mk, image.mk, run.mk, clean.mk)
+├── Makefile                    # Головний оркестратор збирання ядра
+├── mk/                         # Модульні правила збирання (config.mk, boot.mk, kernel.mk, image.mk, run.mk, clean.mk)
 ├── src/
-│   ├── boot/                   # Stage 1/2 bootloader, E820 probe (0x8FE0), Protected Mode entry
-│   ├── kernel/                 # Kernel core (SMP, scheduler, E820/kmalloc, KMOD, device registry, syscalls)
-│   ├── drivers/                # Drivers (Storage Pool + WAL, block_dev, partition, Storage Pool + WAL, block_dev, partition, AHCI, VirtIO-Blk, ATA, VirtIO-GPU/VirGL, BGA, HDA/AC97/SB16/VirtIO-Sound)
-│   ├── fs/                     # 64-bit extent-based IPO_FS kernel implementation
-│   ├── net/                    # Bare-metal TCP/IP stack with dynamic rx_packet_buf & POSIX sockets
-│   ├── graphics/               # Window manager and TinyGL rendering core
-│   └── include/                # Kernel and public system headers
+│   ├── boot/                   # Завантажувач Stage 1/2, опитування E820 (0x8FE0), перехід у Protected Mode
+│   ├── kernel/                 # Ядро (SMP, планувальник, E820/kmalloc, KMOD, реєстр пристроїв, системні виклики)
+│   ├── drivers/                # Драйвери (Storage Pool + WAL, block_dev, partition, Storage Pool + WAL, block_dev, partition, AHCI, VirtIO-Blk, ATA, VirtIO-GPU/VirGL, BGA, HDA/AC97/SB16/VirtIO-Sound)
+│   ├── fs/                     # Реалізація 64-бітної екстентної файлової системи IPO_FS у ядрі
+│   ├── net/                    # Стек TCP/IP рівня bare-metal із динамічним rx_packet_buf та POSIX-сокетами
+│   ├── graphics/               # Віконний менеджер і графічне ядро рендерингу TinyGL
+│   └── include/                # Заголовкові файли ядра та публічні системні заголовки
 └── tools/
-    ├── generate_ksyms.py       # Extracts exported kernel symbols for runtime KMOD (.kmd) loader
-    └── setup-tap.sh            # Virtual TAP network interface configurator
+    ├── generate_ksyms.py       # Витягує експортовані символи ядра для динамічного завантажувача KMOD (.kmd)
+    └── setup-tap.sh            # Конфігуратор віртуального мережевого інтерфейсу TAP
 
 ```
 
-The userland ecosystem is a separate project: [IPO_OS_Software](https://github.com/IPOleksenko/IPO_OS_Software). It is not part of the IPO_OS source tree or built by IPO_OS `make all`.
+Екосистема користувацького ПЗ є окремим проєктом: [IPO_OS_Software](https://github.com/IPOleksenko/IPO_OS_Software). Вона не входить до дерева вихідного коду IPO_OS і не збирається командою `make all` в IPO_OS.
 
 ---
 
-## 🔨 Build Commands
+## 🔨 Команди збирання
 
-### 1. Compile Kernel & Bootloader (`IPO_OS`)
+### 1. Компіляція ядра та завантажувача (`IPO_OS`)
 ```bash
 cd IPO_OS
 make all
 ```
-The default `make all` target cleans prior outputs, builds the bootloader, kernel, and **`build/IPO_OS.bin`** and `build/disks/disk.img`, creates the auxiliary disk images, and launches QEMU. Because the clean step removes `build/disks/`, back up any data stored there before running it.
+Типова ціль `make all` очищує попередні результати, збирає завантажувач, ядро, **`build/IPO_OS.bin`** та 8 GiB-образ `build/disks/disk.img`, створює допоміжні образи дисків і запускає QEMU. Оскільки етап очищення видаляє `build/disks/`, перед запуском створіть резервні копії будь-яких даних, що там зберігаються.
 
-### 2. Userland Applications (separate project)
+### 2. Користувацькі застосунки (окремий проєкт)
 
-IPO_OS builds its kernel and bootable image; it does not compile userland applications or populate the auxiliary disk with them. Application binaries, libraries, and disk tools are maintained in the separate [IPO_OS_Software repository](https://github.com/IPOleksenko/IPO_OS_Software).
+IPO_OS збирає лише власне ядро та завантажувальний образ; вона не компілює користувацькі застосунки й не наповнює ними допоміжний диск. Бінарні файли застосунків, бібліотеки та дискові утиліти супроводжуються в окремому [репозиторії IPO_OS_Software](https://github.com/IPOleksenko/IPO_OS_Software).
 
-### 3. Clean Build Artifacts
+### 3. Очищення артефактів збирання
 ```bash
 make clean
 ```
-Removes the build outputs, including `build/disks/disk.img` and the virtual disks under `build/disks/`. Back up any data stored in those disk images before running this command.
-`make clean-disks` removes `build/disks/` without cleaning the other build outputs.
+Видаляє результати збирання, зокрема `build/disks/disk.img` і віртуальні диски в `build/disks/`. Перед виконанням цієї команди створіть резервну копію всіх даних у цих образах дисків.
+`make clean-disks` видаляє `build/disks/`, не очищуючи інші результати збирання.
 
 ---
 
-## ⚙️ Makefile Configuration Flags
+## ⚙️ Прапорці конфігурації Makefile
 
-| Flag | Default | Description |
+| Прапорець | За замовчуванням | Опис |
 | :--- | :--- | :--- |
-| `DEBUG` | `0` | When set to `1`, compiles with `-g -O0` and enables verbose serial debugging |
+| `DEBUG` | `0` | Якщо задано `1`, компілює з `-g -O0` і вмикає детальне налагоджувальне виведення в послідовний порт |
 | `NET_MODE` | `tap` | Режим мережі: `tap` (віртуальний мережевий міст, за замовчуванням) або `user` (NAT через SLIRP) |
-| `SERIAL_LOG` | `1` | Mirrors all kernel console output to UART COM1 (`0x3F8`) |
+| `SERIAL_LOG` | `1` | Дублює все виведення консолі ядра в UART COM1 (`0x3F8`) |
 
-### Example Invocations:
+### Приклади запусків:
 ```bash
-# Build in debug mode and run in QEMU with GDB stub:
+# Зібрати в режимі налагодження та запустити в QEMU із заглушкою GDB:
 make run DEBUG=1 QEMU_ARGS="-s -S"
 
-# Run with user SLIRP NAT networking:
+# Запустити з користувацьким режимом мережі SLIRP NAT:
 make run NET_MODE=user
 ```

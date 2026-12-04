@@ -22,7 +22,7 @@ The first 32 IDT gates (`0x00`–`0x1F`) trap CPU faults and aborts:
 - **`#UD` (0x06) — Invalid Opcode:** Unrecognized CPU instruction encountered.
 - **`#DF` (0x08) — Double Fault:** Exception occurring during delivery of a prior exception.
 - **`#GP` (0x0D) — General Protection Fault:** Segment limit violation or privileged instruction execution.
-- **`#PF` (0x0E) — Page Fault:** Trapped if paging structures are referenced (reserved in flat protected mode).
+- **`#PF` (0x0E) — Page Fault:** Handles page-table faults in 32-bit PAE/paged and 64-bit Long Mode, including demand-growing process stacks and `mmap()` regions.
 
 ### Two-Tier Crash Recovery Pipeline
 

@@ -15,7 +15,7 @@ IPO_OS implements a robust execution and stability model designed for bare-metal
 ┌──────────────────────────────────────────────────────────────────┐
 │                   Active Application Execution                   │
 │   • Code mapped at 0x800000 (PROCESS_HEAP_START)                 │
-│   • Dynamic stack allocated via kmalloc (256 KB initial stack)   │
+│   • Guard-paged stack (16 KiB initial at 0xC0000000, #PF growth) │
 │   • Dynamic argv array allocated in kernel heap (no cap)         │
 └────────────────────────────────┬─────────────────────────────────┘
                                  │ process_map_app() swapping
@@ -59,7 +59,7 @@ Instead of copying processes into a single static memory window, the kernel dyna
 ## 📺 3. Workspace & Terminal VRAM Isolation
 
 Each process running in batch mode maintains an isolated virtual console and graphics context:
-- **`text_vram_backup`:** Dedicated 80x25 character/attribute buffer (4000 bytes) + `text_output_buf` capture buffer.
+- **`text_vram_backup`:** Dynamically allocated console buffer (`VGA_WIDTH × VGA_HEIGHT × 2` B from hardware CRTC) + `text_output_buf` capture buffer.
 - **Graphics State:** Dedicated `gfx_vram_backup` framebuffer backup and 256-color VGA DAC `gfx_palette_backup` (768 bytes).
 - **Scrollback Buffers:** Top and bottom history buffers (`scroll_top_buffer`, `scroll_bottom_buffer`).
 - **Cursor State:** Dedicated cursor coordinates and visibility flags.

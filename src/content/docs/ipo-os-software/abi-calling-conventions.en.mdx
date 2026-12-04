@@ -96,3 +96,10 @@ int ipo_syscall(uint32_t num, uint32_t argc, uint32_t *argv) {
     return ret;
 }
 ```
+
+
+---
+
+## 🚀 64-bit ELF64 / System V AMD64 ABI (`/drivers/posix` + `0x2100`)
+
+64-bit ELF64 binaries launched via `/applications/elf64_loader` follow the System V AMD64 calling convention in Long Mode and bridge POSIX requests to the kernel via `IPO_SYSCALL_POSIX_ENTER64` (`0x2100`) provided by `/drivers/posix`.

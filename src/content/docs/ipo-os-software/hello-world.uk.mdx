@@ -64,7 +64,7 @@ gcc -m32 -no-pie -Wl,-T,applications/app.ld entry.o main.o \
 Copy `hello.bin` into the `/applications` directory of your IPO_OS disk using `tools/disk_editor.py`:
 
 ```bash
-python3 tools/disk_editor.py -i /path/to/disk.img put hello.bin /applications/hello.bin
+python3 tools/disk_editor.py -i /path/to/disk.img put hello.bin /applications/hello
 ```
 
 ---
@@ -78,9 +78,9 @@ make run
 
 At the interactive prompt (`> `), invoke your binary:
 ```
-> /applications/hello.bin
+> /applications/hello
 Hello, World!
-> /applications/hello.bin test_arg1 test_arg2
+> /applications/hello test_arg1 test_arg2
 Hello, test_arg1
 Hello, test_arg2
 > 

@@ -36,3 +36,8 @@ At entry:
 3. **A20 Gate Activation:** Enables the Fast A20 gate via System Control Port `0x92` to unlock access across all 32-bit physical RAM.
 4. **Multi-Bus Storage Discovery:** Enumerates the PCI bus (`0xCF8`/`0xCFC`) for Mass Storage Class controllers (ATA IDE, AHCI, NVMe, USB BOT), assigning them sequential BIOS drive numbers (`0x80`, `0x81`, etc.).
 5. **Contract 3 Handover:** Reads sector 0 (MBR) of the primary bootable drive to physical address `0x0000:7C00`, verifies signature `0x55AA`, and jumps to it with `%dl = 0x80`.
+
+
+### Dual-Path Entry (`fw_16bit_mode` & 32/64-bit ACPI/PCI)
+- Checks `SCRATCH_CPU_BITS == 16` (`0x051E`) and `FLAGS[12:15]` on entry (`src/entry.asm`): pre-386 16-bit CPUs branch directly to **`fw_16bit_mode`**, running zero-32-bit-opcode `INT 10h`/COM1 stubs and extended `32 * 0xFFFF` ATA PIO MBR boot.
+- On 32/64-bit CPUs, enumerates PCI buses `0..7` with dynamic BAR allocation (`0xFE800000+` MMIO / `0xC000+` I/O), dynamic SMP/ACPI MADT tables (`SCRATCH_CPU_COUNT`), and `>4 GiB` E820 maps.

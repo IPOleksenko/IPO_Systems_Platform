@@ -443,15 +443,26 @@ index f4758724..5d43d596 100644
          MSR_PKG_C2_RESIDENCY => {},
          IA32_SPEC_CTRL => {},      // linux 5.19
          IA32_TSX_CTRL => {},       // linux 5.19
-@@ -3286,7 +3358,7 @@ pub unsafe fn instr_0FA2() {
+@@ -3286,8 +3358,8 @@ pub unsafe fn instr_0FA2() {
              }; // hypervisor
              edx = (if true /* have fpu */ { 1 } else { 0 }) |      // fpu
                  vme | 1 << 3 | 1 << 4 | 1 << 5 | 1 << 6 |  // vme, pse, tsc, msr, pae
 -                1 << 8 | 1 << 11 | 1 << 13 | 1 << 15 | 1 << 16 | 1 << 19 | // cx8, sep, pge, cmov, pat, clflush
+-                1 << 23 | 1 << 24 | 1 << 25 | 1 << 26; // mmx, fxsr, sse1, sse2
 +                1 << 8 | 1 << 11 | 1 << 12 | 1 << 13 | 1 << 15 | 1 << 16 | 1 << 19 | // cx8, sep, mtrr, pge, cmov, pat, clflush
-                 1 << 23 | 1 << 24 | 1 << 25 | 1 << 26; // mmx, fxsr, sse1, sse2
++                1 << 23; // mmx (mask fxsr/sse1/sse2 on 32-bit-only v86 so guests use 32-bit fnsave/frstor)
  
              if *acpi_enabled
+             //&& this.apic_enabled[0])
+@@ -3357,7 +3429,7 @@ pub unsafe fn instr_0FA2() {
+             edx = (if true /* have fpu */ { 1 } else { 0 }) |      // fpu
+                 vme | 1 << 3 | 1 << 4 | 1 << 5 | 1 << 6 |  // vme, pse, tsc, msr, pae
+                 1 << 8 | 1 << 13 | 1 << 15 | 1 << 20 | // cx8, pge, cmov, nx
+-                1 << 23 | 1 << 24; // mmx, fxsr
++                1 << 23; // mmx (mask fxsr on 32-bit-only v86)
+         },
+ 
+         0x40000000 => {
 diff --git a/src/rust/jit.rs b/src/rust/jit.rs
 index 574a78ac..8d4cde1c 100644
 --- a/src/rust/jit.rs

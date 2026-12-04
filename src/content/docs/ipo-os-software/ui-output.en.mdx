@@ -68,7 +68,7 @@ The kernel command line interpreter (`src/kernel/core/terminal.c`) provides inte
 
 ```bash
 # 1. '&' operator — separate virtual workspaces (Ctrl+PgUp / Ctrl+PgDn to switch):
-run edit & links & hosting_server
+run edit & firefox & hosting_server
 
 # 2. '&&' operator — asynchronous shared workspace (run multiple GUI/3D apps on same desktop):
 run gl_cube && gl_gears && fps_meter
@@ -100,9 +100,9 @@ The graphical desktop compositor is updated by the active process/console loop i
 ### 🔘 Unified 3D Close Button & VGA Mode 13h Overlay
 
 IPO_OS features a unified **Close** button implementation shared identically between the Window Manager (`startwm`) taskbar and raw fullscreen VGA Mode 13h applications (`wm_draw_close_button`):
-- **Dimensions & Placement:** $40 \times 10$ pixels anchored at coordinates $(2, 188)$ in the bottom-left corner of the $320 \times 200$ screen.
+- **Dimensions & Placement:** Uses `wm_get_taskbar_layout()` in WM mode (`close_x = 2`, `close_w = 40`, `box_h = 17` px at `tb.y + 2`) across arbitrary desktop resolutions, and bottom-left overlay placement in raw VGA Mode 13h ($320 \times 200$).
 - **Visual Design:** 3D beveled relief (highlight on top/left, shadow on bottom/right), $6 \times 6$ indicator icon, and centered "Close" text.
-- **Single Behavioral Model:** Clicking the button triggers `wm_handle_close_button_click()`, terminating the active graphical process or session and restoring $80 \times 25$ text mode.
+- **Single Behavioral Model:** Clicking triggers `wm_handle_close_button_click()`, closing the current isolated `&` workspace or terminating the active graphical session/process and restoring console text mode.
 
 ### 👁️ VGA Overlay Visibility Controls (`<vga_gfx.h>`)
 
@@ -126,7 +126,7 @@ void vga_show_overlay_cursor(void); // Restores software mouse cursor
 ### 🖱️ Mouse Region Hit-Testing & Click Checking API (`<driver/input/mouse.h>`)
 
 Applications can inspect coordinates, button states, and perform rectangular hit-testing:
-- **`void mouse_get_position(int32_t *out_x, int32_t *out_y);`** — Returns current clamped $(x, y)$ coordinates in $320 \times 200$ pixels.
+- **`void mouse_get_position(int32_t *out_x, int32_t *out_y);`** — Returns current $(x, y)$ coordinates clamped to the active display resolution (`mouse_set_bounds_from_display()`).
 - **`bool mouse_is_pressed(int button);`** — Returns `true` if specified button (`MOUSE_BTN_LEFT`, `MOUSE_BTN_RIGHT`, `MOUSE_BTN_MIDDLE`) is currently held.
 - **`bool mouse_is_in_region(int32_t x, int32_t y, int32_t w, int32_t h);`** — Checks if mouse cursor is currently within rectangular bounding box $[x, x+w) \times [y, y+h)$.
 - **`bool mouse_is_clicked_in_region(int32_t x, int32_t y, int32_t w, int32_t h, int button);`** — Verifies button press within region.
@@ -149,3 +149,6 @@ Integrated bare-metal software 3D rasterizer:
 - **Sound Blaster 16:** Base port `0x220`, 16-bit DMA Channel 5, double buffering at `0x600000`, 22050 Hz stereo mixer.
 - **PC Speaker:** Dynamic PWM frequency tracking using Zero-Crossing rate analysis.
 - **Audio & Multimedia applications:** `doom`, `quake`, `sdk_3d_audio_demo`.
+
+
+> **Workspace Isolation & Minimized Taskbar Icon:** Separate `&` batch commands strictly isolate virtual workspaces across VGA, WM, PS/2 hooks, and `Ctrl+C` (tracking held modifiers like `Right Ctrl + PgUp/PgDn`), while minimized taskbar tabs display a crisp `7x9` icon (`wm_draw_minimized_tab_icon`) instead of `_`.

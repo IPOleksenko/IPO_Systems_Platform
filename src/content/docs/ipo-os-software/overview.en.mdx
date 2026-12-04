@@ -33,16 +33,17 @@ The `IPO_OS_Software` repository is organized into four primary functional layer
 3. **In-OS Developer Toolchain (`build/toolchain/`):**
    - **TinyCC (`tcc`):** Fast in-OS C99 compiler capable of compiling and running scripts directly inside IPO_OS.
    - **Lua 5.3 (`lua`, `luac`):** Embedded scripting interpreter and bytecode compiler.
-   - **MicroPython (`python.elf`):** Minimal Python 3 runtime for rapid scripting and automation.
+   - **MicroPython (`/applications/micropython`, built as `python.elf`):** Minimal Python 3 runtime for rapid scripting and automation.
    - **NASM:** 32-bit x86 assembler running directly inside the operating system.
    - **GNU Binutils (`gcc`, `g++`, `as`, `ld`, `ar`, `ranlib`, `objcopy`, `objdump`, `readelf`, `nm`, `strip`).
 
-4. **Applications, Drivers & Utilities (34 Apps, 4 Drivers) (`applications/`):**
+4. **Applications, Drivers & Utilities (35 Apps, 5 Drivers + 15 Toolchain ELFs) (`applications/`):**
    - **DOOM (`doom`):** Full port of official `linuxdoom-1.10` running bare-metal at custom desktop / VGA resolution without artificial frame caps with SB16 audio and BGA graphics.
    - **Text Editor (`edit`):** Interactive modal text editor with syntax display.
    - **3D Demos (`gl_gears`, `gl_cube`, `gl_teapot`):** Hardware-independent 3D TinyGL graphics demonstrations.
    - **Networking Tools (`hosting_server.bin`, `hosting_client.bin`, `ping.bin`):** HTTP web server, web client, and ICMP diagnostics.
-   - **Terminal Utilities:** `echo` prints arguments; `gpu_info` inspects/switches VirGL hardware vs CPU 3D rendering; `SENSE-The-Game` and `links` demonstrate multimedia and web browsing; `setfont.bin` lists or switches console fonts; `term_ctl.bin` sends text to the terminal, optionally executing it.
+   - **Web Browser & POSIX64 Runtime (`firefox`, `elf64_loader`, `/drivers/posix`):** Ported **Firefox 128.5.0esr** running in 64-bit Long Mode over POSIX/Wayland (`libipo_wayland_host.so`, sysroot `.so`/`.a`/`.o`).
+   - **Terminal & System Utilities:** `echo`, `hello`, `gpu_info`, `SENSE: The Game`, `git`, `setfont`, and `term_ctl`.
 
 ---
 
@@ -51,7 +52,7 @@ The `IPO_OS_Software` repository is organized into four primary functional layer
 IPO_OS and IPO_OS_Software provide two flexible distribution models for developers and users:
 
 ### Option 1: Clean Disk + Pre-Compiled Applications Package
-- **`disk-clean.img`:** A clean 512 MB disk image pre-formatted with the 64-bit extent-based `IPO_FS` filesystem. It contains no pre-installed applications, providing a blank slate for custom development.
+- **`disk-clean.img`:** A clean 512 MiB downloadable disk image (or `2 GiB` when created via `make create-disk`) pre-formatted with the 64-bit extent-based `IPO_FS` filesystem. It contains no pre-installed applications, providing a blank slate for custom development.
 - **`applications.zip`:** A lightweight archive containing **only pre-compiled production binaries** (no source code or build scripts):
   - Compiled user application binaries (`applications/*.bin` + `doom1.wad`)
   - Compiled in-OS toolchain executables (`toolchain/*.elf`)
@@ -60,7 +61,7 @@ IPO_OS and IPO_OS_Software provide two flexible distribution models for develope
   - Console font databases (`fonts/*.fnt`)
 
 ### Option 2: Pre-Populated System Disk
-- **`disk-installed.img`:** A ready-to-use 512 MB virtual disk image with all applications, DOOM, toolchains, runtime libraries, and font databases already installed under ``/applications`, `/drivers`, `/lib`, recursive `/include`, `/data`, and `/fonts`. Simply attach this disk to QEMU or flash it to a physical drive, and boot into a fully featured environment immediately.
+- **`disk-installed.img`:** A ready-to-use 512 MiB downloadable virtual disk image (or `2 GiB` via `make create-disk`) with all applications, DOOM, toolchains, runtime libraries, and font databases already installed under ``/applications`, `/drivers`, `/lib`, recursive `/include`, `/data`, and `/fonts`. Simply attach this disk to QEMU or flash it to a physical drive, and boot into a fully featured environment immediately.
 
 ---
 

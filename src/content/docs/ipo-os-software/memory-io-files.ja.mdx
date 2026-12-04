@@ -19,6 +19,7 @@ IPO_OS provides direct, explicit file operations without POSIX abstraction overh
 | `ipo_create(path, type)` | `0x1010` | `path`, `type` | Creates entry (`0x1` = Directory, `0x2` = Regular File) |
 | `ipo_read(fd, buf, count, offset)` | `0x1012` | `fd`, `buf`, `count`, `offset` | Reads `count` bytes from given 64-bit `offset` |
 | `ipo_write(fd, buf, count, offset)` | `0x1013` | `fd`, `buf`, `count`, `offset` | Writes `count` bytes to given 64-bit `offset` |
+| `ipo_seek(fd, offset, whence)` | `0x101E` (`IPO_SYSCALL_FS_LSEEK64`) | `fd`, `lo`, `hi`, `whence`, `&pos` | Seeks a descriptor to a 64-bit byte offset |
 | `ipo_close(fd)` | `0x1018` | `fd` | Closes active file descriptor |
 | `ipo_delete(path)` | `0x1014` | `path` | Deletes file or directory node |
 | `ipo_stat(path, st)` | `0x1015` | `path`, `struct ipo_inode*` | Queries inode size, mode, and extent descriptors |

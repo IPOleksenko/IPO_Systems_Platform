@@ -16,11 +16,11 @@
     
     <rect x="0" y="0" width="110" height="46" fill="#334155" stroke="#64748b" rx="4"/>
     <text x="55" y="20" font-family="sans-serif" font-size="10.5" font-weight="700" fill="#ffffff" text-anchor="middle">POOL + WAL</text>
-    <text x="55" y="35" font-family="monospace" font-size="9" fill="#94a3b8" text-anchor="middle">2030..2047</text>
+    <text x="55" y="35" font-family="monospace" font-size="9" fill="#94a3b8" text-anchor="middle">4078..4095</text>
 
     <rect x="116" y="0" width="124" height="46" fill="#047857" stroke="#10b981" rx="4"/>
     <text x="178" y="20" font-family="sans-serif" font-size="10.5" font-weight="700" fill="#ffffff" text-anchor="middle">SUPERBLOCK (104B)</text>
-    <text x="178" y="35" font-family="monospace" font-size="9" fill="#a7f3d0" text-anchor="middle">LBA 2048 ("IPO_FS")</text>
+    <text x="178" y="35" font-family="monospace" font-size="9" fill="#a7f3d0" text-anchor="middle">LBA 4096 ("IPO_FS")</text>
 
     <rect x="246" y="0" width="126" height="46" fill="#1e3a8a" stroke="#3b82f6" rx="4"/>
     <text x="309" y="20" font-family="sans-serif" font-size="10.5" font-weight="700" fill="#ffffff" text-anchor="middle">INODE + CHUNKS</text>

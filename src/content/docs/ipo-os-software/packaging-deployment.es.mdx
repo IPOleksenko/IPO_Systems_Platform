@@ -18,13 +18,13 @@ The standalone Python utility `tools/disk_editor.py` allows offline manipulation
 
 ```bash
 # 1. Put compiled binary into the /applications directory
-python3 tools/disk_editor.py put hello.bin /applications/hello.bin
+python3 tools/disk_editor.py put hello.bin /applications/hello
 
 # 2. Inspect directory contents
 python3 tools/disk_editor.py ls /applications
 
 # 3. View file contents
-python3 tools/disk_editor.py cat /applications/hello.bin
+python3 tools/disk_editor.py cat /applications/hello
 ```
 
 ---
@@ -38,10 +38,11 @@ In `IPO_OS_Software`, you can populate your target virtual disk image with all c
 ./load_to_disk.sh /path/to/disk.img
 
 # Or directly with Python:
-python3 tools/load_applications.py --disk /path/to/disk.img --format
+make format-disk DISK=/path/to/disk.img
+python3 tools/load_applications.py --disk /path/to/disk.img --start-lba 4096
 ```
 
-`load_applications.py` automatically checks whether the image has a valid `IPO_FS` superblock. If unformatted, it formats the partition at LBA 2048 with IPO_FS before loading `/applications`, `/lib`, `/include`, and `/fonts`.
+`load_applications.py` targets an already-formatted `IPO_FS` partition at **LBA 4096** (`--format` is disabled; format with `make format-disk DISK=...` first) and supports `--with-firefox` / `--no-firefox` plus multi-block directory hash buckets before loading `/applications`, `/drivers`, `/lib`, `/include`, `/data`, and `/fonts`.
 
 ---
 

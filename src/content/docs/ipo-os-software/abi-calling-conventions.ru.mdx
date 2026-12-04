@@ -96,3 +96,10 @@ int ipo_syscall(uint32_t num, uint32_t argc, uint32_t *argv) {
     return ret;
 }
 ```
+
+
+---
+
+## 🚀 64-битный POSIX/ELF64 ABI (`/drivers/posix` + `0x2100`)
+
+64-битные приложения ELF64 (например Firefox 128.5.0esr), запускаемые через `/applications/elf64_loader`, работают по соглашению вызовов System V AMD64 и транслируют POSIX-обращения в ядро через `IPO_SYSCALL_POSIX_ENTER64` (`0x2100`) в модуле `/drivers/posix`.

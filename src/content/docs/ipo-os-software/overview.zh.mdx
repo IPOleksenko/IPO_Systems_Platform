@@ -33,16 +33,17 @@ IPO_OS 纯粹专注于内核架构、裸机硬件驱动、内存管理和进程�
 3. **系统内开发者工具链 (`build/toolchain/`):**
    - **TinyCC (`tcc`):** 直接在 IPO_OS 内运行的高速 C99 编译器。
    - **Lua 5.3 (`lua`, `luac`):** 嵌入式脚本解释器与字节码编译器。
-   - **MicroPython (`python.elf`):** 适用于快速脚本与自动化的 Python 3 运行时。
+   - **MicroPython (`/applications/micropython`, built as `python.elf`):** 适用于快速脚本与自动化的 Python 3 运行时。
    - **NASM:** 在操作系统内直接运行的 32 位 x86 汇编器。
    - **GNU Binutils (`gcc`, `g++`, `as`, `ld`, `ar`, `ranlib`, `objcopy`, `objdump`, `readelf`, `nm`, `strip`)。**
 
 4. **应用程序与实用工具 (`applications/`):**
-   - **DOOM (`doom`):** 官方 `linuxdoom-1.10` 的完整移植版本，以 320x200 分辨率、60 FPS 和 Sound Blaster 16 音效裸机运行。
+   - **DOOM (`doom`):** 官方 `linuxdoom-1.10` 完整移植版，支持自定义桌面 / VGA 分辨率、无人工 FPS 上限及音频输出。
    - **文本编辑器 (`edit`):** 交互式文本编辑器。
    - **3D 演示程序 (`gl_gears`, `gl_cube`, `gl_teapot`):** TinyGL 图形演示。
    - **网络工具 (`hosting_server.bin`, `hosting_client.bin`, `ping.bin`):** HTTP 服务器、客户端与 ICMP 诊断工具。
-   - **终端工具：** `echo.bin` 输出传入的参数；`hello.bin` 是 Hello World 示例；`gpu_info` / `links` / `SENSE-The-Game` 播放多媒体内容；`setfont.bin` 列出并切换控制台字体；`term_ctl.bin` 向终端发送文本，并可选择执行命令。
+   - **浏览器与 POSIX64 运行时（`firefox`、`elf64_loader`、`/drivers/posix`）：** 基于 64 位 POSIX/Wayland 运行时的 **Firefox 128.5.0esr**。
+   - **终端工具：** `echo`、`hello`、`gpu_info`、`SENSE: The Game`、`git`、`setfont`、`term_ctl`。
 
 ---
 
@@ -51,7 +52,7 @@ IPO_OS 纯粹专注于内核架构、裸机硬件驱动、内存管理和进程�
 为方便开发者和用户，提供两种官方分发模式：
 
 ### 方案 1: 独立干净磁盘 + 独立预编译应用程序包
-- **`disk-clean.img`:** 使用 `IPO_FS` 文件系统格式化的干净 512 MB 磁盘镜像，不包含预装应用，为自定义开发提供纯净环境。
+- **`disk-clean.img`:** 使用 `IPO_FS` 文件系统格式化的干净 512 MiB (`2 GiB` via `make create-disk`) 磁盘镜像，不包含预装应用，为自定义开发提供纯净环境。
 - **`applications.zip`:** **仅包含预编译成品二进制文件** 的轻量压缩包（不包含源代码或构建脚本）：
   - 已编译应用程序二进制文件 (`applications/*.bin` + `doom1.wad`)
   - 已编译工具链可执行文件 (`toolchain/*.elf`)
@@ -60,7 +61,7 @@ IPO_OS 纯粹专注于内核架构、裸机硬件驱动、内存管理和进程�
   - 控制台字体数据库 (`fonts/*.fnt`)
 
 ### 方案 2: 预安装系统磁盘镜像
-- **`disk-installed.img`:** 开箱即用的 512 MB 虚拟磁盘镜像，所有应用程序、DOOM、编译器、运行时库和字体均已预装到 `/applications`、`/lib`、`/include` 和 `/fonts` 中。直接挂载到 QEMU 或烧录到实体盘即可启动进入完整环境。
+- **`disk-installed.img`:** 开箱即用的 512 MiB (`2 GiB` via `make create-disk`) 虚拟磁盘镜像，所有应用程序、DOOM、编译器、运行时库和字体均已预装到 `/applications`、`/lib`、`/include` 和 `/fonts` 中。直接挂载到 QEMU 或烧录到实体盘即可启动进入完整环境。
 
 ---
 

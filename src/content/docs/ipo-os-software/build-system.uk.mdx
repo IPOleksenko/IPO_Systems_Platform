@@ -14,7 +14,7 @@ import Callout from '../../../components/Callout.astro';
 
 ## 🔨 Структура та цілі Makefile
 
-Складальний конвеєр розділений на модульні правила в каталозі `mk/`:
+Конвеєр збирання розділений на модульні файли правил у каталозі `mk/`:
 - `mk/config.mk` — Визначення компіляторів, прапорців (`-m32`, `-ffreestanding`) та шляхів.
 - `mk/lib.mk` — Збирання стандартних бібліотек (`libc.a`, `libm.a`, `libstdc++.a`, `libapp.a`, `libapp_api.a`, `crt0.o`).
 - `mk/applications.mk` — Збирання всіх прикладних програм, зокрема `binfmt` (реєстр форматів виконуваних файлів) і `elf_loader` (завантажувач ELF32), а також DOOM, TinyCC, MicroPython, Lua, NASM, редактора та 3D-демо.
@@ -36,10 +36,10 @@ make applications
 # Генерація баз даних консольних шрифтів (.fnt):
 make font-databases
 
-# Створення чистого дискового образу об'ємом 512 МБ:
+# Створення чистого сирого образу диска обсягом 2 GiB (DISK_SIZE_MB=2048):
 make create-disk DISK=/path/to/disk.img
 
-# Форматування розділу зі зміщенням LBA 2048 в IPO_FS:
+# Форматування розділу зі зміщенням LBA 4096 в IPO_FS:
 make format-disk DISK=/path/to/disk.img
 
 # Розгортання всіх застосунків, бібліотек, заголовків та шрифтів на диск:
@@ -56,8 +56,8 @@ make clean
 - `CC ?= gcc` — 32-бітний C-компілятор (використовуються прапорці `-m32 -O2 -ffreestanding -fno-pic -fno-pie`).
 - `CXX ?= g++` — Компілятор C++ для застосунків із підтримкою `libstdc++.a`.
 - `ASM ?= nasm` — Асемблер NASM для збирання 32-бітних об'єктних файлів та плоских бінарників.
-- `DISK ?= /path/to/disk.img` — Шлях до цільового образу диска (можна також задати через змінну оточення `DISK`).
-- `START_LBA ?= 2048` — Початковий сектор розділу IPO_FS (зміщення першого розділу MBR, за замовчуванням: 2048).
+- `DISK ?= /path/to/disk.img` — Шлях до цільового образу диска (можна також задати через змінну середовища `DISK`).
+- `START_LBA ?= 4096` — Початковий сектор розділу IPO_FS (зміщення першого розділу MBR, за замовчуванням: 4096).
 
 ---
 
@@ -69,7 +69,7 @@ make clean
 
 ### Опції командного рядка:
 - `-i, --image <path>` — Шлях до образу диска (наприклад, `../IPO_OS/build/disks/disk.img`).
-- `-s, --start-lba <lba>` — Зміщення початку розділу IPO_FS у секторах LBA (за замовчуванням: `2048`).
+- `-s, --start-lba <lba>` — Зміщення початку розділу IPO_FS у секторах LBA (за замовчуванням: `4096`).
 
 ---
 
@@ -79,7 +79,8 @@ make clean
 
 ```bash
 # Розгортання з автоматичним форматуванням чистого диска:
-python3 tools/load_applications.py --disk /path/to/disk.img --format
+make format-disk DISK=/path/to/disk.img
+python3 tools/load_applications.py --disk /path/to/disk.img --start-lba 4096
 
 # Або за допомогою зручного скрипта-обгортки:
 ./load_to_disk.sh /path/to/disk.img
@@ -88,7 +89,7 @@ python3 tools/load_applications.py --disk /path/to/disk.img --format
 make load-apps DISK=/path/to/disk.img
 ```
 
-Утиліта перевіряє наявність суперблока `IPO_FS`. За потреби форматує розділ та розгортає каталоги:
+`load_applications.py` потребує вже відформатованого розділу `IPO_FS` на LBA 4096 (`--format` вимкнено; спочатку відформатуйте через `make format-disk DISK=...` за допомогою `tools/format_disk_via_os.py`). Підтримує `--with-firefox` / `--no-firefox` (автоматично вмикається на дисках >= 1 GiB) та багатоблокові хеш-кошики каталогів `IPO_FS` (`disk_editor.py` / `load_applications.py`). Утиліта встановлює:
 - `/applications/` — Виконувані бінарні файли застосунків та ігор.
 - `/lib/` — Статичні бібліотеки (`libc.a`, `libm.a`, `libapp.a`) та об'єктні файли CRT.
 - `/include/` — Стандартні заголовні файли C99/POSIX/GL.
@@ -99,3 +100,6 @@ make load-apps DISK=/path/to/disk.img
 ## 🔤 Генерація шрифтів (`tools/build_font_db.py`)
 
 Утиліта `tools/build_font_db.py` компілює растрові шрифти у спеціалізований бінарний формат `.fnt` для консольного відеодрайвера IPO_OS, забезпечуючи підтримку латиниці, кирилиці та китайських ієрогліфів.
+
+
+> **Автоматична ініціалізація підмодулів, підготовка Firefox і колізії каталогів:** `make all` запускає `check-submodules` для автоматичної ініціалізації `third_party/SENSE-The-Game` та `third_party/git` і пакує файли sysroot `.so`/`.a`/`.o`. Використовуйте `make load-firefox DISK=...` для встановлення `/applications/firefox` та `ports/rootfs`/`ports/ff_rootfs`; як `disk_editor.py`, так і `load_applications.py` обробляють багатоблокові ланцюжки хеш-кошиків каталогів `IPO_FS`.

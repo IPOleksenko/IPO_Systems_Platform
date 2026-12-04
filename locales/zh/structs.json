@@ -1,7 +1,7 @@
 {
   "ipo_superblock": {
-    "title": "IPO_FS 超级块结构 (LBA 2048)",
-    "totalSize": "104 字节（LBA 2048 块头部）",
+    "title": "IPO_FS 超级块结构 (LBA 4096)",
+    "totalSize": "104 字节（LBA 4096 块头部）",
     "fields": {
       "magic": "Magic signature (\"IPO_FS\\0\\0\")",
       "fs_size_blocks": "Total 512-byte blocks in storage pool",
@@ -43,7 +43,7 @@
     }
   },
   "storage_pool_raw_sb": {
-    "title": "存储池超级块 (LBA 2030 & 2039)",
+    "title": "存储池超级块 (LBA 4078 & 4087)",
     "totalSize": "512 字节",
     "fields": {
       "magic": "Pool magic signature (0x504F4F4C \"POOL\")",
@@ -61,7 +61,7 @@
     }
   },
   "storage_raw_disk_tx_entry": {
-    "title": "WAL 日志条目 (LBA 2031–2038)",
+    "title": "WAL 日志条目 (LBA 4079–4086)",
     "totalSize": "64 字节",
     "fields": {
       "magic": "Journal entry signature (0x54584E4C \"TXNL\")",
@@ -77,18 +77,18 @@
     }
   },
   "kmod_header": {
-    "title": "可重定位内核模块描述符 (kmod_t / .kmd)",
-    "totalSize": "72 字节头部 / 动态 kmod_t",
+    "title": "Relocatable Kernel Module Descriptor (kmod_t / .kmd PIC binary)",
+    "totalSize": "48 bytes (kmod_t) + 24 bytes (kmod_init_meta_t) (src/include/kernel/kmod.h)",
     "fields": {
       "id": "系统唯一标识 ID",
       "name": "Module identifier (dynamic char* in kmod_header_t)",
       "author": "Module author string (dynamic char* in kmod_header_t)",
       "description": "Module description (dynamic char* in kmod_header_t)",
-      "flags": "Module state/flags (BUILTIN, LOADED, ACTIVE, PERM)",
+      "flags": "Module state flags (KMOD_FLAG_BUILTIN, KMOD_FLAG_LOADED, KMOD_FLAG_ACTIVE)",
       "image_base": ".kmd 模块加载后的内核虚拟基址",
       "image_size": "已映射模块的字节大小",
-      "init": "模块 init() 入口函数指针",
-      "cleanup": "模块 cleanup() 清理函数指针",
+      "init": "Module entry point pointer (kmod_entry_fn_t(resolve_sym, &meta))",
+      "cleanup": "Module cleanup() destructor pointer (int (*cleanup)(void))",
       "ref_count": "依赖引用计数",
       "next": "链表中下一个节点指针",
       "resolve_sym_metadata": "可选动态符号解析元数据钩子"
@@ -119,7 +119,7 @@
       "binary_base / entry_point": "64 位镜像基址与入口点（ELF64/ELF32/flat）",
       "arch_ctx": "完整 64/32 位 x86 寄存器上下文",
       "address_space": "进程隔离的 PML4/LA57 或 PD 页表指针",
-      "stack_base / stack_size": "带保护页的线程栈（自 4096 B 按 #PF 自动扩展）",
+      "stack_base / stack_size": "Guard-paged thread stack growing dynamically on #PF (16 KiB main / 4 KiB per thread)",
       "return_val": "结构化返回值联合体 (标量/指针/结构体)",
       "user_heap_base / heap_chunks": "隔离的 sbrk() 堆（0x10000000+ / 0x09000000）与块表",
       "mmap_regions": "ipo_mmap() 与 SHM（0xD0000000+）映射动态数组",

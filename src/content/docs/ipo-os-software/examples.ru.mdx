@@ -71,7 +71,14 @@ Netwide Assembler (NASM) портирован на IPO_OS и позволяет 
 
 ```bash
 # 1. Написание ассемблерного исходника
-echo '[BITS 32] section .entry global _start _start: mov eax, 0xFFFF int 0x80' > test.asm
+cat <<'EOF' > test.asm
+[BITS 32]
+section .text
+global _start
+_start:
+    mov eax, 0
+    ret
+EOF
 
 # 2. Ассемблирование в ELF
 nasm -f elf32 -o test.o test.asm

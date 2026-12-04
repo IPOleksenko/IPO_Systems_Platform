@@ -80,9 +80,9 @@ Userland applications can inspect or manage drivers via dedicated system calls:
 ## 📦 Relocatable Kernel Module Loader (`KMOD`, `.kmd`)
 
 The **KMOD** subsystem (`src/kernel/core/kmod.c`, `src/include/kernel/kmod.h`) enables runtime loading and unloading of compiled relocatable kernel modules and drivers (`.kmd`) directly from the `IPO_FS` filesystem:
-- **`.kmd` Binary Format (`kmod_raw_header_t` / `kmod_header_t`):** Header identified by magic **`0x444D4B49` (`"IKMD"`)** and ABI version **`0x0100`**, specifying `init_offset`, `exit_offset`, symbol tables, and relocation entries. In RAM, module metadata strings (`name`, `description`, `author`, `version`) are stored in dynamically sized heap buffers.
-- **Two-Pass Kernel Symbol Table (`tools/generate_ksyms.py`):** During the kernel build, `generate_ksyms.py` extracts all global symbols from `nm` and generates `s_kernel_syms` (**~1,700 exported kernel symbols**), which `kmod_resolve_symbol()` uses for runtime linking.
-- **Relocations:** `kmod_load()` allocates aligned memory for `.text/.data` and `.bss`, resolves external kernel symbols, and applies 32-bit absolute (`KMOD_RELOC_ABS32`) and PC-relative (`KMOD_RELOC_REL32`) relocations before invoking the module's `init()` entry point.
+- **Headerless Bare-Metal PIC `.kmd` Format (`kmod_t` & `kmod_init_meta_t`):** `tools/build_kmd.py` builds two-pass **headerless bare-metal PIC `.kmd` images** containing embedded `.kmd_self_relocs` tables (`KMOD_RELOC_ABS32` / `KMOD_RELOC_REL32`). At load time, `kmod_load_buffer_named()` allocates `kmalloc()` memory, calls `kmod_entry_fn_t(kmod_resolve_symbol, &meta)`, and registers `kmod_t` + `driver_t` (custom formats can also hook via `kmod_register_format()`).
+- **Two-Pass Kernel Symbol Table (`tools/generate_ksyms.py`):** During the kernel build, `generate_ksyms.py` extracts all global symbols from `nm` and generates `s_kernel_syms` (**3,436 exported kernel symbols**), which `kmod_resolve_symbol()` uses for runtime linking.
+- **Self-Relocation & Entry Handshake:** The generated `.kmd` stub applies internal/external `KMOD_RELOC_ABS32` and `KMOD_RELOC_REL32` relocations via `kmod_resolve_symbol()` and populates `kmod_init_meta_t` (`name`, `author`, `description`, `cleanup`, `abi_version`).
 
 <SharedStruct id="kmod_header" />
 
@@ -100,11 +100,11 @@ The **Device Registry** (`src/kernel/core/device.c`, `src/include/kernel/device.
 ```bash
 drivers list                    # List all built-in drivers and loaded .kmd kernel modules
 drivers load /path/module.kmd   # Dynamically load, relocate, and initialize a .kmd module
-drivers unload <id|name>        # Invoke exit() and unload a kernel module from memory
+drivers unload <id|name>        # Invoke cleanup() and unload a kernel module from memory
 drivers info <id|name>          # Inspect detailed driver/module metadata and hooks
 drivers status                  # Display driver, module, and kernel symbol counts
 drivers symbols                 # Print the kernel symbol table (also: symbols / ksyms)
-symbols [filter]                # Search the ~1,700 exported kernel symbols (alias: ksyms)
+symbols [filter]                # Search the 3,436 exported kernel symbols (alias: ksyms)
 hardware overview               # Display summary of CPUs, RAM, buses, and active devices
 hardware list                   # List all registered hardware devices across all buses
 hardware cpu | memory           # Detailed SMP per-core status / E820 & heap statistics
@@ -113,3 +113,8 @@ hardware info <id>              # Detailed hardware passport for a specific devi
 hardware status                 # Show device counts by operational state and category
 hardware refresh                # Trigger a live rescan across all hardware buses
 ```
+
+
+### Built-in Storage & Loadable `/drivers/` KMD Modules
+- Built-in storage drivers include ATA PIO, AHCI SATA, NVMe, and VirtIO-Blk.
+- Active `.kmd` modules in `/drivers/`: `rtl8139` (Net KMD `0x1090`–`0x109F` covering RTL8139 / Intel E1000 / VirtIO-Net), `touchpad`, `gamepad`, `custom_proto`, and `posix` (64-bit POSIX/ELF64 runtime syscall `0x2100`).

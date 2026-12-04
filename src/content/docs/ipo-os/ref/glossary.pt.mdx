@@ -70,14 +70,14 @@ Legacy x86 hardware task structure. In IPO_OS's flat protected mode model, conte
 The kernel subsystem that manages page directories and page tables, providing isolated linear 4 GB address spaces for each process.
 
 ### KMOD (Relocatable Kernel Module)
-IPO_OS's runtime-loadable kernel module and driver binary format (`.kmd`, magic `'IKMD'` `0x444D4B49`, ABI `0x0100`). Supports runtime symbol resolution against ~1,700 exported kernel symbols (`generate_ksyms.py`) and 32-bit `ABS32`/`REL32` code relocations.
+IPO_OS's runtime-loadable kernel module and driver subsystem (`kmod_t` / `.kmd`). Modules compiled via `build_kmd.py` emit headerless PIC binaries with embedded `KMOD_RELOC_ABS32`/`KMOD_RELOC_REL32` self-relocations resolving against 3,436 exported kernel symbols (`generate_ksyms.py` / `kmod_resolve_symbol()`), with optional custom format loaders via `kmod_register_format()`.
 
 ### SMP & Local APIC (Symmetric Multiprocessing)
 Multi-core x86 execution architecture where the Bootstrap Processor (BSP) discovers Application Processors (APs) via ACPI MADT / Intel MP tables and wakes them using `INIT-SIPI-SIPI` commands over the Local APIC MMIO controller (`0xFEE00000`) and the physical trampoline at `0x8000`.
 
 ### Storage Pool (Multi-Disk Spanned Volume)
-Persistent block virtualization layer (`storage_pool.c`) that combines one or more physical drives (`ata0`, `ata1`, ...) into a unified linear logical volume backed by primary and backup superblocks at LBA 2030 and LBA 2039 (`'POOL'`, CRC32).
+Persistent block virtualization layer (`storage_pool.c`) that combines one or more physical drives (`ata0`, `ata1`, ...) into a unified linear logical volume backed by primary and backup superblocks at LBA 4078 and LBA 4087 (`'POOL'`, CRC32).
 
 ### WAL (Write-Ahead Logging)
-An 8-sector (64-entry) on-disk transaction journal at LBA 2031–2038 (`'TXNL'`) that logs block write intents (`PENDING` → `COMMITTED`) prior to modification, guaranteeing automatic crash recovery on boot.
+An 8-sector (64-entry) on-disk transaction journal at LBA 4079–4086 (`'TXNL'`) that logs block write intents (`PENDING` → `COMMITTED`) prior to modification, guaranteeing automatic crash recovery on boot.
 

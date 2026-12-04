@@ -19,6 +19,7 @@ IPO_OS предоставляет прямые низкоуровневые оп
 | `ipo_create(path, type)` | `0x1010` | `path`, `type` | Создаёт запись (`0x1` = директория, `0x2` = обычный файл) |
 | `ipo_read(fd, buf, count, offset)` | `0x1012` | `fd`, `buf`, `count`, `offset` | Считывает `count` байт по заданному 64-битному смещению `offset` |
 | `ipo_write(fd, buf, count, offset)` | `0x1013` | `fd`, `buf`, `count`, `offset` | Записывает `count` байт по заданному 64-битному смещению `offset` |
+| `ipo_seek(fd, offset, whence)` | `0x101E` (`IPO_SYSCALL_FS_LSEEK64`) | `fd`, `lo`, `hi`, `whence`, `&pos` | 64-битное позиционирование внутри открытого файла |
 | `ipo_close(fd)` | `0x1018` | `fd` | Закрывает активный файловый дескриптор |
 | `ipo_delete(path)` | `0x1014` | `path` | Удаляет файл или директорию |
 | `ipo_stat(path, st)` | `0x1015` | `path`, `struct ipo_inode*` | Запрашивает размер, права и дескрипторы экстентов inode |

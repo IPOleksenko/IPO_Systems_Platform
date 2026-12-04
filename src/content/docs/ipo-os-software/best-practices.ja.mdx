@@ -12,7 +12,7 @@ Developing software for a freestanding bare-metal operating system requires disc
 ## 🚫 The Top Pitfalls in IPO_OS Development
 
 ### 1. Stack Allocation Limits
-The kernel dynamically allocates a 256 KB stack buffer for each process via `kmalloc`. Large buffers must be allocated on the heap:
+The kernel maps an initial 16 KiB virtual stack with a guard page below `0xC0000000` (growing on `#PF` via `setup_stack()`), yet large buffers should still live on the heap. Large buffers must be allocated on the heap:
 
 ```c
 // ❌ WRONG: Allocating massive buffers on the stack
