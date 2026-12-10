@@ -324,7 +324,7 @@ make clean-lib    # Cleans kernel library artifacts
 make clean-disks  # Removes build/disks directory
 
 # === IPO_OS_Software (Userland Ecosystem & Modular Drivers) ===
-# Build all libraries, 5 /drivers/* executables (.kmd), 35 apps, 15 toolchain ELFs, and fonts:
+# Build all libraries, 6 /drivers/* executables (.kmd), 36 apps, 15 toolchain ELFs, and fonts:
 make -C ../IPO_OS_Software all
 make -C ../IPO_OS_Software drivers
 make -C ../IPO_OS_Software load-apps DISK=../IPO_OS/build/disks/disk.img
@@ -2657,6 +2657,90 @@ export const sharedSyscallsList: SyscallDoc[] = [
     numDec: 8448,
     name: 'IPO_SYSCALL_POSIX_ENTER64',
     signature: 'int ipo_posix_enter64(uint32_t entry_rip, uint32_t user_rsp, uint32_t fs_base, const char *exec_path)',
+  },
+  {
+    numHex: '0x2200',
+    numDec: 8704,
+    name: 'IPO_SYSCALL_NET_SENDTO',
+    signature: 'ssize_t sendto(int sockfd, const void *buf, size_t len, int flags, const struct sockaddr *dest_addr, socklen_t addrlen)',
+  },
+  {
+    numHex: '0x2201',
+    numDec: 8705,
+    name: 'IPO_SYSCALL_NET_RECVFROM',
+    signature: 'ssize_t recvfrom(int sockfd, void *buf, size_t len, int flags, struct sockaddr *src_addr, socklen_t *addrlen)',
+  },
+  {
+    numHex: '0x2202',
+    numDec: 8706,
+    name: 'IPO_SYSCALL_NET_SETSOCKOPT',
+    signature: 'int setsockopt(int sockfd, int level, int optname, const void *optval, socklen_t optlen)',
+  },
+  {
+    numHex: '0x2203',
+    numDec: 8707,
+    name: 'IPO_SYSCALL_NET_GETSOCKOPT',
+    signature: 'int getsockopt(int sockfd, int level, int optname, void *optval, socklen_t *optlen)',
+  },
+  {
+    numHex: '0x2204',
+    numDec: 8708,
+    name: 'IPO_SYSCALL_NET_GETSOCKNAME',
+    signature: 'int getsockname(int sockfd, struct sockaddr *addr, socklen_t *addrlen)',
+  },
+  {
+    numHex: '0x2205',
+    numDec: 8709,
+    name: 'IPO_SYSCALL_NET_GETPEERNAME',
+    signature: 'int getpeername(int sockfd, struct sockaddr *addr, socklen_t *addrlen)',
+  },
+  {
+    numHex: '0x2206',
+    numDec: 8710,
+    name: 'IPO_SYSCALL_NET_SHUTDOWN',
+    signature: 'int shutdown(int sockfd, int how)',
+  },
+  {
+    numHex: '0x2207',
+    numDec: 8711,
+    name: 'IPO_SYSCALL_NET_POLL_FD',
+    signature: 'short ipo_libc_socket_poll_mask(int sockfd)',
+  },
+  {
+    numHex: '0x2208',
+    numDec: 8712,
+    name: 'IPO_SYSCALL_NET_FCNTL',
+    signature: 'int ipo_libc_socket_fcntl(int sockfd, int cmd, long arg)',
+  },
+  {
+    numHex: '0x2209',
+    numDec: 8713,
+    name: 'IPO_SYSCALL_NET_GET_IF6',
+    signature: 'bool net_get_interface6(net_if6_t *out_if6)',
+  },
+  {
+    numHex: '0x220A',
+    numDec: 8714,
+    name: 'IPO_SYSCALL_NET_SET_IP6',
+    signature: 'bool net_set_ip6(const ip6_addr_t *global_ip, uint8_t prefix_len, const ip6_addr_t *gateway, const ip6_addr_t *dns)',
+  },
+  {
+    numHex: '0x220B',
+    numDec: 8715,
+    name: 'IPO_SYSCALL_NET_ICMP6_PING',
+    signature: 'int net_icmp6_ping(const ip6_addr_t *dst, uint16_t id, uint16_t seq, uint32_t timeout_ms)',
+  },
+  {
+    numHex: '0x2210',
+    numDec: 8720,
+    name: 'IPO_SYSCALL_ASHEN_SYSINFO',
+    signature: 'int ipo_ashen_sysinfo(ashen_sysinfo_t *out_info)',
+  },
+  {
+    numHex: '0x2211',
+    numDec: 8721,
+    name: 'IPO_SYSCALL_ASHEN_NET_NUDGE',
+    signature: 'int ipo_ashen_net_nudge(void)',
   },
   {
     numHex: '0xFFFF',

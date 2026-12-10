@@ -1219,6 +1219,62 @@
     "description": "Переводить 64-бітний потік POSIX/ELF64 у виконання в Long Mode через posix.kmd.",
     "return": "0 або код завершення за успіху, від'ємний код помилки при збої"
   },
+  "IPO_SYSCALL_NET_SENDTO": {
+    "description": "Надсилає буфер або датаграму через сокет на вказану IPv4/IPv6-адресу.",
+    "return": "Кількість надісланих байтів (>= 0) або від'ємний errno"
+  },
+  "IPO_SYSCALL_NET_RECVFROM": {
+    "description": "Отримує дані із сокета та за потреби повертає sockaddr відправника (IPv4/IPv6).",
+    "return": "Кількість отриманих байтів (>= 0) або від'ємний errno"
+  },
+  "IPO_SYSCALL_NET_SETSOCKOPT": {
+    "description": "Задає параметри сокета (SO_REUSEADDR, SO_RCVTIMEO, SO_SNDTIMEO, TCP_NODELAY, IPV6_V6ONLY).",
+    "return": "0 за успіху, від'ємний errno при помилці"
+  },
+  "IPO_SYSCALL_NET_GETSOCKOPT": {
+    "description": "Зчитує параметри сокета, стан SO_ERROR або SO_ACCEPTCONN.",
+    "return": "0 за успіху, від'ємний errno при помилці"
+  },
+  "IPO_SYSCALL_NET_GETSOCKNAME": {
+    "description": "Повертає локальну IPv4/IPv6-адресу, прив'язану до sockfd.",
+    "return": "0 за успіху, від'ємний errno при помилці"
+  },
+  "IPO_SYSCALL_NET_GETPEERNAME": {
+    "description": "Повертає віддалену IPv4/IPv6-адресу підключеного вузла для sockfd.",
+    "return": "0 за успіху, від'ємний errno при помилці"
+  },
+  "IPO_SYSCALL_NET_SHUTDOWN": {
+    "description": "Закриває читання, запис або обидва напрямки сокета (SHUT_RD/WR/RDWR).",
+    "return": "0 за успіху, від'ємний errno при помилці"
+  },
+  "IPO_SYSCALL_NET_POLL_FD": {
+    "description": "Опитує бітову маску готовності сокета (POLLIN/POLLOUT/POLLERR/POLLHUP).",
+    "return": "Бітова маска подій (POLLNVAL при хибному fd)"
+  },
+  "IPO_SYSCALL_NET_FCNTL": {
+    "description": "Перевіряє валідність сокета або читає/задає режим O_NONBLOCK через rtl8139 KMD.",
+    "return": ">= 0 за успіху (прапор/статус), від'ємний errno при помилці"
+  },
+  "IPO_SYSCALL_NET_GET_IF6": {
+    "description": "Копіює стан інтерфейсу IPv6 (link-local, глобальна адреса, префікс, шлюз, DNS).",
+    "return": "1 якщо активний, 0 якщо недоступний"
+  },
+  "IPO_SYSCALL_NET_SET_IP6": {
+    "description": "Налаштовує глобальну IPv6-адресу, довжину префікса, шлюз та DNS-сервер.",
+    "return": "0 за успіху, від'ємний errno при помилці"
+  },
+  "IPO_SYSCALL_NET_ICMP6_PING": {
+    "description": "Надсилає ICMPv6 Echo Request на IPv6-адресу та очікує Echo Reply.",
+    "return": "1 при відповіді, 0 при таймауті, < 0 при помилці"
+  },
+  "IPO_SYSCALL_ASHEN_SYSINFO": {
+    "description": "Заповнює структуру телеметрії ashen_sysinfo_t (CPU, ns/ms uptime, RAM, kheap, IRQ, IPv4/IPv6).",
+    "return": "0 за успіху, -1/від'ємний код при помилковому буфері"
+  },
+  "IPO_SYSCALL_ASHEN_NET_NUDGE": {
+    "description": "Негайно опитує мережевий стек через розширення ashen_sys.kmd.",
+    "return": "Статус виклику розширення (>= 0 за успіху)"
+  },
   "IPO_SYSCALL_EXIT": {
     "description": "Завершает вызывающий процесс, звільняє ресурсы и перемикає потік.",
     "return": "Не повертає управление (процесс завершується)"

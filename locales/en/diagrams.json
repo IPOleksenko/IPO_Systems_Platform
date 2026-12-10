@@ -9,7 +9,7 @@
       "firmware": "IPO_Firmware (Dynamic AP SMP, IVT, ACPI, PCI 0..7, Multi-Bus Storage)",
       "contract_3": "Contract 3 Handover (CS:IP 0x0000:7C00, DL=Drive ID)",
       "kernel": "IPO_OS Kernel (Long Mode + 32-bit Fallback, SMP, VFS/IPO_FS, VirGL/HDR)",
-      "syscall_gate": "Syscall Gate (int 0x80, 306 OS + Net Calls)",
+      "syscall_gate": "Syscall Gate (int 0x80, 320 OS + Net Calls)",
       "userland": "Userspace (0x800000 ELF, 0x10000000+ Heaps, /drivers/*, WM Apps)"
     }
   },
@@ -72,12 +72,12 @@
   },
   "syscall_pipeline": {
     "title": "System Call Dispatch Pipeline (int 0x80)",
-    "caption": "Ring-3 to Ring-0 dispatch path across 306 OS & Network KMD syscalls (with dynamic .kmd & DYNMOD live hooks).",
+    "caption": "Ring-3 to Ring-0 dispatch path across 320 OS & Network KMD syscalls (with dynamic .kmd & DYNMOD live hooks).",
     "labels": {
       "app_call": "Application invokes C wrapper (e.g. libc / libapp_api)",
       "trap_gate": "Assembly 'int 0x80' triggers DPL=3 Trap/Interrupt Gate",
       "ring_switch": "CPU Ring 3 -> Ring 0 Transition & Register Save",
-      "dispatcher": "Kernel Syscall Dispatcher looks up 306 Registered/Dynamic Vectors",
+      "dispatcher": "Kernel Syscall Dispatcher looks up 320 Registered/Dynamic Vectors",
       "return_ring": "Subsystem / KMD executes, returns EAX/RAX via iret to Ring 3"
     }
   },
@@ -136,14 +136,14 @@
   },
   "net_stack": {
     "title": "IPO_OS Modular Network Stack (/drivers/rtl8139 KMD)",
-    "caption": "Hot-loadable network stack spanning RTL8139, Intel E1000, and VirtIO-Net NIC hardware through Ethernet/ARP/IPv4/ICMP/UDP/TCP/DHCP/DNS to BSD sockets (0x1090+ syscalls).",
+    "caption": "Hot-loadable network stack spanning RTL8139, Intel E1000, and VirtIO-Net NIC hardware through Ethernet/ARP/IPv4/IPv6/ICMP/ICMPv6/UDP/TCP/DHCP/DNS to BSD sockets (0x1090+ & 0x2200+ syscalls).",
     "labels": {
       "nic_driver": "Multi-NIC Driver Backend (RTL8139 / Intel E1000 / VirtIO-Net DMA)",
       "ethernet_l2": "Ethernet II L2 Framing & Universal Raw Channel Hub (eth0)",
       "arp_layer": "Dynamic ARP Cache, Gratuitous Reply & Neighbor Discovery",
-      "ipv4_l3": "IPv4 Layer, Subnet Routing, Checksums & ICMP Ping",
+      "ipv4_l3": "IPv4 / IPv6 Layer, Subnet/Prefix Routing, ICMP & ICMPv6 Ping",
       "transport_l4": "UDP, Full RFC 793/9293 TCP State Machine, DHCP & DNS Client",
-      "socket_api": "POSIX-Compatible BSD Socket API (Syscalls 0x1090–0x109F)"
+      "socket_api": "Dual-Stack BSD Socket API (Syscalls 0x1090–0x109F, 0x2200–0x220B)"
     }
   },
   "vertical_platform_stack": {
@@ -156,7 +156,7 @@
       "firmware": "IPO_Firmware (Dynamic AP SMP, IVT, ACPI, PCI 0..7, Multi-Bus Storage)",
       "contract_3": "Contract 3 Handover (CS:IP 0x0000:7C00, DL=Drive ID)",
       "kernel": "IPO_OS Kernel (Long Mode + 32-bit Fallback, SMP, VFS/IPO_FS, VirGL/HDR)",
-      "syscall_gate": "Syscall Gate (int 0x80, 306 OS + Net Calls)",
+      "syscall_gate": "Syscall Gate (int 0x80, 320 OS + Net Calls)",
       "userland": "Userspace (0x800000 ELF, 0x10000000+ Heaps, /drivers/*, WM Apps)"
     }
   },
@@ -290,7 +290,7 @@
       "irq_12": "IRQ 14/15: ATA / AHCI / VirtIO-Blk",
       "irq_ipi": "LAPIC IPI 0xE0 (All-Core Dispatch)",
       "traps_title": "Userland Syscall",
-      "trap_80": "int 0x80 (306 Calls)",
+      "trap_80": "int 0x80 (320 Calls)",
       "ring0_handlers": "Ring-0 ISR Dispatcher + Callback Subscriptions (0x1160..0x1165)",
       "eoi_text": "EOI (PIC 0x20 / LAPIC 0xB0)",
       "iret_text": "iret / iretq to Thread Context"
@@ -301,7 +301,7 @@
     "caption": "Unified Device Registry connecting built-in kernel drivers, hot-loaded .kmd Ring-0 modules, and isolated /drivers/* Ring-3 drivers (Network, Input).",
     "labels": {
       "drv_layer1": "Ring-3 Applications & /drivers/* Userland Drivers",
-      "drv_layer1_desc": "BSD Sockets, Input Hub API, MMIO/DMA Syscalls (0x1140–0x1183) & /drivers/rtl8139",
+      "drv_layer1_desc": "BSD Sockets, Input Hub API, MMIO/DMA Syscalls (0x1140–0x1183) & /drivers/rtl8139, /drivers/ashen_sys",
       "drv_layer2": "Unified Device Registry & Hot-Swappable Kernel Extensions",
       "drv_layer2_desc": "device_node_t (64-bit BARs), driver_ops (64-bit offsets), .kmd PIC Relocator & Channels",
       "drv_hw": "Kernel Built-In Hardware & Virtual Controllers",

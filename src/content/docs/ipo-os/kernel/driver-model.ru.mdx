@@ -117,4 +117,4 @@ hardware refresh                # Горячее пересканировани�
 
 ### Активные драйверы устройств и KMD
 - Встроенные драйверы хранения: ATA PIO, AHCI SATA, NVMe и VirtIO-Blk.
-- Динамические `.kmd` драйверы в `/drivers/`: `rtl8139` (сетевой стек `0x1090`–`0x109F` для RTL8139 / Intel E1000 / VirtIO-Net), `touchpad`, `gamepad`, `custom_proto` и `posix` (64-битная POSIX/ELF64-эмуляция `0x2100`).
+- Динамические `.kmd` драйверы в `/drivers/`: `rtl8139` (двухстековый сетевой стек IPv4/IPv6/ICMPv6, системные вызовы `0x1090`–`0x109F` и `0x2200`–`0x220B` для RTL8139 / Intel E1000 / VirtIO-Net), `ashen_sys` (высокоточные таймеры и телеметрия `0x1209`–`0x120A` и `0x2210`–`0x2211`), `touchpad`, `gamepad`, `custom_proto` и `posix` (64-битная POSIX/ELF64-эмуляция `0x2100`).

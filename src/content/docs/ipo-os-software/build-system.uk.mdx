@@ -17,7 +17,8 @@ import Callout from '../../../components/Callout.astro';
 Конвеєр збирання розділений на модульні файли правил у каталозі `mk/`:
 - `mk/config.mk` — Визначення компіляторів, прапорців (`-m32`, `-ffreestanding`) та шляхів.
 - `mk/lib.mk` — Збирання стандартних бібліотек (`libc.a`, `libm.a`, `libstdc++.a`, `libapp.a`, `libapp_api.a`, `crt0.o`).
-- `mk/applications.mk` — Збирання всіх прикладних програм, зокрема `binfmt` (реєстр форматів виконуваних файлів) і `elf_loader` (завантажувач ELF32), а також DOOM, TinyCC, MicroPython, Lua, NASM, редактора та 3D-демо.
+- `mk/applications.mk` — Збирання всіх прикладних програм, зокрема `binfmt` (реєстр форматів виконуваних файлів) і `elf_loader` (завантажувач ELF32), а також DOOM, TinyCC, MicroPython, Lua, NASM, редактора, `ashen_realms` (`applications/ashen_realms/ashen.mk`) та 3D-демо.
+- `mk/drivers.mk` — збирання завантажуваних модулів ядра `.kmd` (`/drivers/rtl8139`, `/drivers/ashen_sys`, `/drivers/posix` тощо).
 - `mk/toolchain.mk` — Підготовка вбудованих інструментів розробки.
 - `mk/disk.mk` — Операції з дисковими образами (створення, форматування, встановлення ПЗ).
 - `mk/clean.mk` — Очищення проміжних об'єктів та скомпільованих пакетів.

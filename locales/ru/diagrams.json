@@ -9,7 +9,7 @@
       "firmware": "IPO_Firmware (Динамический AP SMP, IVT, ACPI, PCI 0..7, шины хранения)",
       "contract_3": "Контракт 3 (CS:IP 0x0000:7C00, DL=ID загрузочного диска)",
       "kernel": "Ядро IPO_OS (Long Mode + 32-bit fallback, SMP, VFS/IPO_FS, VirGL/HDR)",
-      "syscall_gate": "Шлюз системных вызовов (int 0x80, 306 вызовов ОС и сети)",
+      "syscall_gate": "Шлюз системных вызовов (int 0x80, 320 вызовов ОС и сети)",
       "userland": "Пользователи (0x800000 ELF, кучи 0x10000000+, /drivers/*, WM)"
     }
   },
@@ -72,12 +72,12 @@
   },
   "syscall_pipeline": {
     "title": "Конвейер обработки системных вызовов (int 0x80)",
-    "caption": "Переход Ring 3 -> Ring 0 для 306 системных вызовов ядра и сетевого KMD (с поддержкой живого перехвата .kmd / DYNMOD).",
+    "caption": "Переход Ring 3 -> Ring 0 для 320 системных вызовов ядра и сетевого KMD (с поддержкой живого перехвата .kmd / DYNMOD).",
     "labels": {
       "app_call": "Приложение вызывает Си-обёртку (libc / libapp_api)",
       "trap_gate": "Инструкция 'int 0x80' срабатывает через шлюз с DPL=3",
       "ring_switch": "Аппаратный переход Ring 3 -> Ring 0 и сохранение регистров",
-      "dispatcher": "Диспетчер проверяет 306 зарегистрированных и динамических вызовов",
+      "dispatcher": "Диспетчер проверяет 320 зарегистрированных и динамических вызовов",
       "return_ring": "Выполнение в подсистеме / KMD, возврат EAX/RAX через iret"
     }
   },
@@ -136,14 +136,14 @@
   },
   "net_stack": {
     "title": "Модульный сетевой стек IPO_OS (/drivers/rtl8139 KMD)",
-    "caption": "Динамический стек от контроллеров RTL8139, Intel E1000 и VirtIO-Net через Ethernet/ARP/IPv4/ICMP/UDP/TCP/DHCP/DNS к BSD-сокетам (0x1090+).",
+    "caption": "Динамический стек от контроллеров RTL8139, Intel E1000 и VirtIO-Net через Ethernet/ARP/IPv4/IPv6/ICMP/ICMPv6/UDP/TCP/DHCP/DNS к BSD-сокетам (0x1090+, 0x2200+).",
     "labels": {
       "nic_driver": "Драйверы контроллеров (RTL8139 / Intel E1000 / VirtIO-Net DMA)",
       "ethernet_l2": "Кадры Ethernet II L2 и универсальные каналы данных (eth0)",
       "arp_layer": "Динамический кэш ARP и разрешение MAC-адресов",
-      "ipv4_l3": "Уровень IPv4, маршрутизация, контрольные суммы и ICMP Ping",
+      "ipv4_l3": "Уровни IPv4 / IPv6, маршрутизация, контрольные суммы и ICMP/ICMPv6 Ping",
       "transport_l4": "UDP, конечный автомат TCP (RFC 793/9293), клиенты DHCP и DNS",
-      "socket_api": "Совместимый BSD Socket API (системные вызовы 0x1090–0x109F)"
+      "socket_api": "Dual-Stack BSD Socket API (системные вызовы 0x1090–0x109F, 0x2200–0x220B)"
     }
   },
   "vertical_platform_stack": {
@@ -156,7 +156,7 @@
       "firmware": "IPO_Firmware (Динамический AP SMP, IVT, ACPI, PCI 0..7, шины хранения)",
       "contract_3": "Контракт 3 (CS:IP 0x0000:7C00, DL=ID загрузочного диска)",
       "kernel": "Ядро IPO_OS (Long Mode + 32-bit fallback, SMP, VFS/IPO_FS, VirGL/HDR)",
-      "syscall_gate": "Шлюз системных вызовов (int 0x80, 306 вызовов ОС и сети)",
+      "syscall_gate": "Шлюз системных вызовов (int 0x80, 320 вызовов ОС и сети)",
       "userland": "Пользователи (0x800000 ELF, кучи 0x10000000+, /drivers/*, WM)"
     }
   },
@@ -290,7 +290,7 @@
       "irq_12": "IRQ 14/15: ATA / AHCI / VirtIO-Blk",
       "irq_ipi": "LAPIC IPI 0xE0 (Все ядра)",
       "traps_title": "Системные вызовы",
-      "trap_80": "int 0x80 (306 вызовов)",
+      "trap_80": "int 0x80 (320 вызовов)",
       "ring0_handlers": "Диспетчер Ring 0 + подписки драйверов (0x1160..0x1165)",
       "eoi_text": "EOI (PIC 0x20 / LAPIC 0xB0)",
       "iret_text": "iret / iretq возврат в поток"
@@ -301,7 +301,7 @@
     "caption": "Единый реестр устройств объединяет встроенные драйверы ядра, модули .kmd и изолированные драйверы пространства пользователя.",
     "labels": {
       "drv_layer1": "Приложения Ring 3 и внешние драйверы /drivers/*",
-      "drv_layer1_desc": "BSD-сокеты, хаб ввода, MMIO/DMA вызовы (0x1140–0x1183) и /drivers/rtl8139",
+      "drv_layer1_desc": "BSD-сокеты, хаб ввода, MMIO/DMA вызовы (0x1140–0x1183) и /drivers/rtl8139, /drivers/ashen_sys",
       "drv_layer2": "Единый реестр устройств и горячие расширения ядра",
       "drv_layer2_desc": "device_node_t (64-бит BAR), ops с 64-бит смещением, .kmd и каналы кадров",
       "drv_hw": "Встроенные драйверы ядра и виртуальные шины",

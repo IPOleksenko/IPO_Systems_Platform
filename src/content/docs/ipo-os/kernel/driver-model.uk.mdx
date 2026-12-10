@@ -117,4 +117,4 @@ hardware refresh                # Запустити живе перескану
 
 ### Вбудовані драйвери сховища та завантажувані KMD-модулі `/drivers/`
 - Вбудовані драйвери накопичувачів охоплюють ATA PIO, AHCI SATA, NVMe та VirtIO-Blk.
-- Активні модулі `.kmd` у `/drivers/`: `rtl8139` (мережевий KMD `0x1090`–`0x109F`, що охоплює RTL8139 / Intel E1000 / VirtIO-Net), `touchpad`, `gamepad`, `custom_proto` та `posix` (системний виклик середовища виконання 64-бітного POSIX/ELF64 `0x2100`).
+- Активні модулі `.kmd` у `/drivers/`: `rtl8139` (двостековий мережевий KMD IPv4/IPv6/ICMPv6 із викликами `0x1090`–`0x109F` та `0x2200`–`0x220B` для RTL8139 / Intel E1000 / VirtIO-Net), `ashen_sys` (високоточні таймери та телеметрія `0x1209`–`0x120A` і `0x2210`–`0x2211`), `touchpad`, `gamepad`, `custom_proto` та `posix` (системний виклик середовища виконання 64-бітного POSIX/ELF64 `0x2100`).

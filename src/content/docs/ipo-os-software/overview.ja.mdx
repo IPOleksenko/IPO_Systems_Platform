@@ -28,7 +28,7 @@ IPO_OS はカーネル、ハードウェアドライバ、メモリ管理、ス�
    - **CRT モジュール (`crt0.o`, `crti.o`, `crtn.o`):** バイナリのエントリポイント。
 
 2. **標準ヘッダー (`include/`):**
-   - 統一ヘッダー群 (`stdio.h`, `stdlib.h`, `unistd.h`, `GL/gl.h`, `wm.h`, `syscall.h`)。
+   - 統一ヘッダー群 (`stdio.h`, `stdlib.h`, `unistd.h`, `sys/socket.h`, `net/ipv6.h`, `netdb.h`, `ashen_sys.h`, `GL/gl.h`, `wm.h`, `syscall.h`)。
 
 3. **OS内開発ツールチェーン (`build/toolchain/`):**
    - **TinyCC (`tcc`):** IPO_OS 内で直接動作する高速 C99 コンパイラ。
@@ -44,6 +44,7 @@ IPO_OS はカーネル、ハードウェアドライバ、メモリ管理、ス�
    - **ネットワークツール (`hosting_server.bin`, `hosting_client.bin`, `ping.bin`):** HTTP サーバー、クライアント、Ping。
    - **ブラウザ・POSIX64 ランタイム (`firefox`, `elf64_loader`, `/drivers/posix`):** 64ビット POSIX/Wayland 環境で動作する **Firefox 128.5.0esr**。
    - **コンソールユーティリティ:** `echo`、`hello`、`gpu_info`、`SENSE: The Game`、`git`、`setfont`、`term_ctl`。
+   - **Ashen Realms (`ashen_realms`, `/drivers/ashen_sys`):** 協力ホスト内蔵のトップダウン ASCII ダークファンタジー・マルチプレイ Action RPG (`ashen.mk`)。IPv4/IPv6 UDP/TCP (`0x2200`–`0x220B`)、11 領域、6 クラス+マルチクラス、クリエイティブモード、3段階ボス戦、`/drivers/ashen_sys` (`0x2210`–`0x2211`) を備えます。
 
 ---
 

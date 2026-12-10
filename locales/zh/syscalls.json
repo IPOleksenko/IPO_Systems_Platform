@@ -1219,6 +1219,62 @@
     "description": "通过 posix.kmd 将 64 位 POSIX/ELF64 线程切换至 Long Mode 执行上下文。",
     "return": "成功返回 0 或退出状态，失败返回负错误码"
   },
+  "IPO_SYSCALL_NET_SENDTO": {
+    "description": "通过套接字将数据报或缓冲区发送到目标 IPv4/IPv6 地址。",
+    "return": "成功返回已发送字节数 (>= 0)，失败返回负值 errno"
+  },
+  "IPO_SYSCALL_NET_RECVFROM": {
+    "description": "从套接字接收数据，并可选写入发送方的 IPv4/IPv6 sockaddr 地址。",
+    "return": "成功返回已接收字节数 (>= 0)，失败返回负值 errno"
+  },
+  "IPO_SYSCALL_NET_SETSOCKOPT": {
+    "description": "设置套接字选项（SO_REUSEADDR、SO_RCVTIMEO、SO_SNDTIMEO、TCP_NODELAY、IPV6_V6ONLY）。",
+    "return": "成功返回 0，失败返回负值 errno"
+  },
+  "IPO_SYSCALL_NET_GETSOCKOPT": {
+    "description": "查询套接字当前选项及 SO_ERROR 或 SO_ACCEPTCONN 状态。",
+    "return": "成功返回 0，失败返回负值 errno"
+  },
+  "IPO_SYSCALL_NET_GETSOCKNAME": {
+    "description": "获取绑定到 sockfd 的本地 IPv4/IPv6 套接字地址。",
+    "return": "成功返回 0，失败返回负值 errno"
+  },
+  "IPO_SYSCALL_NET_GETPEERNAME": {
+    "description": "获取已连接 sockfd 的对端 IPv4/IPv6 套接字地址。",
+    "return": "成功返回 0，失败返回负值 errno"
+  },
+  "IPO_SYSCALL_NET_SHUTDOWN": {
+    "description": "关闭套接字的读取、写入或双向传输（SHUT_RD/WR/RDWR）。",
+    "return": "成功返回 0，失败返回负值 errno"
+  },
+  "IPO_SYSCALL_NET_POLL_FD": {
+    "description": "轮询 sockfd 的非阻塞就绪事件位掩码（POLLIN/POLLOUT/POLLERR/POLLHUP）。",
+    "return": "事件位掩码（无效描述符返回 POLLNVAL）"
+  },
+  "IPO_SYSCALL_NET_FCNTL": {
+    "description": "通过 rtl8139 KMD 检查套接字有效性或读取/设置 O_NONBLOCK 模式。",
+    "return": "成功返回 >= 0（状态/标志），失败返回负值 errno"
+  },
+  "IPO_SYSCALL_NET_GET_IF6": {
+    "description": "读取当前 IPv6 接口状态（链路本地地址、全局地址、前缀长度、网关、DNS）。",
+    "return": "接口激活返回 1，不可用返回 0"
+  },
+  "IPO_SYSCALL_NET_SET_IP6": {
+    "description": "配置全局 IPv6 地址、前缀长度、默认网关和 DNS 服务器。",
+    "return": "成功返回 0，失败返回负值 errno"
+  },
+  "IPO_SYSCALL_NET_ICMP6_PING": {
+    "description": "向指定 IPv6 地址发送 ICMPv6 Echo Request 并等待 Echo Reply。",
+    "return": "收到回复返回 1，超时返回 0，失败返回负值 errno"
+  },
+  "IPO_SYSCALL_ASHEN_SYSINFO": {
+    "description": "填充 ashen_sysinfo_t 遥测结构（CPU、纳秒/毫秒运行时间、RAM、kheap、IRQ、IPv4/IPv6 状态）。",
+    "return": "成功返回 0，缓冲区无效返回 -1 / 负错误码"
+  },
+  "IPO_SYSCALL_ASHEN_NET_NUDGE": {
+    "description": "通过 ashen_sys.kmd 立即唤醒并轮询内核网络协议栈。",
+    "return": "扩展调用状态码（成功时 >= 0）"
+  },
   "IPO_SYSCALL_EXIT": {
     "description": "终止调用进程，释放内存并切换上下文。",
     "return": "不返回（进程上下文被销毁）"

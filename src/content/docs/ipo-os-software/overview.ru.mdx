@@ -28,7 +28,7 @@ import Callout from '../../../components/Callout.astro';
    - **Модули запуска CRT (`crt0.o`, `crti.o`, `crtn.o`):** Стандартные точки входа для бинарников и динамических библиотек.
 
 2. **Заголовочные файлы (`include/`):**
-   - Полный набор стандартных заголовков C99, POSIX, TinyGL и системных структур (`stdio.h`, `stdlib.h`, `unistd.h`, `GL/gl.h`, `wm.h`, `syscall.h`).
+   - Полный набор стандартных заголовков C99, POSIX, TinyGL и системных структур (`stdio.h`, `stdlib.h`, `unistd.h`, `sys/socket.h`, `net/ipv6.h`, `netdb.h`, `ashen_sys.h`, `GL/gl.h`, `wm.h`, `syscall.h`).
 
 3. **Внутрисистемный инструментарий разработчика (`build/toolchain/`):**
    - **TinyCC (`tcc`):** Быстрый C99-компилятор, работающий прямо внутри запущенной IPO_OS.
@@ -37,13 +37,14 @@ import Callout from '../../../components/Callout.astro';
    - **NASM:** 32-битный x86-ассемблер, компилирующий код непосредственно в среде ОС.
    - **GNU Binutils (`gcc`, `g++`, `as`, `ld`, `ar`, `ranlib`, `objcopy`, `objdump`, `readelf`, `nm`, `strip`).
 
-4. **Приложения, драйверы и утилиты (35 программ, 5 драйверов, 15 утилит тулчейна):**
+4. **Приложения, драйверы и утилиты (36 программ, 6 драйверов, 15 утилит тулчейна):**
    - **DOOM (`doom`):** Полный порт официального `linuxdoom-1.10`, работающий в произвольном разрешении рабочего стола / VGA без искусственного потолка FPS и со звуком.
    - **Текстовый редактор (`edit`):** Интерактивный редактор с отображением синтаксиса.
    - **3D-демонстрации (`gl_gears`, `gl_cube`, `gl_teapot`):** Графические тесты TinyGL.
    - **Сетевые клиенты и серверы (`hosting_server.bin`, `hosting_client.bin`, `ping.bin`):** Веб-сервер HTTP, клиент и диагностика ICMP.
    - **Браузер и среда POSIX64 (`firefox`, `elf64_loader`, `/drivers/posix`):** Порт **Firefox 128.5.0esr** в 64-битном окружении POSIX/Wayland (библиотеки sysroot `.so`/`.a`/`.o`, `libipo_wayland_host.so`).
    - **Консольные и системные утилиты:** `echo`, `hello`, `gpu_info`, `SENSE: The Game`, `git`, `setfont` и `term_ctl`.
+   - **Ashen Realms (`ashen_realms`, `/drivers/ashen_sys`):** Многопользовательская Dark Fantasy Action RPG с видом сверху на базе ASCII-графики (`ashen.mk`) и встроенным Co-op сервером, сетью IPv4/IPv6 UDP/TCP (`0x2200`–`0x220B`), модульным движком (`ecs`, `ascii_fb`, `synth_audio`, `phys`, `pal`, `save_sys`), 11 регионами, 6 классами и мультиклассовостью, питомцами/маунтами, режимом Creative, 3-фазным боссом The Ashen King и модулем телеметрии `/drivers/ashen_sys` (`0x2210`–`0x2211`).
 
 ---
 

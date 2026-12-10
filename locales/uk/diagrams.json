@@ -9,7 +9,7 @@
       "firmware": "IPO_Firmware (Динамічний AP SMP, IVT, ACPI, PCI 0..7, шини зберігання)",
       "contract_3": "Контракт 3 (CS:IP 0x0000:7C00, DL=ID диска)",
       "kernel": "Ядро IPO_OS (Long Mode + 32-bit fallback, SMP, VFS/IPO_FS, VirGL/HDR)",
-      "syscall_gate": "Шлюз системних викликів (int 0x80, 306 викликів ОС та мережі)",
+      "syscall_gate": "Шлюз системних викликів (int 0x80, 320 викликів ОС та мережі)",
       "userland": "Простір користувача (0x800000 ELF, кучі 0x10000000+, /drivers/*, WM)"
     }
   },
@@ -72,12 +72,12 @@
   },
   "syscall_pipeline": {
     "title": "Конвеєр системних викликів (int 0x80)",
-    "caption": "Перехід Ring 3 -> Ring 0 для 306 системних викликів ОС та мережевого KMD.",
+    "caption": "Перехід Ring 3 -> Ring 0 для 320 системних викликів ОС та мережевого KMD.",
     "labels": {
       "app_call": "Програма викликає C-обгортку (libc / libapp_api)",
       "trap_gate": "Інструкція 'int 0x80' спрацьовує через шлюз DPL=3",
       "ring_switch": "Апаратний перехід Ring 3 -> Ring 0 зі збереженням регістрів",
-      "dispatcher": "Диспетчер перевіряє 306 зареєстрованих/динамічних викликів",
+      "dispatcher": "Диспетчер перевіряє 320 зареєстрованих/динамічних викликів",
       "return_ring": "Виконання підсистеми / KMD, повернення EAX/RAX через iret"
     }
   },
@@ -136,14 +136,14 @@
   },
   "net_stack": {
     "title": "Модульний мережевий стек IPO_OS (/drivers/rtl8139 KMD)",
-    "caption": "Стек від RTL8139 / E1000 / VirtIO-Net через Ethernet/ARP/IPv4/ICMP/UDP/TCP/DHCP/DNS до BSD-сокетів (0x1090+).",
+    "caption": "Стек від RTL8139 / E1000 / VirtIO-Net через Ethernet/ARP/IPv4/IPv6/ICMP/ICMPv6/UDP/TCP/DHCP/DNS до BSD-сокетів (0x1090+, 0x2200+).",
     "labels": {
       "nic_driver": "Мульти-NIC драйвер (RTL8139 / Intel E1000 / VirtIO-Net DMA)",
       "ethernet_l2": "Кадри Ethernet II L2 та універсальний хаб каналів (eth0)",
       "arp_layer": "Динамічний кеш ARP і визначення MAC-адрес",
-      "ipv4_l3": "Рівень IPv4, маршрутизація, контрольні суми та ICMP Ping",
+      "ipv4_l3": "Рівні IPv4 / IPv6, маршрутизація, контрольні суми та ICMP/ICMPv6 Ping",
       "transport_l4": "UDP, автомат TCP RFC 793/9293, клієнти DHCP і DNS",
-      "socket_api": "Сумісний BSD Socket API (виклики 0x1090–0x109F)"
+      "socket_api": "Dual-Stack BSD Socket API (виклики 0x1090–0x109F, 0x2200–0x220B)"
     }
   },
   "vertical_platform_stack": {
@@ -156,7 +156,7 @@
       "firmware": "IPO_Firmware (Динамічний AP SMP, IVT, ACPI, PCI 0..7, шини зберігання)",
       "contract_3": "Контракт 3 (CS:IP 0x0000:7C00, DL=ID диска)",
       "kernel": "Ядро IPO_OS (Long Mode + 32-bit fallback, SMP, VFS/IPO_FS, VirGL/HDR)",
-      "syscall_gate": "Шлюз системних викликів (int 0x80, 306 викликів ОС та мережі)",
+      "syscall_gate": "Шлюз системних викликів (int 0x80, 320 викликів ОС та мережі)",
       "userland": "Простір користувача (0x800000 ELF, кучі 0x10000000+, /drivers/*, WM)"
     }
   },
@@ -290,7 +290,7 @@
       "irq_12": "IRQ 14/15: ATA / AHCI / VirtIO-Blk",
       "irq_ipi": "LAPIC IPI 0xE0 (Усі ядра)",
       "traps_title": "Системні виклики",
-      "trap_80": "int 0x80 (306 викликів)",
+      "trap_80": "int 0x80 (320 викликів)",
       "ring0_handlers": "Диспетчер Ring 0 + підписки драйверів (0x1160..0x1165)",
       "eoi_text": "EOI (PIC 0x20 / LAPIC 0xB0)",
       "iret_text": "iret / iretq у контекст потоку"
@@ -301,7 +301,7 @@
     "caption": "Єдиний реєстр пристроїв для вбудованих драйверів, модулів .kmd і драйверів користувача.",
     "labels": {
       "drv_layer1": "Програми Ring 3 та зовнішні драйвери /drivers/*",
-      "drv_layer1_desc": "BSD-сокети, хаб вводу, MMIO/DMA виклики (0x1140–0x1183)",
+      "drv_layer1_desc": "BSD-сокети, хаб вводу, MMIO/DMA виклики (0x1140–0x1183), /drivers/rtl8139, /drivers/ashen_sys",
       "drv_layer2": "Єдиний реєстр пристроїв і модулі розширень",
       "drv_layer2_desc": "device_node_t (64-біт BAR), 64-біт ops, .kmd та канали",
       "drv_hw": "Вбудовані драйвери ядра й шини",

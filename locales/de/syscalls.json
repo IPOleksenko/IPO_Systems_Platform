@@ -1219,6 +1219,62 @@
     "description": "Übergibt einen 64-Bit-POSIX/ELF64-Thread über posix.kmd in den Long-Mode-Kontext.",
     "return": "0 oder Exit-Status bei Erfolg, negativer Fehlercode bei Fehler"
   },
+  "IPO_SYSCALL_NET_SENDTO": {
+    "description": "Sendet ein Datagramm oder einen Puffer über einen Socket an eine IPv4/IPv6-Zieladresse.",
+    "return": "Gesendete Bytes (>= 0) bei Erfolg, negativer errno bei Fehler"
+  },
+  "IPO_SYSCALL_NET_RECVFROM": {
+    "description": "Empfängt Daten von einem Socket und schreibt optional die Absender-IPv4/IPv6-Adresse.",
+    "return": "Empfangene Bytes (>= 0) bei Erfolg, negativer errno bei Fehler"
+  },
+  "IPO_SYSCALL_NET_SETSOCKOPT": {
+    "description": "Setzt Socket-Optionen (SO_REUSEADDR, SO_RCVTIMEO, SO_SNDTIMEO, TCP_NODELAY, IPV6_V6ONLY).",
+    "return": "0 bei Erfolg, negativer errno bei Fehler"
+  },
+  "IPO_SYSCALL_NET_GETSOCKOPT": {
+    "description": "Liest Socket-Optionen sowie anstehende SO_ERROR- oder SO_ACCEPTCONN-Zustände.",
+    "return": "0 bei Erfolg, negativer errno bei Fehler"
+  },
+  "IPO_SYSCALL_NET_GETSOCKNAME": {
+    "description": "Liefert die lokale an sockfd gebundene IPv4/IPv6-Adresse.",
+    "return": "0 bei Erfolg, negativer errno bei Fehler"
+  },
+  "IPO_SYSCALL_NET_GETPEERNAME": {
+    "description": "Liefert die verbundene Remote-IPv4/IPv6-Adresse für sockfd.",
+    "return": "0 bei Erfolg, negativer errno bei Fehler"
+  },
+  "IPO_SYSCALL_NET_SHUTDOWN": {
+    "description": "Beendet Lese-, Schreib- oder beide Hälften (SHUT_RD/WR/RDWR) eines Sockets.",
+    "return": "0 bei Erfolg, negativer errno bei Fehler"
+  },
+  "IPO_SYSCALL_NET_POLL_FD": {
+    "description": "Fragt die Bereitschafts-Bitmaske (POLLIN/POLLOUT/POLLERR/POLLHUP) für sockfd ab.",
+    "return": "Ereignis-Bitmaske (POLLNVAL bei ungültigem fd)"
+  },
+  "IPO_SYSCALL_NET_FCNTL": {
+    "description": "Prüft die Socket-Gültigkeit oder liest/setzt O_NONBLOCK über rtl8139 KMD.",
+    "return": ">= 0 bei Erfolg (Status/Flag), negativer errno bei Fehler"
+  },
+  "IPO_SYSCALL_NET_GET_IF6": {
+    "description": "Kopiert den aktiven IPv6-Interface-Status (Link-Local, Global, Präfix, Gateway, DNS).",
+    "return": "1 wenn aktiv, 0 wenn nicht verfügbar"
+  },
+  "IPO_SYSCALL_NET_SET_IP6": {
+    "description": "Konfiguriert globale IPv6-Adresse, Präfixlänge, Gateway und DNS-Server.",
+    "return": "0 bei Erfolg, negativer errno bei Fehler"
+  },
+  "IPO_SYSCALL_NET_ICMP6_PING": {
+    "description": "Sendet einen ICMPv6 Echo Request an eine IPv6-Adresse und wartet auf Echo Reply.",
+    "return": "1 bei Antwort, 0 bei Timeout, negativer errno bei Fehler"
+  },
+  "IPO_SYSCALL_ASHEN_SYSINFO": {
+    "description": "Füllt ashen_sysinfo_t-Telemetrie (CPUs, ns/ms-Uptime, RAM, kheap, IRQs, IPv4/IPv6-Status).",
+    "return": "0 bei Erfolg, -1 / negativer Code bei ungültigem Puffer"
+  },
+  "IPO_SYSCALL_ASHEN_NET_NUDGE": {
+    "description": "Löst über ashen_sys.kmd ein sofortiges Polling des Netzwerk-Stacks aus.",
+    "return": "Rückgabecode der Erweiterung (>= 0 bei Erfolg)"
+  },
   "IPO_SYSCALL_EXIT": {
     "description": "Beendet den aufrufenden Prozess, gibt Speicher frei und führt Kontextwechsel durch.",
     "return": "Kehrt nicht zurück (Prozesskontext zerstört)"
