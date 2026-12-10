@@ -28,7 +28,7 @@ import Callout from '../../../components/Callout.astro';
    - **Модулі CRT (`crt0.o`, `crti.o`, `crtn.o`):** Точки входу для бінарних файлів та модулів.
 
 2. **Заголовні файли (`include/`):**
-   - Уніфіковані заголовки C99, POSIX, TinyGL та системних викликів (`stdio.h`, `stdlib.h`, `unistd.h`, `GL/gl.h`, `wm.h`, `syscall.h`).
+   - Уніфіковані заголовки C99, POSIX, TinyGL та системних викликів (`stdio.h`, `stdlib.h`, `unistd.h`, `sys/socket.h`, `net/ipv6.h`, `netdb.h`, `ashen_sys.h`, `GL/gl.h`, `wm.h`, `syscall.h`).
 
 3. **Внутрішньосистемний інструментарій (`build/toolchain/`):**
    - **TinyCC (`tcc`):** Швидкий C99-компілятор, що працює безпосередньо в середовищі IPO_OS.
@@ -44,6 +44,7 @@ import Callout from '../../../components/Callout.astro';
    - **Мережеві інструменти (`hosting_server.bin`, `hosting_client.bin`, `ping.bin`):** Веб-сервер HTTP, клієнт та діагностика ICMP.
    - **Браузер і середовище POSIX64 (`firefox`, `elf64_loader`, `/drivers/posix`):** Порт **Firefox 128.5.0esr** у 64-бітному середовищі POSIX/Wayland (бібліотеки sysroot `.so`/`.a`/`.o`, `libipo_wayland_host.so`).
    - **Консольні та системні утиліти:** `echo`, `hello`, `gpu_info`, `SENSE: The Game`, `git`, `setfont` і `term_ctl`.
+   - **Ashen Realms (`ashen_realms`, `/drivers/ashen_sys`):** Багатокористувацька Dark Fantasy Action RPG з видом зверху та ASCII-графікою (`ashen.mk`) із вбудованим Co-op сервером, мережею IPv4/IPv6 UDP/TCP (`0x2200`–`0x220B`), модульним рушієм (`ecs`, `ascii_fb`, `synth_audio`, `phys`, `pal`, `save_sys`), 11 регіонами, 6 класами з мультикласом, улюбленцями/маунтами, режимом Creative, 3-фазним босом The Ashen King і модулем `/drivers/ashen_sys` (`0x2210`–`0x2211`).
 
 ---
 

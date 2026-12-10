@@ -1219,6 +1219,62 @@
     "description": "Transitions a 64-bit POSIX/ELF64 user thread into Long Mode execution via posix.kmd.",
     "return": "0 or process status on success, negative error code on failure"
   },
+  "IPO_SYSCALL_NET_SENDTO": {
+    "description": "Sends a datagram or buffer via socket to a destination IPv4/IPv6 address.",
+    "return": "Bytes sent (>= 0) on success, negative errno on failure"
+  },
+  "IPO_SYSCALL_NET_RECVFROM": {
+    "description": "Receives data from a socket and optionally writes the sender's IPv4/IPv6 sockaddr.",
+    "return": "Bytes received (>= 0) on success, negative errno on failure"
+  },
+  "IPO_SYSCALL_NET_SETSOCKOPT": {
+    "description": "Sets socket options (SO_REUSEADDR, SO_RCVTIMEO, SO_SNDTIMEO, TCP_NODELAY, IPV6_V6ONLY).",
+    "return": "0 on success, negative errno on failure"
+  },
+  "IPO_SYSCALL_NET_GETSOCKOPT": {
+    "description": "Queries active socket options and pending SO_ERROR or SO_ACCEPTCONN state.",
+    "return": "0 on success, negative errno on failure"
+  },
+  "IPO_SYSCALL_NET_GETSOCKNAME": {
+    "description": "Retrieves the local IPv4/IPv6 socket address bound to sockfd.",
+    "return": "0 on success, negative errno on failure"
+  },
+  "IPO_SYSCALL_NET_GETPEERNAME": {
+    "description": "Retrieves the remote connected peer IPv4/IPv6 sockaddr for sockfd.",
+    "return": "0 on success, negative errno on failure"
+  },
+  "IPO_SYSCALL_NET_SHUTDOWN": {
+    "description": "Shuts down read, write, or both halves (SHUT_RD/WR/RDWR) of a socket.",
+    "return": "0 on success, negative errno on failure"
+  },
+  "IPO_SYSCALL_NET_POLL_FD": {
+    "description": "Polls non-blocking readiness bitmask (POLLIN/POLLOUT/POLLERR/POLLHUP) for sockfd.",
+    "return": "Event bitmask (POLLNVAL if invalid)"
+  },
+  "IPO_SYSCALL_NET_FCNTL": {
+    "description": "Validates socket fd or gets/sets O_NONBLOCK mode via rtl8139 KMD.",
+    "return": ">= 0 on success (status/flag), negative errno on failure"
+  },
+  "IPO_SYSCALL_NET_GET_IF6": {
+    "description": "Copies active IPv6 interface state (link-local, global address, prefix, gateway, DNS).",
+    "return": "1 if active, 0 if unavailable"
+  },
+  "IPO_SYSCALL_NET_SET_IP6": {
+    "description": "Configures global IPv6 address, prefix length, default gateway, and DNS server.",
+    "return": "0 on success, negative errno on failure"
+  },
+  "IPO_SYSCALL_NET_ICMP6_PING": {
+    "description": "Sends an ICMPv6 Echo Request to an IPv6 address and waits for Echo Reply.",
+    "return": "1 on reply received, 0 on timeout, negative errno on failure"
+  },
+  "IPO_SYSCALL_ASHEN_SYSINFO": {
+    "description": "Fills ashen_sysinfo_t telemetry (CPUs, ns/ms uptime, RAM, kheap, IRQs, IPv4/IPv6 state).",
+    "return": "0 on success, negative error / -1 on invalid buffer"
+  },
+  "IPO_SYSCALL_ASHEN_NET_NUDGE": {
+    "description": "Wakes and polls the kernel network stack immediately via ashen_sys.kmd.",
+    "return": "Extension call status code (>= 0 on success)"
+  },
   "IPO_SYSCALL_EXIT": {
     "description": "Terminates calling process, releases memory and switches context.",
     "return": "Does not return (process context destroyed)"

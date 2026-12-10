@@ -28,7 +28,7 @@ El repositorio `IPO_OS_Software` está estructurado en capas funcionales:
    - **Módulos CRT (`crt0.o`, `crti.o`, `crtn.o`):** Puntos de entrada estándar para binarios.
 
 2. **Cabeceras estándar (`include/`):**
-   - Cabeceras unificadas (`stdio.h`, `stdlib.h`, `unistd.h`, `GL/gl.h`, `wm.h`, `syscall.h`).
+   - Cabeceras unificadas (`stdio.h`, `stdlib.h`, `unistd.h`, `sys/socket.h`, `net/ipv6.h`, `netdb.h`, `ashen_sys.h`, `GL/gl.h`, `wm.h`, `syscall.h`).
 
 3. **Herramientas de desarrollo integradas (`build/toolchain/`):**
    - **TinyCC (`tcc`):** Compilador C99 rápido que se ejecuta directamente en IPO_OS.
@@ -44,6 +44,7 @@ El repositorio `IPO_OS_Software` está estructurado en capas funcionales:
    - **Herramientas de red (`hosting_server.bin`, `hosting_client.bin`, `ping.bin`):** Servidor HTTP, cliente y ping.
    - **Navegador y runtime POSIX64 (`firefox`, `elf64_loader`, `/drivers/posix`):** **Firefox 128.5.0esr** sobre runtime 64-bit POSIX/Wayland.
    - **Utilidades de consola:** `echo`, `hello`, `gpu_info`, `SENSE: The Game`, `git`, `setfont` y `term_ctl`.
+   - **Ashen Realms (`ashen_realms`, `/drivers/ashen_sys`):** Action RPG multijugador Dark Fantasy en ASCII y vista cenital (`ashen.mk`) con servidor cooperativo integrado, red dual-stack IPv4/IPv6 UDP/TCP (`0x2200`–`0x220B`), 11 regiones, 6 clases con multiclase, modo Creative, jefe final de 3 fases y módulo `/drivers/ashen_sys` (`0x2210`–`0x2211`).
 
 ---
 

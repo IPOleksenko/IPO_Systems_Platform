@@ -1219,6 +1219,62 @@
     "description": "Przełącza wątek 64-bit POSIX/ELF64 w tryb Long Mode przez moduł posix.kmd.",
     "return": "0 lub kod wyjścia przy powodzeniu, ujemny kod błędu przy niepowodzeniu"
   },
+  "IPO_SYSCALL_NET_SENDTO": {
+    "description": "Wysyła datagram lub bufor przez gniazdo na wskazany adres docelowy IPv4/IPv6.",
+    "return": "Wysłane bajty (>= 0) przy sukcesie, ujemny errno przy błędzie"
+  },
+  "IPO_SYSCALL_NET_RECVFROM": {
+    "description": "Odbiera dane z gniazda i opcjonalnie zapisuje źródłowy adres sockaddr IPv4/IPv6.",
+    "return": "Odebrane bajty (>= 0) przy sukcesie, ujemny errno przy błędzie"
+  },
+  "IPO_SYSCALL_NET_SETSOCKOPT": {
+    "description": "Ustawia opcje gniazda (SO_REUSEADDR, SO_RCVTIMEO, SO_SNDTIMEO, TCP_NODELAY, IPV6_V6ONLY).",
+    "return": "0 przy sukcesie, ujemny errno przy błędzie"
+  },
+  "IPO_SYSCALL_NET_GETSOCKOPT": {
+    "description": "Odczytuje aktywne opcje gniazda oraz stan SO_ERROR lub SO_ACCEPTCONN.",
+    "return": "0 przy sukcesie, ujemny errno przy błędzie"
+  },
+  "IPO_SYSCALL_NET_GETSOCKNAME": {
+    "description": "Pobiera lokalny adres IPv4/IPv6 powiązany z sockfd.",
+    "return": "0 przy sukcesie, ujemny errno przy błędzie"
+  },
+  "IPO_SYSCALL_NET_GETPEERNAME": {
+    "description": "Pobiera zdalny adres IPv4/IPv6 połączonego hosta dla sockfd.",
+    "return": "0 przy sukcesie, ujemny errno przy błędzie"
+  },
+  "IPO_SYSCALL_NET_SHUTDOWN": {
+    "description": "Zamyka odbiór, wysyłanie lub oba kierunki (SHUT_RD/WR/RDWR) gniazda.",
+    "return": "0 przy sukcesie, ujemny errno przy błędzie"
+  },
+  "IPO_SYSCALL_NET_POLL_FD": {
+    "description": "Sprawdza maskę gotowości (POLLIN/POLLOUT/POLLERR/POLLHUP) dla sockfd.",
+    "return": "Maska zdarzeń (POLLNVAL dla nieprawidłowego fd)"
+  },
+  "IPO_SYSCALL_NET_FCNTL": {
+    "description": "Weryfikuje deskryptor gniazda lub odczytuje/ustawia O_NONBLOCK przez rtl8139 KMD.",
+    "return": ">= 0 przy sukcesie (flaga/stan), ujemny errno przy błędzie"
+  },
+  "IPO_SYSCALL_NET_GET_IF6": {
+    "description": "Kopiuje stan aktywnego interfejsu IPv6 (link-local, globalny, prefiks, brama, DNS).",
+    "return": "1 gdy aktywny, 0 gdy niedostępny"
+  },
+  "IPO_SYSCALL_NET_SET_IP6": {
+    "description": "Konfiguruje globalny adres IPv6, długość prefiksu, bramę i serwer DNS.",
+    "return": "0 przy sukcesie, ujemny errno przy błędzie"
+  },
+  "IPO_SYSCALL_NET_ICMP6_PING": {
+    "description": "Wysyła ICMPv6 Echo Request pod adres IPv6 i czeka na Echo Reply.",
+    "return": "1 przy odpowiedzi, 0 przy przekroczeniu czasu, ujemny errno przy błędzie"
+  },
+  "IPO_SYSCALL_ASHEN_SYSINFO": {
+    "description": "Wypełnia strukturę telemetrii ashen_sysinfo_t (CPU, uptime ns/ms, RAM, kheap, IRQ, IPv4/IPv6).",
+    "return": "0 przy sukcesie, -1 / ujemny kod przy błędnym buforze"
+  },
+  "IPO_SYSCALL_ASHEN_NET_NUDGE": {
+    "description": "Natychmiast wybudza i odpytuje stos sieciowy przez ashen_sys.kmd.",
+    "return": "Kod statusu rozszerzenia (>= 0 przy sukcesie)"
+  },
   "IPO_SYSCALL_EXIT": {
     "description": "Kończy wywołujący proces, zwalnia pamięć i przełącza kontekst.",
     "return": "Nie powraca (kontekst procesu zniszczony)"

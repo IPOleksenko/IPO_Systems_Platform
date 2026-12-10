@@ -28,7 +28,7 @@ The `IPO_OS_Software` repository is organized into four primary functional layer
    - **C Runtime Startup (`crt0.o`, `crti.o`, `crtn.o`):** Standard entrypoints for executable binaries and shared modules.
 
 2. **Standard & POSIX Headers (`include/`):**
-   - Unified standard headers (`stdio.h`, `stdlib.h`, `string.h`, `unistd.h`, `fcntl.h`, `sys/socket.h`, `GL/gl.h`, `wm.h`, `syscall.h`).
+   - Unified standard headers (`stdio.h`, `stdlib.h`, `string.h`, `unistd.h`, `fcntl.h`, `sys/socket.h`, `net/ipv6.h`, `netdb.h`, `ashen_sys.h`, `GL/gl.h`, `wm.h`, `syscall.h`).
 
 3. **In-OS Developer Toolchain (`build/toolchain/`):**
    - **TinyCC (`tcc`):** Fast in-OS C99 compiler capable of compiling and running scripts directly inside IPO_OS.
@@ -37,13 +37,14 @@ The `IPO_OS_Software` repository is organized into four primary functional layer
    - **NASM:** 32-bit x86 assembler running directly inside the operating system.
    - **GNU Binutils (`gcc`, `g++`, `as`, `ld`, `ar`, `ranlib`, `objcopy`, `objdump`, `readelf`, `nm`, `strip`).
 
-4. **Applications, Drivers & Utilities (35 Apps, 5 Drivers + 15 Toolchain ELFs) (`applications/`):**
+4. **Applications, Drivers & Utilities (36 Apps, 6 Drivers + 15 Toolchain ELFs) (`applications/`):**
    - **DOOM (`doom`):** Full port of official `linuxdoom-1.10` running bare-metal at custom desktop / VGA resolution without artificial frame caps with SB16 audio and BGA graphics.
    - **Text Editor (`edit`):** Interactive modal text editor with syntax display.
    - **3D Demos (`gl_gears`, `gl_cube`, `gl_teapot`):** Hardware-independent 3D TinyGL graphics demonstrations.
    - **Networking Tools (`hosting_server.bin`, `hosting_client.bin`, `ping.bin`):** HTTP web server, web client, and ICMP diagnostics.
    - **Web Browser & POSIX64 Runtime (`firefox`, `elf64_loader`, `/drivers/posix`):** Ported **Firefox 128.5.0esr** running in 64-bit Long Mode over POSIX/Wayland (`libipo_wayland_host.so`, sysroot `.so`/`.a`/`.o`).
    - **Terminal & System Utilities:** `echo`, `hello`, `gpu_info`, `SENSE: The Game`, `git`, `setfont`, and `term_ctl`.
+   - **Ashen Realms (`ashen_realms`, `/drivers/ashen_sys`):** Top-down dark fantasy ASCII multiplayer Action RPG (`ashen.mk`) with an embedded Co-op server, IPv4/IPv6 UDP/TCP networking (`0x2200`–`0x220B`), modular engine (`ecs`, `ascii_fb`, `synth_audio`, `phys`, `pal`, `save_sys`), 11 realms, 6 classes with multiclassing, pets/mounts, Creative sandbox, 3-phase Ashen King boss, and `/drivers/ashen_sys` telemetry (`0x2210`–`0x2211`).
 
 ---
 

@@ -1219,6 +1219,62 @@
     "description": "Переводит 64-битный поток POSIX/ELF64 в исполнение в Long Mode через posix.kmd.",
     "return": "0 или код завершения при успехе, отрицательный код ошибки при сбое"
   },
+  "IPO_SYSCALL_NET_SENDTO": {
+    "description": "Отправляет буфер или датаграмму через сокет на указанный IPv4/IPv6-адрес.",
+    "return": "Число отправленных байт (>= 0) или отрицательный errno"
+  },
+  "IPO_SYSCALL_NET_RECVFROM": {
+    "description": "Принимает данные из сокета и при необходимости возвращает sockaddr отправителя (IPv4/IPv6).",
+    "return": "Число принятых байт (>= 0) или отрицательный errno"
+  },
+  "IPO_SYSCALL_NET_SETSOCKOPT": {
+    "description": "Устанавливает опции сокета (SO_REUSEADDR, SO_RCVTIMEO, SO_SNDTIMEO, TCP_NODELAY, IPV6_V6ONLY).",
+    "return": "0 при успехе, отрицательный errno при ошибке"
+  },
+  "IPO_SYSCALL_NET_GETSOCKOPT": {
+    "description": "Читает текущие опции сокета, код ошибки SO_ERROR или состояние SO_ACCEPTCONN.",
+    "return": "0 при успехе, отрицательный errno при ошибке"
+  },
+  "IPO_SYSCALL_NET_GETSOCKNAME": {
+    "description": "Возвращает локальный IPv4/IPv6-адрес, привязанный к дескриптору sockfd.",
+    "return": "0 при успехе, отрицательный errno при ошибке"
+  },
+  "IPO_SYSCALL_NET_GETPEERNAME": {
+    "description": "Возвращает удалённый IPv4/IPv6-адрес подключённого узла для sockfd.",
+    "return": "0 при успехе, отрицательный errno при ошибке"
+  },
+  "IPO_SYSCALL_NET_SHUTDOWN": {
+    "description": "Закрывает приём, передачу или оба направления сокета (SHUT_RD/WR/RDWR).",
+    "return": "0 при успехе, отрицательный errno при ошибке"
+  },
+  "IPO_SYSCALL_NET_POLL_FD": {
+    "description": "Опрашивает битовую маску готовности сокета (POLLIN/POLLOUT/POLLERR/POLLHUP).",
+    "return": "Битовая маска событий (POLLNVAL при неверном fd)"
+  },
+  "IPO_SYSCALL_NET_FCNTL": {
+    "description": "Проверяет валидность сокета или читает/устанавливает режим O_NONBLOCK через rtl8139 KMD.",
+    "return": ">= 0 при успехе (флаг/статус), отрицательный errno при ошибке"
+  },
+  "IPO_SYSCALL_NET_GET_IF6": {
+    "description": "Копирует конфигурацию интерфейса IPv6 (link-local, глобальный адрес, префикс, шлюз, DNS).",
+    "return": "1 если интерфейс активен, 0 если недоступен"
+  },
+  "IPO_SYSCALL_NET_SET_IP6": {
+    "description": "Задаёт глобальный IPv6-адрес, длину префикса, шлюз и DNS-сервер.",
+    "return": "0 при успехе, отрицательный errno при ошибке"
+  },
+  "IPO_SYSCALL_NET_ICMP6_PING": {
+    "description": "Отправляет ICMPv6 Echo Request на адрес IPv6 и ожидает Echo Reply.",
+    "return": "1 при получении ответа, 0 при таймауте, < 0 при ошибке"
+  },
+  "IPO_SYSCALL_ASHEN_SYSINFO": {
+    "description": "Заполняет структуру телеметрии ashen_sysinfo_t (CPU, ns/ms uptime, RAM, kheap, IRQ, IPv4/IPv6).",
+    "return": "0 при успехе, -1/отрицательный код при неверном буфере"
+  },
+  "IPO_SYSCALL_ASHEN_NET_NUDGE": {
+    "description": "Выполняет немедленный опрос сетевого стека через расширение ashen_sys.kmd.",
+    "return": "Статус вызова расширения (>= 0 при успехе)"
+  },
   "IPO_SYSCALL_EXIT": {
     "description": "Завершает вызывающий процесс, освобождает ресурсы и переключает поток.",
     "return": "Не возвращает управление (процесс завершается)"

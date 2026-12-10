@@ -1,6 +1,6 @@
 ---
 title: "Complete System Calls Reference"
-description: "Exhaustive reference of all 306 system calls in IPO_OS: call numbers, C signatures, x86 int 0x80 ABI registers, parameters, and error codes."
+description: "Exhaustive reference of all 320 system calls in IPO_OS: call numbers, C signatures, x86 int 0x80 ABI registers, parameters, and error codes."
 ---
 
 import SharedSyscallTable from '../../../../components/SharedSyscallTable.astro';
@@ -37,7 +37,7 @@ When `int 0x80` is triggered, the CPU transfers execution to IDT gate `0x80` (`s
 
 ## 📋 Comprehensive System Calls Table
 
-Below is the complete interactive list of all 306 registered system calls:
+Below is the complete interactive list of all 320 registered system calls:
 
 <SharedSyscallTable />
 
@@ -381,13 +381,14 @@ Kernel executable registration and binary format dispatch (`binfmt`):
 
 ---
 
-## 🚀 Extended Syscall Subsystems (`0x10F0`–`0x1208` & Net KMD `0x1090`–`0x109F`)
+## 🚀 Extended Syscall Subsystems (`0x10F0`–`0x1208`, Net KMD `0x1090`–`0x109F` / `0x2200`–`0x220B` & `ashen_sys` `0x2210`–`0x2211`)
 
-All 306 active calls are searchable in the interactive table above, covering:
+All 320 active calls are searchable in the interactive table above, covering:
 - **Capability IPC, Pipes & SHM (`0x10F0`–`0x1104`):** Named endpoints, auto-growing unidirectional pipes, async notify events, zero-copy `0xD0000000+` shared memory.
 - **POSIX Signals & Pthreads/Sync (`0x1110`–`0x1130`, `0x1200`–`0x1208`):** `sigaction`, `sigprocmask`, `kill`, `sigaltstack`, kernel-scheduled threads, TLS, `futex`, `clock_gettime`, `nanosleep`, `mmap`/`munmap`/`mprotect`.
 - **Input Hub, PS/2 Hooks, IRQ, MMIO/DMA & PCI (`0x1140`–`0x1183`):** Extended multi-byte keys, custom shortcuts, virtual input devices, raw PS/2 byte hooks, IRQ subscriptions/callbacks, DMA allocation, 64-bit PCI config/BAR access, and Device Registry.
 - **WM Cursor Scale, KMOD/Extensions, SMP & DynMod (`0x1190`–`0x11C8`):** Arbitrary WM cursor sizing, runtime `.kmd` / channel hooks, all-core SMP task submit/wait, live kernel patching (`dynmod`).
 - **Audio v2, HDR GFX & VirGL GPU 3D (`0x11D0`–`0x11F7`):** Multi-backend audio handles/clocks (HDA/AC97/SB16/VirtIO), RGBA64F HDR surface presentation, and VirGL 3D contexts/resources/batches.
-- **Modular Network KMD (`0x1090`–`0x109F`) & 64-bit File Seek (`0x101E`):** Dynamic sockets via `/drivers/rtl8139` plus `IPO_SYSCALL_FS_LSEEK64` (`0x101E`).
+- **Modular Dual-Stack Network KMD (`0x1090`–`0x109F`, `0x2200`–`0x220B`) & 64-bit File Seek (`0x101E`):** IPv4/IPv6/ICMPv6 BSD sockets (`sendto`, `recvfrom`, `setsockopt`, `getsockopt`, `getsockname`, `getpeername`, `shutdown`, `poll`/`fcntl`, IPv6 interface/ping) via `/drivers/rtl8139` plus `IPO_SYSCALL_FS_LSEEK64` (`0x101E`).
+- **Ashen Realms Telemetry & Timer KMD (`0x2210`–`0x2211`):** High-resolution uptime telemetry (`ashen_sysinfo_t`) and immediate network stack nudge via `/drivers/ashen_sys`.
 - **64-bit POSIX/ELF64 KMD (`0x2100` `IPO_SYSCALL_POSIX_ENTER64`):** Long Mode POSIX/Wayland execution trampoline provided by `/drivers/posix` for `/applications/elf64_loader` and ported Firefox.

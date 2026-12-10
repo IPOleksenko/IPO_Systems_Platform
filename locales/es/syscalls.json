@@ -1219,6 +1219,62 @@
     "description": "Transiciona un hilo POSIX/ELF64 de 64 bits a ejecución en Long Mode mediante posix.kmd.",
     "return": "0 o código de salida en éxito, código de error negativo en fallo"
   },
+  "IPO_SYSCALL_NET_SENDTO": {
+    "description": "Envía un datagrama o búfer por socket a una dirección IPv4/IPv6 de destino.",
+    "return": "Bytes enviados (>= 0) en éxito, errno negativo en error"
+  },
+  "IPO_SYSCALL_NET_RECVFROM": {
+    "description": "Recibe datos de un socket y opcionalmente guarda la dirección sockaddr IPv4/IPv6 origen.",
+    "return": "Bytes recibidos (>= 0) en éxito, errno negativo en error"
+  },
+  "IPO_SYSCALL_NET_SETSOCKOPT": {
+    "description": "Configura opciones de socket (SO_REUSEADDR, SO_RCVTIMEO, SO_SNDTIMEO, TCP_NODELAY, IPV6_V6ONLY).",
+    "return": "0 en éxito, errno negativo en error"
+  },
+  "IPO_SYSCALL_NET_GETSOCKOPT": {
+    "description": "Consulta opciones activas del socket y el estado SO_ERROR o SO_ACCEPTCONN.",
+    "return": "0 en éxito, errno negativo en error"
+  },
+  "IPO_SYSCALL_NET_GETSOCKNAME": {
+    "description": "Obtiene la dirección IPv4/IPv6 local enlazada a sockfd.",
+    "return": "0 en éxito, errno negativo en error"
+  },
+  "IPO_SYSCALL_NET_GETPEERNAME": {
+    "description": "Obtiene la dirección IPv4/IPv6 remota conectada a sockfd.",
+    "return": "0 en éxito, errno negativo en error"
+  },
+  "IPO_SYSCALL_NET_SHUTDOWN": {
+    "description": "Cierra lectura, escritura o ambas direcciones (SHUT_RD/WR/RDWR) del socket.",
+    "return": "0 en éxito, errno negativo en error"
+  },
+  "IPO_SYSCALL_NET_POLL_FD": {
+    "description": "Consulta la máscara no bloqueante (POLLIN/POLLOUT/POLLERR/POLLHUP) de sockfd.",
+    "return": "Máscara de eventos (POLLNVAL si es inválido)"
+  },
+  "IPO_SYSCALL_NET_FCNTL": {
+    "description": "Valida el descriptor o lee/establece O_NONBLOCK mediante rtl8139 KMD.",
+    "return": ">= 0 en éxito (estado/bandera), errno negativo en error"
+  },
+  "IPO_SYSCALL_NET_GET_IF6": {
+    "description": "Copia el estado activo de la interfaz IPv6 (link-local, global, prefijo, puerta de enlace, DNS).",
+    "return": "1 si está activa, 0 si no está disponible"
+  },
+  "IPO_SYSCALL_NET_SET_IP6": {
+    "description": "Configura dirección IPv6 global, longitud de prefijo, puerta de enlace y DNS.",
+    "return": "0 en éxito, errno negativo en error"
+  },
+  "IPO_SYSCALL_NET_ICMP6_PING": {
+    "description": "Envía un ICMPv6 Echo Request a una dirección IPv6 y espera Echo Reply.",
+    "return": "1 si hay respuesta, 0 por tiempo agotado, errno negativo en error"
+  },
+  "IPO_SYSCALL_ASHEN_SYSINFO": {
+    "description": "Rellena la telemetría ashen_sysinfo_t (CPU, uptime ns/ms, RAM, kheap, IRQs, estado IPv4/IPv6).",
+    "return": "0 en éxito, -1 / código negativo si el búfer no es válido"
+  },
+  "IPO_SYSCALL_ASHEN_NET_NUDGE": {
+    "description": "Activa inmediatamente el sondeo de la pila de red vía ashen_sys.kmd.",
+    "return": "Estado de llamada a la extensión (>= 0 en éxito)"
+  },
   "IPO_SYSCALL_EXIT": {
     "description": "Termina el proceso que realiza la llamada, libera memoria y cambia de contexto.",
     "return": "No retorna (contexto del proceso destruido)"

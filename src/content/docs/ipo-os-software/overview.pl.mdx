@@ -28,7 +28,7 @@ Repozytorium `IPO_OS_Software` podzielone jest na warstwy funkcjonalne:
    - **Moduły CRT (`crt0.o`, `crti.o`, `crtn.o`):** Standardowe punkty wejścia dla programów.
 
 2. **Pliki nagłówkowe (`include/`):**
-   - Ujednolicone nagłówki (`stdio.h`, `stdlib.h`, `unistd.h`, `GL/gl.h`, `wm.h`, `syscall.h`).
+   - Ujednolicone nagłówki (`stdio.h`, `stdlib.h`, `unistd.h`, `sys/socket.h`, `net/ipv6.h`, `netdb.h`, `ashen_sys.h`, `GL/gl.h`, `wm.h`, `syscall.h`).
 
 3. **Wewnątrzsystemowy toolchain (`build/toolchain/`):**
    - **TinyCC (`tcc`):** Szybki kompilator C99 działający bezpośrednio w IPO_OS.
@@ -44,6 +44,7 @@ Repozytorium `IPO_OS_Software` podzielone jest na warstwy funkcjonalne:
    - **Narzędzia sieciowe (`hosting_server.bin`, `hosting_client.bin`, `ping.bin`):** Serwer HTTP, klient i ping.
    - **Przeglądarka i środowisko POSIX64 (`firefox`, `elf64_loader`, `/drivers/posix`):** Port **Firefox 128.5.0esr** na bazie 64-bit POSIX/Wayland.
    - **Narzędzia konsolowe:** `echo`, `hello`, `gpu_info`, `SENSE: The Game`, `git`, `setfont` i `term_ctl`.
+   - **Ashen Realms (`ashen_realms`, `/drivers/ashen_sys`):** Wieloosobowa gra Action RPG Dark Fantasy z widokiem z góry i grafiką ASCII (`ashen.mk`), wbudowanym serwerem Co-op, siecią IPv4/IPv6 UDP/TCP (`0x2200`–`0x220B`), 11 regionami, 6 klasami z multiklasowaniem, trybem Creative i modułem `/drivers/ashen_sys` (`0x2210`–`0x2211`).
 
 ---
 

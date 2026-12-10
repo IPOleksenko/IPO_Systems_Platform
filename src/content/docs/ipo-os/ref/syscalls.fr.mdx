@@ -1,6 +1,6 @@
 ---
 title: "Référence complète des appels système"
-description: "Référence exhaustive des 306 appels système dans IPO_OS : numéros d'appel, signatures C, registres ABI x86 int 0x80, paramètres et codes d'erreur."
+description: "Référence exhaustive des 320 appels système dans IPO_OS : numéros d'appel, signatures C, registres ABI x86 int 0x80, paramètres et codes d'erreur."
 ---
 
 import SharedSyscallTable from '../../../../components/SharedSyscallTable.astro';
@@ -37,7 +37,7 @@ When `int 0x80` is triggered, the CPU transfers execution to IDT gate `0x80` (`s
 
 ## 📋 Comprehensive System Calls Table
 
-Vous trouverez ci-dessous la liste interactive complète des 306 appels système enregistrés :
+Vous trouverez ci-dessous la liste interactive complète des 320 appels système enregistrés :
 
 <SharedSyscallTable />
 
@@ -381,10 +381,11 @@ Enregistrement des exécutables et routage des formats binaires:
 
 ---
 
-## 🚀 Extended Syscall Subsystems (`0x10F0`–`0x1208`, Net KMD `0x1090`–`0x109F` & POSIX64 `0x2100`)
+## 🚀 Extended Syscall Subsystems (`0x10F0`–`0x1208`, Net KMD `0x1090`–`0x109F` / `0x2200`–`0x220B`, POSIX64 `0x2100` & `ashen_sys` `0x2210`–`0x2211`)
 
-All 306 active calls are searchable in the interactive table above, covering:
+All 320 active calls are searchable in the interactive table above, covering:
 - **64-bit File Seek (`0x101E` `IPO_SYSCALL_FS_LSEEK64`):** Explicit 64-bit file offset positioning.
-- **Modular Network KMD (`0x1090`–`0x109F`):** Dynamic socket/TCP/UDP/ICMP/DNS/DHCP syscalls via `/drivers/rtl8139`.
+- **Modular Dual-Stack Network KMD (`0x1090`–`0x109F`, `0x2200`–`0x220B`):** Dynamic IPv4/IPv6/ICMPv6 socket, TCP/UDP, DHCP, DNS, and sockopt/poll/fcntl syscalls via `/drivers/rtl8139`.
+- **Ashen Realms Telemetry KMD (`0x2210`–`0x2211`):** `ipo_ashen_sysinfo()` and `ipo_ashen_net_nudge()` via `/drivers/ashen_sys`.
 - **64-bit POSIX/ELF64 KMD (`0x2100` `IPO_SYSCALL_POSIX_ENTER64`):** Long Mode POSIX/Wayland execution trampoline via `/drivers/posix`.
 - **Capability IPC, POSIX Signals/Pthreads/Mmap, Input Hub, PCI/DMA, KMOD/SMP & Audio v2 / VirGL (`0x10F0`–`0x1208`):** Searchable directly by hex ID or C name in the table.

@@ -23,7 +23,7 @@ import Callout from '../../../components/Callout.astro';
 - **3D-рушій TinyGL (OpenGL 1.1):** програмний 3D-растеризатор у просторі ядра з Z-буферизацією та освітленням.
 - **Віконний менеджер (WM):** оновлення композитора виконуються з циклу активного процесу або консолі без фіксованого обмеження FPS; програмний вказівник миші PS/2.
 - **Звукова підсистема:** апаратний драйвер Sound Blaster 16 DSP (16-бітний канал DMA 5) та ШІМ системного динаміка PC Speaker.
-- **Мережевий стек:** модульний KMD-драйвер `/drivers/rtl8139` (RTL8139 / Intel E1000 / VirtIO-Net), Ethernet II, ARP, IPv4, ICMP, UDP, TCP, DHCP, DNS та BSD-сокети (`0x1090`–`0x109F`), а також `/drivers/posix` (`0x2100`) і `/applications/elf64_loader` для виконання 64-бітних застосунків ELF64/Wayland.
+- **Мережевий стек:** модульний KMD-драйвер `/drivers/rtl8139` (RTL8139 / Intel E1000 / VirtIO-Net), Ethernet II, ARP, IPv4, IPv6, ICMP, ICMPv6, UDP, TCP, DHCP, DNS та BSD-сокети (`0x1090`–`0x109F`, `0x2200`–`0x220B`), `/drivers/ashen_sys` (`0x2210`–`0x2211`), а також `/drivers/posix` (`0x2100`) і `/applications/elf64_loader` для виконання 64-бітних застосунків ELF64/Wayland.
 
 ---
 

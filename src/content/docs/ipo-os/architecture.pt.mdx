@@ -23,7 +23,7 @@ import Callout from '../../../components/Callout.astro';
 - **TinyGL 3D Engine (OpenGL 1.1):** Kernel-space software 3D rasterizer with Z-buffering and lighting.
 - **Window Manager (WM):** Compositor updates run from the active process/console loop without a fixed FPS cap; PS/2 software mouse pointer.
 - **Audio Core:** Sound Blaster 16 DSP hardware driver (16-bit DMA Ch 5) and PC Speaker PWM.
-- **Network Stack:** Modular `/drivers/rtl8139` KMD (RTL8139 / Intel E1000 / VirtIO-Net), Ethernet II, ARP, IPv4, ICMP, UDP, TCP, DHCP, DNS, and BSD sockets (`0x1090`–`0x109F`), alongside `/drivers/posix` (`0x2100`) & `/applications/elf64_loader` for 64-bit ELF64/Wayland execution.
+- **Network Stack:** Modular `/drivers/rtl8139` KMD (RTL8139 / Intel E1000 / VirtIO-Net), Ethernet II, ARP, IPv4, IPv6, ICMP, ICMPv6, UDP, TCP, DHCP, DNS, and BSD sockets (`0x1090`–`0x109F`, `0x2200`–`0x220B`), `/drivers/ashen_sys` (`0x2210`–`0x2211`), alongside `/drivers/posix` (`0x2100`) & `/applications/elf64_loader` for 64-bit ELF64/Wayland execution.
 
 ---
 

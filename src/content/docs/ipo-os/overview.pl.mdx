@@ -29,7 +29,7 @@ Modern operating systems often hide hardware interactions behind millions of lin
 5. **Relocatable Kernel Modules (KMOD) & Dynamic Buffers:**
    Runtime loading of relocatable headerless PIC `.kmd` kernel modules linked against 3,436 exported kernel symbols (`generate_ksyms.py`), a Unified Hardware Device Registry (`device.c`), and kernel-wide elimination of fixed-size array limits in favor of self-expanding heap buffers (`krealloc`).
 6. **Autonomous Bare-Metal Networking:**
-   Includes a native, self-contained **TCP/IP stack** with a full RFC 793/RFC 9293 state machine, modular network driver `/drivers/rtl8139` supporting RTL8139, Intel E1000, and VirtIO-Net over Ethernet/ARP/IPv4/ICMP/TCP/UDP/DHCP/DNS and 16 Net KMD syscalls (`0x1090`–`0x109F`).
+   Includes a native, self-contained **TCP/IP stack** with a full RFC 793/RFC 9293 state machine, modular network driver `/drivers/rtl8139` supporting RTL8139, Intel E1000, and VirtIO-Net over Ethernet/ARP/IPv4/IPv6/ICMP/ICMPv6/TCP/UDP/DHCP/DNS and 28 Net KMD syscalls (`0x1090`–`0x109F`, `0x2200`–`0x220B`) + `/drivers/ashen_sys` (`0x2210`–`0x2211`).
 7. **Integrated Graphical and Console Environment:**
    Provides an arbitrary-resolution CRTC console (`cols×rows` from hardware, unlimited glyph sizing via `malloc`) and an RGBA64F HDR Window Manager (WM) with VirtIO-GPU VirGL hardware 3D acceleration, Bochs BGA LFB, and Audio v2 (Intel HDA, AC97, Sound Blaster 16, VirtIO-Sound).
 
@@ -39,7 +39,7 @@ Modern operating systems often hide hardware interactions behind millions of lin
 
 To preserve architectural clarity and stability, IPO_OS intentionally avoids:
 - **Complex Multi-User Trees:** Focuses on single-operator workstation and embedded controller environments.
-- **Heavyweight Linux Compatibility Emulation:** Focuses on clean native/POSIX abstractions (306 syscalls including IPC, SHM, pipes, signals, pthreads, futex, mmap, Net KMD `0x1090`–`0x109F`, and 64-bit POSIX/ELF64 KMD `0x2100`) without legacy Linux bloat.
+- **Heavyweight Linux Compatibility Emulation:** Focuses on clean native/POSIX abstractions (320 syscalls including IPC, SHM, pipes, signals, pthreads, futex, mmap, Net KMD `0x1090`–`0x109F`, and 64-bit POSIX/ELF64 KMD `0x2100`, Dual-Stack Net `0x2200`–`0x220B`, and `ashen_sys` `0x2210`–`0x2211`) without legacy Linux bloat.
 
 ---
 

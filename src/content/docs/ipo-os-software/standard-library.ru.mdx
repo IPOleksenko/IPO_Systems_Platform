@@ -37,7 +37,7 @@ description: "Собственная freestanding libc в IPO_OS: аллокац
 
 ### 4. Заголовки совместимости POSIX, Сети и Терминала (`include/`)
 Для кросс-компиляции и сборки нативных программ с помощью встроенного компилятора **TCC (`tcc.bin`)** и прослойки `libc_shim.c` предоставляется расширенный набор POSIX-заголовков:
-- **Сетевые сокеты и протоколы:** `<sys/socket.h>`, `<netinet/in.h>`, `<arpa/inet.h>`, `<netdb.h>` (`socket`, `bind`, `listen`, `accept`, `connect`, `send`, `recv`, `inet_aton`, `inet_ntoa`, `htons`, `htonl`, `gethostbyname`).
+- **Сетевые сокеты и протоколы:** `<sys/socket.h>`, `<netinet/in.h>`, `<arpa/inet.h>`, `<netdb.h>` (`socket`, `bind`, `listen`, `accept`, `connect`, `send`, `recv`, `inet_aton`, `inet_ntoa`, `htons`, `htonl`, `gethostbyname`, `getaddrinfo`, `freeaddrinfo`, `gai_strerror`, `sendto`, `recvfrom`, `setsockopt`, `getsockopt`, `getsockname`, `getpeername`, `shutdown`), `<net/ipv6.h>` (`AF_INET6`, `sockaddr_in6`, `sockaddr_storage`, `net_get_interface6`, `net_set_ip6`, `net_icmp6_ping`), `<ashen_sys.h>` (`ipo_ashen_sysinfo`, `ipo_ashen_net_nudge`).
 - **Мультиплексирование и управление устройствами:** `<sys/select.h>` (`select`, `FD_SET`, `FD_ZERO`), `<sys/ioctl.h>` (`ioctl`, `TIOCGWINSZ`), `<termios.h>` (`tcgetattr`, `tcsetattr`, `cfmakeraw`).
 - **Системная информация и ресурсы:** `<sys/utsname.h>` (`uname` — возвращает `"IPO_OS"`, архитектуру `"i686"`), `<sys/resource.h>` (`getrlimit`, `setrlimit`, `getrusage`).
 - **Графика и управление оверлеем VGA (`<vga_gfx.h>`):** `vga_set_mode_13h()`, `vga_set_mode_text()`, `vga_set_overlay_flags()`, `vga_hide_close_button()`, `vga_show_close_button()`, `vga_hide_overlay_cursor()`, `vga_show_overlay_cursor()`.

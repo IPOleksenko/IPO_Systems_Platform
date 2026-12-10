@@ -117,4 +117,4 @@ hardware refresh                # Trigger a live rescan across all hardware buse
 
 ### Built-in Storage & Loadable `/drivers/` KMD Modules
 - Built-in storage drivers include ATA PIO, AHCI SATA, NVMe, and VirtIO-Blk.
-- Active `.kmd` modules in `/drivers/`: `rtl8139` (Net KMD `0x1090`–`0x109F` covering RTL8139 / Intel E1000 / VirtIO-Net), `touchpad`, `gamepad`, `custom_proto`, and `posix` (64-bit POSIX/ELF64 runtime syscall `0x2100`).
+- Active `.kmd` modules in `/drivers/`: `rtl8139` (dual-stack IPv4/IPv6/ICMPv6 Net KMD `0x1090`–`0x109F` & `0x2200`–`0x220B` covering RTL8139 / Intel E1000 / VirtIO-Net), `ashen_sys` (high-resolution timer, telemetry & network nudge KMD `0x1209`–`0x120A` & `0x2210`–`0x2211`), `touchpad`, `gamepad`, `custom_proto`, and `posix` (64-bit POSIX/ELF64 runtime syscall `0x2100`).

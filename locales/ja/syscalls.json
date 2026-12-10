@@ -1219,6 +1219,62 @@
     "description": "64-bit POSIX/ELF64 スレッドを posix.kmd 経由で Long Mode 実行へ移行します。",
     "return": "成功時は 0 または終了ステータス、失敗時は負のエラーコード"
   },
+  "IPO_SYSCALL_NET_SENDTO": {
+    "description": "ソケット経由で指定した IPv4/IPv6 宛先アドレスへデータグラムまたはバッファを送信します。",
+    "return": "成功時は送信バイト数 (>= 0)、失敗時は負の errno"
+  },
+  "IPO_SYSCALL_NET_RECVFROM": {
+    "description": "ソケットからデータを受信し、必要に応じて送信元 IPv4/IPv6 sockaddr を格納します。",
+    "return": "成功時は受信バイト数 (>= 0)、失敗時は負の errno"
+  },
+  "IPO_SYSCALL_NET_SETSOCKOPT": {
+    "description": "ソケットオプション (SO_REUSEADDR, SO_RCVTIMEO, SO_SNDTIMEO, TCP_NODELAY, IPV6_V6ONLY) を設定します。",
+    "return": "成功時は 0、失敗時は負の errno"
+  },
+  "IPO_SYSCALL_NET_GETSOCKOPT": {
+    "description": "現在のソケットオプションや SO_ERROR / SO_ACCEPTCONN 状態を取得します。",
+    "return": "成功時は 0、失敗時は負の errno"
+  },
+  "IPO_SYSCALL_NET_GETSOCKNAME": {
+    "description": "sockfd にバインドされたローカル IPv4/IPv6 アドレスを取得します。",
+    "return": "成功時は 0、失敗時は負の errno"
+  },
+  "IPO_SYSCALL_NET_GETPEERNAME": {
+    "description": "sockfd に接続されたリモートピアの IPv4/IPv6 アドレスを取得します。",
+    "return": "成功時は 0、失敗時は負の errno"
+  },
+  "IPO_SYSCALL_NET_SHUTDOWN": {
+    "description": "ソケットの受信・送信・双方向 (SHUT_RD/WR/RDWR) をシャットダウンします。",
+    "return": "成功時は 0、失敗時は負の errno"
+  },
+  "IPO_SYSCALL_NET_POLL_FD": {
+    "description": "sockfd のノンブロッキング準備状態ビットマスク (POLLIN/POLLOUT/POLLERR/POLLHUP) を取得します。",
+    "return": "イベントビットマスク（無効時は POLLNVAL）"
+  },
+  "IPO_SYSCALL_NET_FCNTL": {
+    "description": "rtl8139 KMD 経由でソケットの有効性確認または O_NONBLOCK の取得・設定を行います。",
+    "return": "成功時は >= 0（状態/フラグ）、失敗時は負の errno"
+  },
+  "IPO_SYSCALL_NET_GET_IF6": {
+    "description": "アクティブな IPv6 インターフェース情報（リンクローカル、グローバル、プレフィックス、GW、DNS）を取得します。",
+    "return": "有効時は 1、利用不可時は 0"
+  },
+  "IPO_SYSCALL_NET_SET_IP6": {
+    "description": "グローバル IPv6 アドレス、プレフィックス長、ゲートウェイ、DNS サーバーを設定します。",
+    "return": "成功時は 0、失敗時は負の errno"
+  },
+  "IPO_SYSCALL_NET_ICMP6_PING": {
+    "description": "指定 IPv6 アドレスへ ICMPv6 Echo Request を送信し Echo Reply を待機します。",
+    "return": "応答時は 1、タイムアウト時は 0、失敗時は負の errno"
+  },
+  "IPO_SYSCALL_ASHEN_SYSINFO": {
+    "description": "ashen_sysinfo_t テレメトリ（CPU、ns/ms 稼働時間、RAM、kheap、IRQ、IPv4/IPv6 状態）を取得します。",
+    "return": "成功時は 0、不正バッファ時は -1 / 負のコード"
+  },
+  "IPO_SYSCALL_ASHEN_NET_NUDGE": {
+    "description": "ashen_sys.kmd 経由でネットワークスタックのポーリングを即時駆動します。",
+    "return": "拡張呼び出しステータス（成功時は >= 0）"
+  },
   "IPO_SYSCALL_EXIT": {
     "description": "呼び出し元プロセスを終了し、メモリを解放してコンテキストを切り替えます。",
     "return": "制御を返さない（プロセスコンテキストが破棄される）"

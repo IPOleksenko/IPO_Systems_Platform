@@ -37,7 +37,7 @@ description: "Власна freestanding libc в IPO_OS: виділення па�
 
 ### 4. Заголовки сумісності POSIX, мережі та термінала (`include/`)
 Щоб забезпечити підтримку складного програмного забезпечення POSIX та самостійну компіляцію всередині IPO_OS за допомогою **TinyCC (`tcc.bin`)** і `libc_shim.c`, SDK містить розширений набір заголовків сумісності:
-- **Сокети BSD та мережа:** `<sys/socket.h>`, `<netinet/in.h>`, `<arpa/inet.h>`, `<netdb.h>` (`socket`, `bind`, `listen`, `accept`, `connect`, `send`, `recv`, `inet_aton`, `inet_ntoa`, `htons`, `htonl`, `gethostbyname`).
+- **Сокети BSD та мережа:** `<sys/socket.h>`, `<netinet/in.h>`, `<arpa/inet.h>`, `<netdb.h>` (`socket`, `bind`, `listen`, `accept`, `connect`, `send`, `recv`, `inet_aton`, `inet_ntoa`, `htons`, `htonl`, `gethostbyname`, `getaddrinfo`, `freeaddrinfo`, `gai_strerror`, `sendto`, `recvfrom`, `setsockopt`, `getsockopt`, `getsockname`, `getpeername`, `shutdown`), `<net/ipv6.h>` (`AF_INET6`, `sockaddr_in6`, `sockaddr_storage`, `net_get_interface6`, `net_set_ip6`, `net_icmp6_ping`), `<ashen_sys.h>` (`ipo_ashen_sysinfo`, `ipo_ashen_net_nudge`).
 - **Мультиплексування вводу-виводу та керування терміналом:** `<sys/select.h>` (`select`, `FD_SET`, `FD_ZERO`), `<sys/ioctl.h>` (`ioctl`, `TIOCGWINSZ`), `<termios.h>` (`tcgetattr`, `tcsetattr`, `cfmakeraw`).
 - **Ідентифікація системи та обмеження ресурсів:** `<sys/utsname.h>` (`uname`, що повертає `"IPO_OS"` / `"i686"`), `<sys/resource.h>` (`getrlimit`, `setrlimit`, `getrusage`).
 - **Графіка та керування оверлеєм VGA (`<vga_gfx.h>`):** `vga_set_mode_13h()`, `vga_set_mode_text()`, `vga_set_overlay_flags()`, `vga_hide_close_button()`, `vga_show_close_button()`, `vga_hide_overlay_cursor()`, `vga_show_overlay_cursor()`.

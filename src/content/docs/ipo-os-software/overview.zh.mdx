@@ -28,7 +28,7 @@ IPO_OS 纯粹专注于内核架构、裸机硬件驱动、内存管理和进程�
    - **C 运行时启动模块 (`crt0.o`, `crti.o`, `crtn.o`):** 可执行二进制文件入口。
 
 2. **标准头文件 (`include/`):**
-   - 统一头文件集合 (`stdio.h`, `stdlib.h`, `unistd.h`, `GL/gl.h`, `wm.h`, `syscall.h`)。
+   - 统一头文件集合 (`stdio.h`, `stdlib.h`, `unistd.h`, `sys/socket.h`, `net/ipv6.h`, `netdb.h`, `ashen_sys.h`, `GL/gl.h`, `wm.h`, `syscall.h`)。
 
 3. **系统内开发者工具链 (`build/toolchain/`):**
    - **TinyCC (`tcc`):** 直接在 IPO_OS 内运行的高速 C99 编译器。
@@ -44,6 +44,7 @@ IPO_OS 纯粹专注于内核架构、裸机硬件驱动、内存管理和进程�
    - **网络工具 (`hosting_server.bin`, `hosting_client.bin`, `ping.bin`):** HTTP 服务器、客户端与 ICMP 诊断工具。
    - **浏览器与 POSIX64 运行时（`firefox`、`elf64_loader`、`/drivers/posix`）：** 基于 64 位 POSIX/Wayland 运行时的 **Firefox 128.5.0esr**。
    - **终端工具：** `echo`、`hello`、`gpu_info`、`SENSE: The Game`、`git`、`setfont`、`term_ctl`。
+   - **Ashen Realms（`ashen_realms`、`/drivers/ashen_sys`）：** 内置联机主机的俯视角暗黑奇幻 ASCII 多人动作 RPG（`ashen.mk`），支持 IPv4/IPv6 UDP/TCP 网络（`0x2200`–`0x220B`）、11 个区域、6 大职业及多职业兼修、创造模式、三阶段最终首领及 `/drivers/ashen_sys` 遥测驱动（`0x2210`–`0x2211`）。
 
 ---
 
