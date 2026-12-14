@@ -82,3 +82,11 @@ qemu-system-x86_64 -bios build/boot_firmware.bin -serial stdio
 ### Running the Entire Vertical Stack (Boot Firmware + BIOS + IPO_OS):
 
 <SharedCode id="qemu-full-stack-run" />
+---
+
+## 🌐 在浏览器中自定义容量编译
+
+当需要非标准 SPI Flash 容量（例如 `384 KiB`、`32 MiB` 或 `64 KiB` 至 `128 MiB` 间任意 16 字节对齐容量）时，可在[下载页面](/IPO_Systems_Platform/zh/downloads)或下载弹窗的 **IPO_Boot_Firmware** 下拉框中选择 **自定义容量（浏览器端编译）…**。
+
+- 前端会拉取静态的 `boot-firmware-kit` 构建包（`romstage-reloc.elf`、`init.bin`、`reset.bin`、`payload.bin`），并完全在浏览器中执行 **ELF32 `R_386_32` 重定位**，将 `ROMSTAGE_BASE` 计算为 `0x100000000 - FLASH_SIZE`，无需任何后端服务。
+- 支持选择内置 `IPO_BIOS`、独立默认载荷、空白槽位（`0xFF`）或上传自定义 `.bin`（不超过 `65,520` 字节），并在本地生成带 SHA-256 校验的 `.bin`、`.zip` 或 `.tar.gz` 文件。

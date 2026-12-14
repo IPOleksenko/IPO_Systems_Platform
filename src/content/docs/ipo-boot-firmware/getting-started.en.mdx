@@ -84,3 +84,11 @@ qemu-system-x86_64 -bios build/boot_firmware.bin -serial stdio
 ### Running the Entire Vertical Stack (Boot Firmware + BIOS + IPO_OS):
 
 <SharedCode id="qemu-full-stack-run" />
+---
+
+## 🌐 Custom Size Compilation in the Browser
+
+If you need a non-standard SPI flash geometry (such as `384 KiB`, `32 MiB`, or an arbitrary 16-byte-aligned capacity between `64 KiB` and `128 MiB`), open the **IPO_Boot_Firmware** selector on the [Downloads page](/IPO_Systems_Platform/en/downloads) or download modal and choose **Custom size (compile in browser)…**.
+
+- The frontend downloads the static `boot-firmware-kit` artifacts (`romstage-reloc.elf`, `init.bin`, `reset.bin`, `payload.bin`) and performs **ELF32 `R_386_32` relocation directly in your browser** to set `ROMSTAGE_BASE = 0x100000000 - FLASH_SIZE` with zero server-side compilation.
+- Choose between embedding `IPO_BIOS`, using the standalone fallback payload, leaving the bios slot blank (`0xFF`), or uploading your own `.bin` payload (`<= 65,520` bytes), then download `.bin`, `.zip`, or `.tar.gz` with a browser-computed SHA-256 checksum.

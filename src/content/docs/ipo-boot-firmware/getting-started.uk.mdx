@@ -82,3 +82,11 @@ qemu-system-x86_64 -bios build/boot_firmware.bin -serial stdio
 ### Запуск повного вертикального стека (Boot Firmware + BIOS + IPO_OS):
 
 <SharedCode id="qemu-full-stack-run" />
+---
+
+## 🌐 Збірка нестандартного розміру у браузері
+
+Якщо потрібен нестандартний обсяг SPI Flash (наприклад, `384 KiB`, `32 MiB` або будь-який кратний 16 байтам розмір від `64 KiB` до `128 MiB`), виберіть **Власний розмір (зібрати у браузері)…** у картці **IPO_Boot_Firmware** на [сторінці завантажень](/IPO_Systems_Platform/uk/downloads) або у модальному вікні.
+
+- Фронтенд завантажує статичні компоненти `boot-firmware-kit` (`romstage-reloc.elf`, `init.bin`, `reset.bin`, `payload.bin`) та виконує **релокацію ELF32 `R_386_32` безпосередньо у браузері** під `ROMSTAGE_BASE = 0x100000000 - FLASH_SIZE` без серверної компіляції.
+- Підтримується вибір прошивки (`IPO_BIOS`, автономний payload, порожній слот `0xFF` або власний `.bin` до `65 520` Б) та завантаження `.bin`, `.zip` чи `.tar.gz` із контрольною сумою SHA-256.

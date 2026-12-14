@@ -39,6 +39,14 @@ STANDARD_BOOT_FIRMWARE_SIZES = [
 ]
 RETIRED_BOOT_FIRMWARE_SIZES = ["64k", "32m", "64m", "128m"]
 ARCHIVE_FORMATS = ["zip", "tar.gz", "tar.bz2", "tar.xz"]
+BOOT_FIRMWARE_KIT_DIR = DOWNLOADS_DIR / "boot-firmware-kit"
+EXPECTED_BOOT_FIRMWARE_KIT_FILES = [
+    "manifest.json",
+    "romstage-reloc.elf",
+    "init.bin",
+    "reset.bin",
+    "payload.bin",
+]
 EXPECTED_ARTIFACTS = [
     *[f"ipo-system-bundle.{extension}" for extension in ARCHIVE_FORMATS],
     "IPO_OS.bin",
@@ -211,6 +219,88 @@ def build_boot_firmware_binaries(boot_firmware: dict, manifest_entries: list) ->
         rebuild_romstage(repo_dir, "4MiB")
 
 
+def build_romstage_reloc_elf(repo_dir: Path) -> tuple[Path, int]:
+    """Build a relocatable ELF32 (--emit-relocs) for client-side Boot Firmware linking."""
+    romstage_base = 0x100000000 - (4 * 1024 * 1024)  # 0xFFC00000
+    rebuild_romstage(repo_dir, "4MiB")
+    bin_dir = repo_dir / "build" / ".bin"
+    reloc_elf = bin_dir / "romstage-reloc.elf"
+    subprocess.run(
+        [
+            "ld",
+            "-m",
+            "elf_i386",
+            "--oformat",
+            "elf32-i386",
+            "-q",
+            "-T",
+            str(repo_dir / "src" / "romstage.ld"),
+            "--defsym",
+            f"ROMSTAGE_BASE={hex(romstage_base)}",
+            "-nostdlib",
+            "-o",
+            str(reloc_elf),
+            str(bin_dir / "romstage_entry.o"),
+            str(bin_dir / "romstage.o"),
+            str(bin_dir / "romstage_mrc.o"),
+        ],
+        cwd=repo_dir,
+        check=True,
+    )
+    return reloc_elf, romstage_base
+
+
+def build_boot_firmware_kit(boot_firmware: dict) -> None:
+    """Export pre-assembled Boot Firmware components & relocatable ELF32 for browser builds."""
+    repo_dir = boot_firmware["repo_dir"]
+    subprocess.run(
+        ["make", "FLASH_SIZE=4MiB", "build/.bin/payload.bin"],
+        cwd=repo_dir,
+        check=True,
+    )
+    payload_bin = boot_firmware["payload_bin"]
+    reloc_elf, romstage_base = build_romstage_reloc_elf(repo_dir)
+
+    BOOT_FIRMWARE_KIT_DIR.mkdir(parents=True, exist_ok=True)
+    files_to_copy = {
+        "romstage-reloc.elf": reloc_elf,
+        "init.bin": boot_firmware["init_bin"],
+        "reset.bin": boot_firmware["reset_bin"],
+        "payload.bin": payload_bin,
+    }
+    copied_meta = {}
+    for name, src_path in files_to_copy.items():
+        if not src_path.exists() or src_path.stat().st_size == 0:
+            raise RuntimeError(f"Missing boot-firmware-kit component: {src_path}")
+        dest_path = BOOT_FIRMWARE_KIT_DIR / name
+        shutil.copy2(src_path, dest_path)
+        copied_meta[name] = {
+            "size": dest_path.stat().st_size,
+            "sha256": sha256_file(dest_path),
+        }
+
+    kit_manifest = {
+        "version": 1,
+        "romstage_base": romstage_base,
+        "romstage_base_hex": f"0x{romstage_base:08X}",
+        "romstage_bin_size": boot_firmware["romstage_bin"].stat().st_size,
+        "files": copied_meta,
+        "default_bios": "../bios.bin",
+        "limits": {
+            "min_with_romstage": 131072,
+            "min_standalone": 65536,
+            "max_browser_bytes": 134217728,
+            "align_bytes": 16,
+            "bank_fw_max": 57344,
+            "ext_fw_max": 65520,
+        },
+    }
+    (BOOT_FIRMWARE_KIT_DIR / "manifest.json").write_text(
+        json.dumps(kit_manifest, indent=2) + "\n", encoding="utf-8"
+    )
+    print(f"✓ Browser compiler kit ready in {BOOT_FIRMWARE_KIT_DIR.relative_to(BASE_DIR)}/")
+
+
 def format_size(bytes_num: int) -> str:
     for unit in ["B", "KB", "MB", "GB"]:
         if bytes_num < 1024.0:
@@ -252,6 +342,10 @@ def artifacts_exist() -> bool:
         return False
     if bios[0x30000:0x3000C] != b"IPO_BIOS\x00\x00\x00\x00":
         return False
+    for kit_file in EXPECTED_BOOT_FIRMWARE_KIT_FILES:
+        kit_path = BOOT_FIRMWARE_KIT_DIR / kit_file
+        if not kit_path.exists() or kit_path.stat().st_size == 0:
+            return False
     return True
 
 
@@ -311,13 +405,14 @@ def build_boot_firmware(repo_dir: Path, bios_bin: Path, bios_repo_dir: Path, for
     init_bin = repo_dir / "build" / ".bin" / "init.bin"
     reset_bin = repo_dir / "build" / ".bin" / "reset.bin"
     romstage_bin = repo_dir / "build" / ".bin" / "romstage.bin"
+    payload_bin = repo_dir / "build" / ".bin" / "payload.bin"
     build_rom_script = repo_dir / "tools" / "build_rom.py"
 
-    if force_rebuild or not boot_firmware_bin.exists() or not init_bin.exists() or not reset_bin.exists() or not romstage_bin.exists():
+    if force_rebuild or not boot_firmware_bin.exists() or not init_bin.exists() or not reset_bin.exists() or not romstage_bin.exists() or not payload_bin.exists():
         print("\n--- Building IPO_Boot_Firmware ---")
         subprocess.run(["make", "clean"], cwd=repo_dir, check=True)
         subprocess.run(
-            ["make", f"BIOS={bios_bin}", "FLASH_SIZE=4MiB", "boot_firmware"],
+            ["make", f"BIOS={bios_bin}", "FLASH_SIZE=4MiB", "boot_firmware", "build/.bin/payload.bin"],
             cwd=repo_dir,
             check=True,
         )
@@ -333,6 +428,7 @@ def build_boot_firmware(repo_dir: Path, bios_bin: Path, bios_repo_dir: Path, for
         "init_bin": init_bin,
         "reset_bin": reset_bin,
         "romstage_bin": romstage_bin,
+        "payload_bin": payload_bin,
         "build_rom_script": build_rom_script,
     }
 
@@ -418,7 +514,13 @@ def build_software(repo_dir: Path, os_bin: Path | None = None) -> dict:
 
     make_command = shutil.which("make")
     if make_command:
-        subprocess.run([make_command, f"-j{os.cpu_count() or 4}", "all"], cwd=repo_dir, check=True)
+        sense_marker = repo_dir / "third_party" / "SENSE-The-Game" / "app" / "src" / "main" / "cpp" / "main.cpp"
+        make_targets = (
+            ["all"]
+            if sense_marker.is_file()
+            else ["lib", "drivers", "applications", "toolchain", "font-databases", "icons"]
+        )
+        subprocess.run([make_command, f"-j{os.cpu_count() or 4}", *make_targets], cwd=repo_dir, check=True)
     else:
         apps_build = build_dir / "applications"
         toolchain_build = build_dir / "toolchain"
@@ -730,8 +832,9 @@ def package_artifacts(fw: dict, br: dict, os_art: dict, sw_art: dict) -> list:
         "sha256": sha256_file(bios_dest),
     })
 
-    # IPO_Boot_Firmware binaries for standard flash chip sizes
+    # IPO_Boot_Firmware binaries for standard flash chip sizes + browser custom compiler kit
     build_boot_firmware_binaries(br, manifest_entries)
+    build_boot_firmware_kit(br)
 
     # Full System Turnkey Bundle (staged in /tmp to avoid slow 9P random writes)
     full_bundle_path = DOWNLOADS_DIR / "ipo-system-bundle.zip"
@@ -801,6 +904,19 @@ def package_artifacts(fw: dict, br: dict, os_art: dict, sw_art: dict) -> list:
 
 
 def main():
+    if not os.environ.get("TMPDIR"):
+        default_tmp = Path(tempfile.gettempdir())
+        var_tmp = Path("/var/tmp")
+        if var_tmp.is_dir():
+            try:
+                if (
+                    shutil.disk_usage(default_tmp).free < 4 * 1024 * 1024 * 1024
+                    and shutil.disk_usage(var_tmp).free > shutil.disk_usage(default_tmp).free
+                ):
+                    tempfile.tempdir = str(var_tmp)
+            except OSError:
+                pass
+
     cargo_bin = Path.home() / ".cargo" / "bin"
     if cargo_bin.is_dir():
         path_parts = os.environ.get("PATH", "").split(os.pathsep)

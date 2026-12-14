@@ -20,6 +20,18 @@ SUBMODULE_PATHS = {
 
 OPTIONAL_NESTED_SUBMODULES = {
     "third_party/SENSE-The-Game",
+    "third_party/git",
+    "third_party/pacman.c",
+    "third_party/donkey_kong_arcade",
+    "third_party/open-pokered",
+    "third_party/Tetris-game",
+    "third_party/gi_zeppieri_donkey_kong",
+    "third_party/uMario_Jakowski",
+    "third_party/Cpp-Zelda-2019",
+    "third_party/Spacewar",
+    "third_party/invaders",
+    "third_party/Chocolate-Wolfenstein-3D",
+    "third_party/Quake",
 }
 
 
@@ -30,7 +42,7 @@ def _git_env() -> dict[str, str]:
 
 
 def _dir_populated(path: Path) -> bool:
-    return path.is_dir() and any(path.iterdir())
+    return path.is_dir() and any(entry.name != ".git" for entry in path.iterdir())
 
 
 def _list_nested_submodules(repo_dir: Path) -> list[str]:
@@ -70,15 +82,41 @@ def _nested_needs_init(repo_dir: Path, rel_path: str) -> bool:
     return False
 
 
+def _load_skipped_submodules(cache_file: Path) -> set[str]:
+    if not cache_file.is_file():
+        return set()
+    return {
+        line.strip()
+        for line in cache_file.read_text(encoding="utf-8").splitlines()
+        if line.strip()
+    }
+
+
+def _save_skipped_submodules(cache_file: Path, skipped: set[str]) -> None:
+    if not skipped:
+        if cache_file.exists():
+            cache_file.unlink()
+        return
+    cache_file.parent.mkdir(parents=True, exist_ok=True)
+    cache_file.write_text("\n".join(sorted(skipped)) + "\n", encoding="utf-8")
+
+
 def _sync_nested_submodules(target_dir: Path, name: str, force_update: bool) -> None:
     nested_paths = _list_nested_submodules(target_dir)
     if not nested_paths:
         return
 
+    skip_cache_file = BASE_DIR / ".cache" / f"skipped_submodules_{name}.txt"
+    skipped = set() if force_update else _load_skipped_submodules(skip_cache_file)
+
     mandatory = [p for p in nested_paths if p not in OPTIONAL_NESTED_SUBMODULES]
     optional = [p for p in nested_paths if p in OPTIONAL_NESTED_SUBMODULES]
     mandatory_pending = mandatory if force_update else [p for p in mandatory if _nested_needs_init(target_dir, p)]
-    optional_pending = optional if force_update else [p for p in optional if _nested_needs_init(target_dir, p)]
+    optional_pending = (
+        optional
+        if force_update
+        else [p for p in optional if p not in skipped and _nested_needs_init(target_dir, p)]
+    )
 
     if not mandatory_pending and not optional_pending:
         return
@@ -101,6 +139,7 @@ def _sync_nested_submodules(target_dir: Path, name: str, force_update: bool) -> 
                 "submodule",
                 "update",
                 "--init",
+                "--force",
                 "--recursive",
                 "--depth",
                 "1",
@@ -116,10 +155,6 @@ def _sync_nested_submodules(target_dir: Path, name: str, force_update: bool) -> 
         was_populated = _dir_populated(target_dir / opt_path)
         if not force_update and was_populated:
             continue
-        # Only attempt optional private submodules when all other submodules were uninitialized
-        # or on explicit update, so repeated calls never retry an inaccessible private repo.
-        if not force_update and not mandatory_pending:
-            continue
         res = subprocess.run(
             [
                 "git",
@@ -128,6 +163,7 @@ def _sync_nested_submodules(target_dir: Path, name: str, force_update: bool) -> 
                 "submodule",
                 "update",
                 "--init",
+                "--force",
                 "--recursive",
                 "--depth",
                 "1",
@@ -147,10 +183,15 @@ def _sync_nested_submodules(target_dir: Path, name: str, force_update: bool) -> 
                     capture_output=True,
                     check=False,
                 )
+            skipped.add(opt_path)
             print(
-                f"[{name}] Skipping optional private submodule '{opt_path}' "
-                "(inaccessible without repository credentials)."
+                f"[{name}] Skipping optional submodule '{opt_path}' "
+                "(unavailable or requires repository credentials)."
             )
+        else:
+            skipped.discard(opt_path)
+
+    _save_skipped_submodules(skip_cache_file, skipped)
 
 
 def ensure_repo(

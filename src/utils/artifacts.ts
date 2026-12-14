@@ -132,18 +132,18 @@ export function getRealArtifacts(): { artifacts: Artifact[]; buildDate: string }
       {
         id: 'ipo-disk-installed',
         file: 'disk-installed.img',
-        name: 'IPO_OS Pre-Installed Disk (512 MB)',
+        name: 'IPO_OS Pre-Installed Disk (512 MiB)',
         category: 'software',
-        description: 'Ready-to-use 512 MB IPO_FS disk image with all applications, DOOM, toolchains, runtime libraries, and fonts pre-installed.',
+        description: 'Ready-to-use 512 MiB IPO_FS disk image with applications, drivers, DOOM, toolchains, runtime libraries, headers, data assets, and fonts pre-installed.',
         size_formatted: '0 B',
         sha256: 'Pre-compiled release'
       },
       {
         id: 'ipo-disk-clean',
         file: 'disk-clean.img',
-        name: 'IPO_OS Clean Formatted Disk (512 MB)',
+        name: 'IPO_OS Clean Formatted Disk (512 MiB)',
         category: 'os',
-        description: 'Clean 512 MB disk image formatted with the extent-based IPO_FS filesystem without pre-installed applications.',
+        description: 'Clean 512 MiB disk image formatted with 64-bit dynamic IPO_FS without pre-installed applications.',
         size_formatted: '0 B',
         sha256: 'Pre-compiled release'
       },
@@ -154,7 +154,7 @@ export function getRealArtifacts(): { artifacts: Artifact[]; buildDate: string }
         category: 'software',
         archive_group: 'ipo-applications',
         archive_format: 'ZIP',
-        description: 'Compiled production binaries: applications, DOOM, in-OS toolchains (TCC, Lua, Python, NASM), runtime libraries (libc, libm, libapp, tinygl), SDK headers, and fonts.',
+        description: 'Compiled production binaries: applications, drivers, DOOM, in-OS toolchains (GCC, G++, TCC, Lua, MicroPython, NASM), runtime libraries (libc, libm, libstdc++, libapp, tinygl), SDK headers, data assets, and fonts.',
         size_formatted: '0 B',
         sha256: 'Pre-compiled release'
       },
