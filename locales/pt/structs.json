@@ -13,7 +13,7 @@
       "inode_table_start": "Starting block of Inode Table",
       "data_blocks_start": "Starting block of data blocks pool",
       "primary_inodes": "Número inicial de inodes estáticos na formatação",
-      "reserved": "Bytes reservados de alinhamento",
+      "reserved": "Coordenação de escrita externa (IPO_FS_SB_HOST_BUSY 0x80000000 + sequência) e expansão",
       "dynamic_chunk_tree": "LBA raiz da árvore de blocos dinâmicos de inodes",
       "dynamic_chunks_count": "Quantidade de fragmentos dinâmicos de inodes",
       "dynamic_inodes_count": "Capacidade total de inodes dinâmicos",

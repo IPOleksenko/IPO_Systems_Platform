@@ -1215,6 +1215,14 @@
     "description": "Changes page protection flags (PROT_READ/WRITE/EXEC) on mapped range.",
     "return": "0 on success, negative error code on failure"
   },
+  "IPO_SYSCALL_NANOS": {
+    "description": "Reads the high-resolution monotonic system timestamp in nanoseconds via /drivers/ashen_sys.",
+    "return": "0 on success (writes uint64_t to argv[0]), 0xFFFFFFFF on invalid user pointer"
+  },
+  "IPO_SYSCALL_ELAPSED_NS": {
+    "description": "Computes elapsed nanoseconds between a caller-supplied start timestamp and current timer_nanos().",
+    "return": "0 on success (writes elapsed ns to *argv[1]), 0xFFFFFFFF on invalid user pointer"
+  },
   "IPO_SYSCALL_POSIX_ENTER64": {
     "description": "Transitions a 64-bit POSIX/ELF64 user thread into Long Mode execution via posix.kmd.",
     "return": "0 or process status on success, negative error code on failure"
@@ -1274,6 +1282,50 @@
   "IPO_SYSCALL_ASHEN_NET_NUDGE": {
     "description": "Wakes and polls the kernel network stack immediately via ashen_sys.kmd.",
     "return": "Extension call status code (>= 0 on success)"
+  },
+  "IPO_SYSCALL_MIC_GET_INFO": {
+    "description": "Populates ipo_mic_info_t with active capture backend (HDA/AC97/VirtIO), sample rate, gain, noise gate, and live peak/RMS meters.",
+    "return": "0 on success, -1 on invalid user buffer"
+  },
+  "IPO_SYSCALL_MIC_SET_CONFIG": {
+    "description": "Updates /drivers/microphone Q15 gain (0..200%), +20dB boost, mute, DC-offset blocker, noise gate, and input source.",
+    "return": "0 on success, negative error / -1 on invalid config pointer"
+  },
+  "IPO_SYSCALL_MIC_OPEN": {
+    "description": "Opens a hardware audio capture stream from ipo_mic_open_params_t and returns a handle.",
+    "return": "0 on success (writes ipo_mic_handle_t), negative error code on failure"
+  },
+  "IPO_SYSCALL_MIC_READ": {
+    "description": "Reads S16-LE PCM frames from an open capture handle with real-time DSP gain and noise gate processing.",
+    "return": "Number of PCM frames read (>= 0), negative error on invalid handle"
+  },
+  "IPO_SYSCALL_MIC_CLOSE": {
+    "description": "Closes an active microphone capture stream handle and releases kernel audio resources.",
+    "return": "0 on success, -1 on invalid handle"
+  },
+  "IPO_SYSCALL_MIDI_GET_INFO": {
+    "description": "Queries /drivers/midi hardware status (MPU-401, COM2, OPL ports), active note bitmask, and RX/TX counters.",
+    "return": "0 on success, -1 on invalid ipo_midi_info_t pointer"
+  },
+  "IPO_SYSCALL_MIDI_READ": {
+    "description": "Reads pending ipo_midi_event_t records from the kernel MIDI ring buffer starting at an in/out sequence cursor.",
+    "return": "Number of events read (>= 0), -1 on invalid buffer"
+  },
+  "IPO_SYSCALL_MIDI_WRITE": {
+    "description": "Transmits a MIDI wire message (status, data1, data2) out to MPU-401 UART / serial / OPL targets.",
+    "return": "0 on success, negative error code on output failure"
+  },
+  "IPO_SYSCALL_MIDI_INJECT": {
+    "description": "Injects a tagged MIDI event (KBD, UDP-MIDI 5004, acoustic pitch extractor, or loopback) into the MIDI hub ring.",
+    "return": "0 on success, -1 on invalid arguments"
+  },
+  "IPO_SYSCALL_MIDI_CLEAR": {
+    "description": "Clears pending MIDI events, active note velocity table, and RX/TX/dropped counters.",
+    "return": "0"
+  },
+  "IPO_SYSCALL_SLATE_SETTINGS_CALL": {
+    "description": "Dispatches Slate Graphical Shell extensible settings operations ('slate.settings' ABI v1: register tab/items, get/set, poll events).",
+    "return": "Provider ID (>0), ABI version, event availability (0/1), or 0xFFFFFFFF on error"
   },
   "IPO_SYSCALL_EXIT": {
     "description": "Terminates calling process, releases memory and switches context.",

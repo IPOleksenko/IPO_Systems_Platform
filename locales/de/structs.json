@@ -13,7 +13,7 @@
       "inode_table_start": "Starting block of Inode Table",
       "data_blocks_start": "Starting block of data blocks pool",
       "primary_inodes": "Anzahl primärer statischer Inodes beim Formatieren",
-      "reserved": "Reservierte Ausrichtungsbytes",
+      "reserved": "Host-Sync-Koordinationsfeld (IPO_FS_SB_HOST_BUSY 0x80000000 + Seq-Maske) + Erweiterungsbytes",
       "dynamic_chunk_tree": "LBA des Wurzelblocks für dynamische Inode-Chunks",
       "dynamic_chunks_count": "Anzahl dynamisch angehängter Inode-Chunks",
       "dynamic_inodes_count": "Gesamtkapazität dynamisch zugewiesener Inodes",

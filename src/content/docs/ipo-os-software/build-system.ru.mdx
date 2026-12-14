@@ -18,7 +18,8 @@ import Callout from '../../../components/Callout.astro';
 - `mk/config.mk` — Определение компиляторов, флагов (`-m32`, `-ffreestanding`) и путей.
 - `mk/lib.mk` — Сборка стандартных библиотек (`libc.a`, `libm.a`, `libstdc++.a`, `libapp.a`, `libapp_api.a`, `crt0.o`).
 - `mk/applications.mk` — Сборка всех прикладных программ, включая `binfmt` (реестр форматов исполняемых файлов) и `elf_loader` (загрузчик ELF32), а также DOOM, TinyCC, MicroPython, Lua, NASM, редактор, `ashen_realms` (`applications/ashen_realms/ashen.mk`) и 3D-демо.
-- `mk/drivers.mk` — сборка загружаемых модулей ядра `.kmd` (`/drivers/rtl8139`, `/drivers/ashen_sys`, `/drivers/posix` и др.).
+- `mk/drivers.mk` — сборка 9 загружаемых модулей ядра `.kmd` (`/drivers/{rtl8139,ashen_sys,microphone,midi,slate,posix,touchpad,gamepad,custom_proto}`).
+- `make icons` (`tools/generate_icons.py`, Pillow) — генерация многоразмерных значков `.ico` в `build/system/icons/`.
 - `mk/toolchain.mk` — Подготовка встроенных инструментов разработки.
 - `mk/disk.mk` — Операции с дисковыми образами (создание, форматирование, установка ПО).
 - `mk/clean.mk` — Очистка промежуточных объектов и скомпилированных пакетов.
@@ -37,7 +38,7 @@ make applications
 # Генерация баз данных консольных шрифтов (.fnt):
 make font-databases
 
-# Создание чистого дискового образа объемом 2 ГиБ (`DISK_SIZE_MB=2048`):
+# Создание чистого дискового образа объемом 4 ГиБ (`DISK_SIZE_MB=4096`):
 make create-disk DISK=/path/to/disk.img
 
 # Форматирование раздела со смещением LBA 4096 в IPO_FS:
@@ -94,7 +95,8 @@ make load-apps DISK=/path/to/disk.img
 - `/applications/` — Исполняемые бинарные файлы приложений и игр.
 - `/lib/` — Статические библиотеки (`libc.a`, `libm.a`, `libapp.a`) и объектные файлы CRT.
 - `/include/` — Стандартные заголовочные файлы C99/POSIX/GL.
-- `/fonts/` — Базы консольных шрифтов для поддержки нескольких языков.
+- `/fonts/` — Базы консольных шрифтов (`.fnt`).
+- `/system/` (`icons/*.ico`, `layouts/*.lay`, `meta/*.meta`, `themes/`, `config/`), `/home/user/*` и `/saves/` — ресурсы и структура каталогов Slate и сохранений.
 
 ---
 
@@ -103,4 +105,4 @@ make load-apps DISK=/path/to/disk.img
 Утилита `tools/build_font_db.py` компилирует растровые шрифты в специализированный бинарный формат `.fnt` для консольного видеодрайвера IPO_OS, поддерживая латиницу, кириллицу и китайские иероглифы. Команда `make font-databases` выполняет компиляцию перед развертыванием файлов на диск.
 
 
-> **Авто-инициализация подмодулей, Firefox и коллизии директорий:** `make all` запускает `check-submodules` для подмодулей `third_party/SENSE-The-Game` и `third_party/git`. Цель `make load-firefox` устанавливает `/applications/firefox` + `ports/rootfs` и `ports/ff_rootfs`. В `disk_editor.py` и `load_applications.py` устранены коллизии хэшей в многоблочных директориях `IPO_FS`, а `--format` отключён — используйте `make format-disk`.
+> **Авто-инициализация подмодулей, Firefox и коллизии директорий:** `make all` запускает `check-submodules` для подмодулей `third_party/SENSE-The-Game` и `third_party/git`. Цель `make load-firefox` устанавливает `/applications/firefox` + `ports/rootfs` и `ports/ff_rootfs`. В `disk_editor.py` и `load_applications.py` устранены коллизии хэшей в многоблочных директориях `IPO_FS`, поддерживают пакетный небуферизованный ввод-вывод, коалесцирование экстентов, пропуск неизменённых файлов, координацию хостовой записи через `sb.reserved` (`IPO_FS_SB_HOST_BUSY`) и автовосстановление каталогов (`repair_dir()`); флаг `--format` отключён — используйте `make format-disk`.

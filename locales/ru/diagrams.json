@@ -9,7 +9,7 @@
       "bios": "IPO_BIOS (Динамический AP SMP, IVT, ACPI, PCI 0..7, шины хранения)",
       "contract_3": "Контракт 3 (CS:IP 0x0000:7C00, DL=ID загрузочного диска)",
       "kernel": "Ядро IPO_OS (Long Mode + 32-bit fallback, SMP, VFS/IPO_FS, VirGL/HDR)",
-      "syscall_gate": "Шлюз системных вызовов (int 0x80, 320 вызовов ОС и сети)",
+      "syscall_gate": "Шлюз системных вызовов (int 0x80, 333 вызовов ОС и сети)",
       "userland": "Пользователи (0x800000 ELF, кучи 0x10000000+, /drivers/*, WM)"
     }
   },
@@ -53,7 +53,7 @@
       "mm_init": "PMM (0x08000000+), динамический kmalloc (0x04000000+) и кучи (0x10000000+)",
       "fs_mount": "IDT, APIC/IOAPIC, SMP на всех ядрах (0x8000/0x8180 / IPI 0xE0) и монтаж IPO_FS",
       "drivers_init": "Storage Pool + WAL, встроенные драйверы PCI/Audio/VirGL и /drivers/*",
-      "launch_shell": "Запуск терминала без ограничений, HDR композитора WM и рабочего стола"
+      "launch_shell": "Запуск терминала, HDR-композитора WM и графической оболочки Slate"
     }
   },
   "memory_map": {
@@ -72,12 +72,12 @@
   },
   "syscall_pipeline": {
     "title": "Конвейер обработки системных вызовов (int 0x80)",
-    "caption": "Переход Ring 3 -> Ring 0 для 320 системных вызовов ядра и сетевого KMD (с поддержкой живого перехвата .kmd / DYNMOD).",
+    "caption": "Переход Ring 3 -> Ring 0 для 333 системных вызовов ядра и сетевого KMD (с поддержкой живого перехвата .kmd / DYNMOD).",
     "labels": {
       "app_call": "Приложение вызывает Си-обёртку (libc / libapp_api)",
       "trap_gate": "Инструкция 'int 0x80' срабатывает через шлюз с DPL=3",
       "ring_switch": "Аппаратный переход Ring 3 -> Ring 0 и сохранение регистров",
-      "dispatcher": "Диспетчер проверяет 320 зарегистрированных и динамических вызовов",
+      "dispatcher": "Диспетчер проверяет 333 зарегистрированных и динамических вызовов",
       "return_ring": "Выполнение в подсистеме / KMD, возврат EAX/RAX через iret"
     }
   },
@@ -156,7 +156,7 @@
       "bios": "IPO_BIOS (Динамический AP SMP, IVT, ACPI, PCI 0..7, шины хранения)",
       "contract_3": "Контракт 3 (CS:IP 0x0000:7C00, DL=ID загрузочного диска)",
       "kernel": "Ядро IPO_OS (Long Mode + 32-bit fallback, SMP, VFS/IPO_FS, VirGL/HDR)",
-      "syscall_gate": "Шлюз системных вызовов (int 0x80, 320 вызовов ОС и сети)",
+      "syscall_gate": "Шлюз системных вызовов (int 0x80, 333 вызовов ОС и сети)",
       "userland": "Пользователи (0x800000 ELF, кучи 0x10000000+, /drivers/*, WM)"
     }
   },
@@ -290,7 +290,7 @@
       "irq_12": "IRQ 14/15: ATA / AHCI / VirtIO-Blk",
       "irq_ipi": "LAPIC IPI 0xE0 (Все ядра)",
       "traps_title": "Системные вызовы",
-      "trap_80": "int 0x80 (320 вызовов)",
+      "trap_80": "int 0x80 (333 вызовов)",
       "ring0_handlers": "Диспетчер Ring 0 + подписки драйверов (0x1160..0x1165)",
       "eoi_text": "EOI (PIC 0x20 / LAPIC 0xB0)",
       "iret_text": "iret / iretq возврат в поток"
@@ -301,7 +301,7 @@
     "caption": "Единый реестр устройств объединяет встроенные драйверы ядра, модули .kmd и изолированные драйверы пространства пользователя.",
     "labels": {
       "drv_layer1": "Приложения Ring 3 и внешние драйверы /drivers/*",
-      "drv_layer1_desc": "BSD-сокеты, хаб ввода, MMIO/DMA вызовы (0x1140–0x1183) и /drivers/rtl8139, /drivers/ashen_sys",
+      "drv_layer1_desc": "BSD Sockets, Input/Mic/MIDI APIs, Slate ABI (0x2250), MMIO/DMA (0x1140–0x1183) & /drivers/{rtl8139,ashen_sys,microphone,midi,slate}",
       "drv_layer2": "Единый реестр устройств и горячие расширения ядра",
       "drv_layer2_desc": "device_node_t (64-бит BAR), ops с 64-бит смещением, .kmd и каналы кадров",
       "drv_hw": "Встроенные драйверы ядра и виртуальные шины",
@@ -317,7 +317,7 @@
       "drv_av": "Графика и звук",
       "drv_av_1": "VirtIO-GPU / VirGL 3D",
       "drv_av_2": "Bochs BGA / RGBA64F HDR",
-      "drv_av_3": "HDA / AC97 / SB16 / VirtIO",
+      "drv_av_3": "HDA/AC97/SB16/VSnd+Mic/MIDI",
       "drv_input": "Ввод и внешние драйверы",
       "drv_input_1": "PS/2 Клавиатура и мышь",
       "drv_input_2": "/drivers/touchpad и gamepad",

@@ -152,3 +152,11 @@ Integrated bare-metal software 3D rasterizer:
 
 
 > **Workspace Isolation & Minimized Taskbar Icon:** Separate `&` batch commands strictly isolate virtual workspaces across VGA, WM, PS/2 hooks, and `Ctrl+C` (tracking held modifiers like `Right Ctrl + PgUp/PgDn`), while minimized taskbar tabs display a crisp `7x9` icon (`wm_draw_minimized_tab_icon`) instead of `_`.
+
+## 🖥️ 5. Slate Graphical Shell (`/drivers/slate`)
+
+Loaded automatically at startup via `/autorun`, `/drivers/slate` transforms the kernel WM into a cohesive, fully customizable desktop shell without bypassing IPO_OS window management or hotkeys:
+- **Dynamic `IPO_FS` Explorer & Start Menu (`slate_explorer.c`, `slate_start_panel.c`, `slate_fs_cache.c`):** Live filesystem navigation (`/home/user/*`, `/saves`, `/applications`, `/system`), global live search across apps/files/settings, file associations, pinned apps, notifications, volume/clock/layout tray controls, and confirmed ACPI power actions.
+- **Custom Layouts (`.lay`), Themes (`.thm`) & Dynamic `.meta`/`.ico` Discovery:** Switch or customize profiles in `/system/layouts/{slate_modern,slate_classic,compact_top}.lay`, theme files in `/system/themes/*.thm`, generated `.ico` icons in `/system/icons/*.ico` (`tools/generate_icons.py`), and descriptors in `/system/meta/*.meta` with zero hardcoded app lists.
+- **Extensible Settings ABI (`0x2250` `slate.settings`):** Kernel modules (`rtl8139`, `touchpad`, `microphone`, `midi`) and userspace apps dynamically register live Settings tabs via `<slate_settings.h>`.
+- **Creative Media Studio & App Upgrades:** Built-in suite featuring **ChromaForge** (`paint`, RGBA+ layered editor), **PrismPlay** (`player`, photo/video/audio playback with alpha support), **FrameCut** (`videoedit`), **WaveCraft** (`audioedit`, live `/drivers/microphone` & `/drivers/midi` recording + `.mid` export), WM mode in **`edit`**, plus `pong`, `snake`, `minesweeper`, and `maze`.

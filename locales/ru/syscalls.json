@@ -1215,6 +1215,14 @@
     "description": "Изменяет флаги защиты страниц (PROT_READ/WRITE/EXEC) для диапазона памяти.",
     "return": "0 при успехе, отрицательный код ошибки при сбое"
   },
+  "IPO_SYSCALL_NANOS": {
+    "description": "Возвращает высокоточный монотонный счётчик времени в наносекундах через /drivers/ashen_sys.",
+    "return": "0 при успехе (запись uint64_t в argv[0]), 0xFFFFFFFF при неверном указателе"
+  },
+  "IPO_SYSCALL_ELAPSED_NS": {
+    "description": "Вычисляет интервал в наносекундах между переданной меткой старта и текущим timer_nanos().",
+    "return": "0 при успехе (запись в *argv[1]), 0xFFFFFFFF при неверном указателе"
+  },
   "IPO_SYSCALL_POSIX_ENTER64": {
     "description": "Переводит 64-битный поток POSIX/ELF64 в исполнение в Long Mode через posix.kmd.",
     "return": "0 или код завершения при успехе, отрицательный код ошибки при сбое"
@@ -1274,6 +1282,50 @@
   "IPO_SYSCALL_ASHEN_NET_NUDGE": {
     "description": "Выполняет немедленный опрос сетевого стека через расширение ashen_sys.kmd.",
     "return": "Статус вызова расширения (>= 0 при успехе)"
+  },
+  "IPO_SYSCALL_MIC_GET_INFO": {
+    "description": "Заполняет ipo_mic_info_t сведениями об активном бэкенде захвата (HDA/AC97/VirtIO), частоте, усилении и уровнях Peak/RMS.",
+    "return": "0 при успехе, -1 при неверном буфере пользователя"
+  },
+  "IPO_SYSCALL_MIC_SET_CONFIG": {
+    "description": "Настраивает /drivers/microphone: усиление Q15 (0..200%), +20 дБ буст, mute, фильтр DC, noise gate и источник.",
+    "return": "0 при успехе, отрицательный код / -1 при ошибке"
+  },
+  "IPO_SYSCALL_MIC_OPEN": {
+    "description": "Открывает поток аппаратного захвата звука по ipo_mic_open_params_t и возвращает дескриптор.",
+    "return": "0 при успехе (запись ipo_mic_handle_t), отрицательный код при сбое"
+  },
+  "IPO_SYSCALL_MIC_READ": {
+    "description": "Читает S16-LE PCM фреймы из открытого потока захвата с DSP-усилением и шумоподавлением.",
+    "return": "Число прочитанных фреймов (>= 0) или отрицательный код ошибки"
+  },
+  "IPO_SYSCALL_MIC_CLOSE": {
+    "description": "Закрывает активный дескриптор захвата микрофона и освобождает ресурсы аудиоподсистемы.",
+    "return": "0 при успехе, -1 при неверном дескрипторе"
+  },
+  "IPO_SYSCALL_MIDI_GET_INFO": {
+    "description": "Возвращает статус /drivers/midi (MPU-401, COM2, OPL), битовую маску активных нот и счётчики RX/TX.",
+    "return": "0 при успехе, -1 при неверном указателе ipo_midi_info_t"
+  },
+  "IPO_SYSCALL_MIDI_READ": {
+    "description": "Считывает накопленные события ipo_midi_event_t из кольцевого буфера MIDI по курсору последовательности.",
+    "return": "Количество считанных событий (>= 0), -1 при неверном буфере"
+  },
+  "IPO_SYSCALL_MIDI_WRITE": {
+    "description": "Отправляет MIDI-сообщение (status, data1, data2) на аппаратные выходы MPU-401 / COM2 / OPL.",
+    "return": "0 при успехе, отрицательный код при ошибке вывода"
+  },
+  "IPO_SYSCALL_MIDI_INJECT": {
+    "description": "Инжектирует MIDI-событие с тегом источника (клавиатура, UDP-MIDI 5004, питч-детектор, loopback) в хаб.",
+    "return": "0 при успехе, -1 при неверных аргументах"
+  },
+  "IPO_SYSCALL_MIDI_CLEAR": {
+    "description": "Очищает кольцевой буфер MIDI, таблицу активных нот и счётчики приёма/передачи.",
+    "return": "0"
+  },
+  "IPO_SYSCALL_SLATE_SETTINGS_CALL": {
+    "description": "Выполняет операции ABI v1 расширяемых вкладок настроек оболочки Slate (/drivers/slate).",
+    "return": "ID провайдера (>0), флаг события (0/1) или 0xFFFFFFFF при ошибке"
   },
   "IPO_SYSCALL_EXIT": {
     "description": "Завершает вызывающий процесс, освобождает ресурсы и переключает поток.",

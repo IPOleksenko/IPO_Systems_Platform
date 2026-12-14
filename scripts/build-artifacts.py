@@ -405,7 +405,7 @@ def build_software(repo_dir: Path, os_bin: Path | None = None) -> dict:
             with zipfile.ZipFile(applications_zip) as archive:
                 members = archive.namelist()
                 if archive.testzip() is not None or not any(
-                    name.startswith("applications/") and name.endswith(".bin") for name in members
+                    name.startswith("applications/") for name in members
                 ):
                     raise RuntimeError("Pre-built applications.zip is invalid or contains no application binaries.")
             print("[IPO_OS_Software] Reusing validated pre-built downloads; the disk tooling cannot write Windows paths.")
@@ -504,6 +504,9 @@ def build_software(repo_dir: Path, os_bin: Path | None = None) -> dict:
     verify_ipo_fs(disk_clean)
     if not disk_directory_entries(disk_installed, "/applications"):
         raise RuntimeError("disk-installed.img has no applications in its IPO_FS /applications directory.")
+    for required_sys_dir in ("/drivers", "/system/icons", "/system/layouts", "/system/meta"):
+        if not disk_directory_entries(disk_installed, required_sys_dir):
+            raise RuntimeError(f"disk-installed.img has no files in its IPO_FS {required_sys_dir} directory.")
 
     if applications_zip.exists():
         applications_zip.unlink()
@@ -557,6 +560,36 @@ def build_software(repo_dir: Path, os_bin: Path | None = None) -> dict:
             autorun = repo_dir / "assets" / "autorun"
             if autorun.is_file():
                 add_file(autorun, "autorun")
+
+            app_meta_dir = repo_dir / "assets" / "app_meta"
+            if app_meta_dir.is_dir():
+                for file in sorted(app_meta_dir.glob("*.meta")):
+                    if file.is_file():
+                        add_file(file, f"system/meta/{file.name}")
+
+            if apps_build.exists():
+                for file in sorted(apps_build.rglob("*.bin")):
+                    if file.is_file():
+                        app_name = file.name[:-4] if file.name.endswith(".bin") else file.name
+                        meta_src = repo_dir / "applications" / app_name / f"{app_name}.meta"
+                        if meta_src.is_file():
+                            add_file(meta_src, f"system/meta/{app_name}.meta")
+
+            layouts_dir = repo_dir / "assets" / "layouts"
+            if layouts_dir.is_dir():
+                for file in sorted(layouts_dir.glob("*.lay")):
+                    if file.is_file():
+                        add_file(file, f"system/layouts/{file.name}")
+
+            sense_ico = repo_dir / "third_party" / "SENSE-The-Game" / "app" / "src" / "main" / "assets" / "icon.ico"
+            if sense_ico.is_file():
+                add_file(sense_ico, "system/icons/sense.ico")
+
+            icons_build = build_dir / "system" / "icons"
+            if icons_build.is_dir():
+                for file in sorted(icons_build.glob("*.ico")):
+                    if file.is_file():
+                        add_file(file, f"system/icons/{file.name}")
 
             fonts_build = build_dir / "fonts"
             fonts_dir = (
@@ -673,7 +706,7 @@ def package_artifacts(fw: dict, br: dict, os_art: dict, sw_art: dict) -> list:
         "file": applications_dest.name,
         "name": "IPO_OS Compiled Applications Package",
         "category": "software",
-        "description": "ZIP archive of compiled application binaries, toolchain outputs, libraries, fonts, and SDK headers.",
+        "description": "ZIP archive of compiled application binaries, kernel/user drivers, toolchains, libraries, fonts, SDK headers, Slate icons, layouts, and .meta descriptors.",
         "size_bytes": applications_dest.stat().st_size,
         "size_formatted": format_size(applications_dest.stat().st_size),
         "sha256": sha256_file(applications_dest),

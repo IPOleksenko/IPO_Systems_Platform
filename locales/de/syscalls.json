@@ -1215,6 +1215,14 @@
     "description": "Changes page protection flags (PROT_READ/WRITE/EXEC) on mapped range.",
     "return": "0 bei Erfolg, negativer Fehlercode bei Fehlschlag"
   },
+  "IPO_SYSCALL_NANOS": {
+    "description": "Liest den hochauflösenden Systemzeitstempel in Nanosekunden (über /drivers/ashen_sys).",
+    "return": "0 bei Erfolg (schreibt uint64_t in argv[0]), 0xFFFFFFFF bei ungültigem Puffer"
+  },
+  "IPO_SYSCALL_ELAPSED_NS": {
+    "description": "Berechnet vergangene Nanosekunden relativ zum übergebenen Start-Zeitstempel.",
+    "return": "0 bei Erfolg (schreibt Differenz in *argv[1]), 0xFFFFFFFF bei ungültigem Zeiger"
+  },
   "IPO_SYSCALL_POSIX_ENTER64": {
     "description": "Übergibt einen 64-Bit-POSIX/ELF64-Thread über posix.kmd in den Long-Mode-Kontext.",
     "return": "0 oder Exit-Status bei Erfolg, negativer Fehlercode bei Fehler"
@@ -1274,6 +1282,50 @@
   "IPO_SYSCALL_ASHEN_NET_NUDGE": {
     "description": "Löst über ashen_sys.kmd ein sofortiges Polling des Netzwerk-Stacks aus.",
     "return": "Rückgabecode der Erweiterung (>= 0 bei Erfolg)"
+  },
+  "IPO_SYSCALL_MIC_GET_INFO": {
+    "description": "Fragt Fähigkeiten, Backend, Abtastrate, Verstärkung und Live-VU-Pegel von /drivers/microphone ab.",
+    "return": "0 bei Erfolg, -1 bei ungültigem ipo_mic_info_t-Puffer"
+  },
+  "IPO_SYSCALL_MIC_SET_CONFIG": {
+    "description": "Konfiguriert Mikrofonverstärkung (0–200 %), +20-dB-Boost, Noise-Gate, DC-Filter, Mute und Eingangsquelle.",
+    "return": "0 bei Erfolg, negativer Fehler / -1 bei ungültiger Konfiguration"
+  },
+  "IPO_SYSCALL_MIC_OPEN": {
+    "description": "Öffnet einen Audio-Capture-Stream für Intel HDA / AC97 / VirtIO-Sound und liefert ein Stream-Handle.",
+    "return": "0 bei Erfolg (schreibt ipo_mic_handle_t), negativer Fehlercode bei Fehlschlag"
+  },
+  "IPO_SYSCALL_MIC_READ": {
+    "description": "Liest aufgenommene S16-PCM-Frames mit DSP-Verstärkung und Noise-Gate aus dem Capture-Ringpuffer.",
+    "return": "Anzahl gelesener Frames (>= 0) oder negativer Fehlercode"
+  },
+  "IPO_SYSCALL_MIC_CLOSE": {
+    "description": "Schließt ein aktives Mikrofon-Capture-Handle und gibt Hardware-/Ringpufferressourcen frei.",
+    "return": "0 bei Erfolg, -1 bei ungültigem Handle"
+  },
+  "IPO_SYSCALL_MIDI_GET_INFO": {
+    "description": "Liefert Hardware-Ports (MPU-401, COM2, OPL), Ereigniszähler und aktive Noten von /drivers/midi.",
+    "return": "0 bei Erfolg, -1 bei ungültigem ipo_midi_info_t-Zeiger"
+  },
+  "IPO_SYSCALL_MIDI_READ": {
+    "description": "Liest sequenzierte MIDI-Ereignisse aus dem Kernel-Ringpuffer anhand eines Monoton-Cursors.",
+    "return": "Anzahl gelesener Ereignisse (>= 0) oder -1 bei ungültigem Puffer"
+  },
+  "IPO_SYSCALL_MIDI_WRITE": {
+    "description": "Sendet ein MIDI-Status-/Datenpaket (Note On/Off, CC, Program Change) an Hardware-/Synth-Ausgänge.",
+    "return": "0 bei Erfolg, negativer Fehlercode bei ungültigem Ausgang"
+  },
+  "IPO_SYSCALL_MIDI_INJECT": {
+    "description": "Speist ein virtuelles MIDI-Ereignis mit Quellenkennung (Tastatur, UDP-MIDI, Pitch-Extraktor, Loopback) ein.",
+    "return": "0 bei Erfolg, -1 bei ungültigen Parametern"
+  },
+  "IPO_SYSCALL_MIDI_CLEAR": {
+    "description": "Leert den MIDI-Ringpuffer und setzt aktive Notenmasken und RX/TX-Zähler zurück.",
+    "return": "0"
+  },
+  "IPO_SYSCALL_SLATE_SETTINGS_CALL": {
+    "description": "Brückt Userland- und Treiber-Einstellungs-Tabs via /drivers/slate (ABI v1: Ping, Tab/Item registrieren, Werte & Events).",
+    "return": "ABI-Status, Provider-ID (>0) oder Ereignis-Flag; 0xFFFFFFFF bei Fehler"
   },
   "IPO_SYSCALL_EXIT": {
     "description": "Beendet den aufrufenden Prozess, gibt Speicher frei und führt Kontextwechsel durch.",

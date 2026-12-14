@@ -18,7 +18,8 @@ The build pipeline is organized into modular files located in `mk/`:
 - `mk/config.mk` — Defines compilers, freestanding flags (`-m32`, `-ffreestanding`), and path definitions.
 - `mk/lib.mk` — Builds the userspace standard runtime (`libc.a`, `libm.a`, `libstdc++.a`, `libapp.a`, `libapp_api.a`, `crt0.o`).
 - `mk/applications.mk` — Builds all userland applications, including `binfmt` (dynamic executable-format registry) and `elf_loader` (ELF32 runner), alongside DOOM, TinyCC, MicroPython, Lua, NASM, the text editor, `ashen_realms` (`applications/ashen_realms/ashen.mk`), and 3D demos.
-- `mk/drivers.mk` — Builds relocatable `.kmd` kernel drivers (`/drivers/rtl8139`, `/drivers/ashen_sys`, `/drivers/posix`, `touchpad`, `gamepad`, `custom_proto`).
+- `mk/drivers.mk` — Builds 9 relocatable `.kmd` kernel drivers (`/drivers/{rtl8139,ashen_sys,microphone,midi,slate,posix,touchpad,gamepad,custom_proto}`).
+- `make icons` (`tools/generate_icons.py`, Pillow) — Generates multi-size `.ico` icon bundles into `build/system/icons/`.
 - `mk/toolchain.mk` — Prepares in-OS development toolchains.
 - `mk/disk.mk` — Virtual storage disk operations (creation, formatting, and application ingestion).
 - `mk/clean.mk` — Cleans build directories and temporary objects.
@@ -37,7 +38,7 @@ make applications
 # Generate bitmap console font databases (.fnt):
 make font-databases
 
-# Create a clean 2 GiB (`DISK_SIZE_MB=2048`) raw disk image:
+# Create a clean 4 GiB (`DISK_SIZE_MB=4096`) raw disk image:
 make create-disk DISK=/path/to/disk.img
 
 # Format partition at LBA 4096 with IPO_FS:
@@ -95,6 +96,7 @@ make load-apps DISK=/path/to/disk.img
 - `/lib/` — Static runtime libraries (`libc.a`, `libm.a`, `libapp.a`) and CRT objects.
 - `/include/` — Standard C99/POSIX/GL header files.
 - `/fonts/` — Console font databases for multilingual glyph rendering.
+- `/system/` (`icons/*.ico`, `layouts/*.lay`, `meta/*.meta`, `themes/`, `config/`), `/home/user/*`, and `/saves/` — Slate desktop hierarchy and game saves.
 
 ---
 
@@ -103,4 +105,4 @@ make load-apps DISK=/path/to/disk.img
 The `tools/build_font_db.py` utility parses bitmap font sources and generates binary `.fnt` font databases for the IPO_OS console video driver, providing full support for Latin, Cyrillic, and Chinese glyph sets.
 
 
-> **Submodule Auto-Init, Firefox Staging & Directory Collisions:** `make all` runs `check-submodules` to auto-initialize `third_party/SENSE-The-Game` and `third_party/git` and bundles sysroot `.so`/`.a`/`.o` files. Use `make load-firefox DISK=...` to stage `/applications/firefox` and `ports/rootfs`/`ports/ff_rootfs`; both `disk_editor.py` and `load_applications.py` handle multi-block `IPO_FS` directory hash bucket chains.
+> **Submodule Auto-Init, Firefox Staging & Directory Collisions:** `make all` runs `check-submodules` to auto-initialize `third_party/SENSE-The-Game` and `third_party/git` and bundles sysroot `.so`/`.a`/`.o` files. Use `make load-firefox DISK=...` to stage `/applications/firefox` and `ports/rootfs`/`ports/ff_rootfs`; `disk_editor.py` and `load_applications.py` use unbuffered batched block I/O, extent coalescing, byte-identical unchanged file skipping, `sb.reserved` `HOST_BUSY` synchronization, and automatic directory corruption repair (`repair_dir()`).

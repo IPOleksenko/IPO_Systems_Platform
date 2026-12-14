@@ -13,7 +13,7 @@ description: "Результати збирання: завантажуваль�
 | :--- | :--- | :--- |
 | `build/IPO_OS.bin` | `make image` | Єдиний завантажувальний образ: MBR (`boot.bin`, LBA 0) + 33-секторний проміжок GPT (`LBA 1..33`) + ядро `kernel.bin` (`LBA 34+`), макс. `4078` секторів (`4078 * 512` Б перед Storage Pool `LBA 4078..4095`). |
 | `build/disks/disk.img` | `make disks` | Віртуальний RAW-диск обсягом **8 ГіБ (`8192 MiB`)** із записаним `build/IPO_OS.bin`. Розділ `IPO_FS` (`LBA 4096+`) лишається порожнім до форматування в ОС або через `IPO_OS_Software`. |
-| Готові образи з ПЗ | `IPO_OS_Software` | Передзібрані 512 МіБ (або `2 GiB` через `make create-disk`) образи `disk-clean.img` і `disk-installed.img` з `IPO_FS` від `LBA 4096`. |
+| Готові образи з ПЗ | `IPO_OS_Software` | Передзібрані 512 МіБ (або `4 GiB` (`DISK_SIZE_MB=4096`) через `make create-disk`) образи `disk-clean.img` і `disk-installed.img` з `IPO_FS` від `LBA 4096`. |
 
 У поточному репозиторії немає цілі `make live-image` та утиліти `tools/create_live_image.py`.
 
@@ -24,5 +24,5 @@ description: "Результати збирання: завантажуваль�
 ## Фізичні носії
 
 <Callout type="caution" title="Завантажувальний образ — це не готовий Live USB">
-`make disks` створює сирий диск `8 ГіБ` (`build/disks/disk.img`) із завантажувачем та ядром без попередньо встановлених програм на `IPO_FS` (`LBA 4096+`). Для наповнення застосунками використовуйте інструменти **IPO_OS_Software** (`make format-disk`, `make load-apps`).
+`make disks` створює сирий диск `8 ГіБ` (`build/disks/disk.img`) із завантажувачем та ядром без попередньо встановлених програм на `IPO_FS` (`LBA 4096+`). Для наповнення застосунками використовуйте інструменти **IPO_OS_Software** (`make format-disk`, `make load-apps` для `/applications`, `/drivers`, `/system/*`, `/home/user/*` і `/saves`).
 </Callout>

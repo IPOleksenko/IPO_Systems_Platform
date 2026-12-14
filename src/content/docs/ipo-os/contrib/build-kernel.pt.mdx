@@ -87,3 +87,8 @@ make run DEBUG=1 QEMU_ARGS="-s -S"
 # Run with user SLIRP NAT networking:
 make run NET_MODE=user
 ```
+
+### Audio Auto-Detection & QEMU Peripherals (`mk/config.mk` / `mk/run.mk`):
+- **`AUDIODEV ?= auto`:** Automatically probes working audio backends in order `pa` -> `pipewire` -> `alsa` -> `none` (printing a fallback notice in `mk/run.mk` if PulseAudio is unavailable).
+- **`BT_HOST_VID` / `BT_HOST_PID`:** Optional host USB Bluetooth passthrough attached to `qemu-xhci` (`port=1.5`).
+- **Default `QEMU_FLAGS` Peripherals:** `intel-hda` + `hda-micro` capture, `qemu-xhci` hub + `usb-kbd` + `usb-audio`, `virtio-{keyboard,rng,serial,balloon}-pci`, `sdhci-pci`, `i6300esb` watchdog, and COM2 serial chardev.

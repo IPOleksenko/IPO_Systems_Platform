@@ -13,7 +13,7 @@
       "inode_table_start": "Starting block of primary Inode Table",
       "data_blocks_start": "Starting block of data blocks pool",
       "primary_inodes": "Count of static primary inodes allocated at format time",
-      "reserved": "Reserved superblock expansion padding bytes",
+      "reserved": "Host write-coordination flag/sequence (IPO_FS_SB_HOST_BUSY 0x80000000 + IPO_FS_SB_HOST_SEQ_MASK) & reserved expansion",
       "dynamic_chunk_tree": "LBA of root chunk-tree block for auto-expanding inode tables",
       "dynamic_chunks_count": "Number of active dynamically appended inode chunks",
       "dynamic_inodes_count": "Total capacity of dynamically allocated inodes",

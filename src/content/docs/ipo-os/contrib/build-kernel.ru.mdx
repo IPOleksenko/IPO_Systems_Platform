@@ -87,3 +87,8 @@ make run DEBUG=1 QEMU_ARGS="-s -S"
 # Запуск с пользовательской сетью SLIRP NAT:
 make run NET_MODE=user
 ```
+
+### Переменные аудио, периферии и устройств QEMU (`mk/config.mk`):
+- **`AUDIODEV ?= auto`:** автоматический выбор работающего аудиодрайвера (`pa` -> `pipewire` -> `alsa` -> `none`), предотвращающий падение запуска QEMU без PulseAudio (выводится уведомление в `mk/run.mk`).
+- **`BT_HOST_VID` / `BT_HOST_PID`:** опциональный проброс физического USB Bluetooth-адаптера на контроллер `qemu-xhci` (`port=1.5`).
+- **Стандартная периферия `QEMU_FLAGS`:** дуплекс Intel HDA с микрофоном (`hda-micro`), `qemu-xhci` (`usb-hub`, `usb-kbd`, `usb-audio`), `virtio-{keyboard,rng,serial,balloon}-pci`, `sdhci-pci`, сторожевой таймер `i6300esb` и последовательный порт COM2.

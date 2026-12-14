@@ -1215,6 +1215,14 @@
     "description": "Changes page protection flags (PROT_READ/WRITE/EXEC) on mapped range.",
     "return": "0 en succès, code d'erreur négatif en échec"
   },
+  "IPO_SYSCALL_NANOS": {
+    "description": "Lit l'horodatage monotone haute résolution en nanosecondes via /drivers/ashen_sys.",
+    "return": "0 en cas de succès, 0xFFFFFFFF si pointeur invalide"
+  },
+  "IPO_SYSCALL_ELAPSED_NS": {
+    "description": "Calcule la durée écoulée en nanosecondes depuis l'horodatage initial fourni.",
+    "return": "0 en cas de succès, 0xFFFFFFFF si pointeur invalide"
+  },
   "IPO_SYSCALL_POSIX_ENTER64": {
     "description": "Fait basculer un thread POSIX/ELF64 64 bits en exécution Long Mode via posix.kmd.",
     "return": "0 ou statut de sortie en cas de succès, code d'erreur négatif sinon"
@@ -1274,6 +1282,50 @@
   "IPO_SYSCALL_ASHEN_NET_NUDGE": {
     "description": "Déclenche immédiatement un polling de la pile réseau via ashen_sys.kmd.",
     "return": "Code retour de l'extension (>= 0 en cas de succès)"
+  },
+  "IPO_SYSCALL_MIC_GET_INFO": {
+    "description": "Interroge /drivers/microphone (backend HDA/AC97/VirtIO, fréquence, gain, noise gate et crêtemètres RMS).",
+    "return": "0 en cas de succès, -1 si tampon invalide"
+  },
+  "IPO_SYSCALL_MIC_SET_CONFIG": {
+    "description": "Configure le gain Q15 (0–200 %), le boost +20 dB, la sourdine, le filtre DC, le noise gate et la source.",
+    "return": "0 en cas de succès, code négatif / -1 sinon"
+  },
+  "IPO_SYSCALL_MIC_OPEN": {
+    "description": "Ouvre un flux de capture audio et renvoie un descripteur ipo_mic_handle_t.",
+    "return": "0 en cas de succès, code d'erreur négatif sinon"
+  },
+  "IPO_SYSCALL_MIC_READ": {
+    "description": "Lit des trames PCM S16 capturées avec traitement DSP temps réel.",
+    "return": "Nombre de trames lues (>= 0) ou erreur négative"
+  },
+  "IPO_SYSCALL_MIC_CLOSE": {
+    "description": "Ferme un flux microphone ouvert et libère les ressources audio noyau.",
+    "return": "0 en cas de succès, -1 si descripteur invalide"
+  },
+  "IPO_SYSCALL_MIDI_GET_INFO": {
+    "description": "Renvoie l'état matériel MIDI (MPU-401, COM2, OPL), le masque de notes actives et les compteurs RX/TX.",
+    "return": "0 en cas de succès, -1 si pointeur invalide"
+  },
+  "IPO_SYSCALL_MIDI_READ": {
+    "description": "Lit les événements ipo_midi_event_t depuis l'anneau /drivers/midi via un curseur de séquence.",
+    "return": "Nombre d'événements lus (>= 0) ou -1 si erreur"
+  },
+  "IPO_SYSCALL_MIDI_WRITE": {
+    "description": "Envoie un message MIDI (status, data1, data2) vers MPU-401, port série ou OPL.",
+    "return": "0 en cas de succès, code négatif en cas d'échec"
+  },
+  "IPO_SYSCALL_MIDI_INJECT": {
+    "description": "Injecte un événement MIDI avec identifiant de source (clavier, UDP-MIDI, détecteur acoustique, loopback).",
+    "return": "0 en cas de succès, -1 si paramètres invalides"
+  },
+  "IPO_SYSCALL_MIDI_CLEAR": {
+    "description": "Vide la file circulaire MIDI et réinitialise les compteurs et notes actives.",
+    "return": "0"
+  },
+  "IPO_SYSCALL_SLATE_SETTINGS_CALL": {
+    "description": "Gère les onglets de paramètres extensibles du bureau Slate (/drivers/slate, ABI v1).",
+    "return": "ID fournisseur (>0), statut événement ou 0xFFFFFFFF si erreur"
   },
   "IPO_SYSCALL_EXIT": {
     "description": "Termine le processus appelant, libère la mémoire et change de contexte.",

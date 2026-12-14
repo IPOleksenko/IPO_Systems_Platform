@@ -1215,6 +1215,14 @@
     "description": "Changes page protection flags (PROT_READ/WRITE/EXEC) on mapped range.",
     "return": "0 przy powodzeniu, ujemny kod błędu przy niepowodzeniu"
   },
+  "IPO_SYSCALL_NANOS": {
+    "description": "Odczytuje monotoniczny znacznik czasu w nanosekundach przez /drivers/ashen_sys.",
+    "return": "0 przy sukcesie, 0xFFFFFFFF przy błędnym wskaźniku"
+  },
+  "IPO_SYSCALL_ELAPSED_NS": {
+    "description": "Oblicza czas w nanosekundach, jaki upłynął od podanego znacznika początkowego.",
+    "return": "0 przy sukcesie, 0xFFFFFFFF przy błędnym wskaźniku"
+  },
   "IPO_SYSCALL_POSIX_ENTER64": {
     "description": "Przełącza wątek 64-bit POSIX/ELF64 w tryb Long Mode przez moduł posix.kmd.",
     "return": "0 lub kod wyjścia przy powodzeniu, ujemny kod błędu przy niepowodzeniu"
@@ -1274,6 +1282,50 @@
   "IPO_SYSCALL_ASHEN_NET_NUDGE": {
     "description": "Natychmiast wybudza i odpytuje stos sieciowy przez ashen_sys.kmd.",
     "return": "Kod statusu rozszerzenia (>= 0 przy sukcesie)"
+  },
+  "IPO_SYSCALL_MIC_GET_INFO": {
+    "description": "Pobiera stan /drivers/microphone (backend HDA/AC97/VirtIO, wzmocnienie, bramka szumów, mierniki Peak/RMS).",
+    "return": "0 przy sukcesie, -1 przy błędnym buforze"
+  },
+  "IPO_SYSCALL_MIC_SET_CONFIG": {
+    "description": "Konfiguruje wzmocnienie Q15 (0–200%), podbicie +20 dB, wyciszenie, filtr DC i źródło nagrywania.",
+    "return": "0 przy sukcesie, kod ujemny / -1 przy błędzie"
+  },
+  "IPO_SYSCALL_MIC_OPEN": {
+    "description": "Otwiera strumień przechwytywania dźwięku i zwraca uchwyt ipo_mic_handle_t.",
+    "return": "0 przy sukcesie, ujemny kod błędu przy niepowodzeniu"
+  },
+  "IPO_SYSCALL_MIC_READ": {
+    "description": "Odczytuje próbki PCM S16 z aktywnego strumienia mikrofonu po obróbce DSP.",
+    "return": "Liczba odczytanych ramek (>= 0) lub kod ujemny"
+  },
+  "IPO_SYSCALL_MIC_CLOSE": {
+    "description": "Zamyka aktywny uchwyt nagrywania mikrofonu i zwalnia zasoby audio.",
+    "return": "0 przy sukcesie, -1 przy nieprawidłowym uchwycie"
+  },
+  "IPO_SYSCALL_MIDI_GET_INFO": {
+    "description": "Zwraca status portów MIDI (MPU-401, COM2, OPL), maskę aktywnych nut i liczniki RX/TX.",
+    "return": "0 przy sukcesie, -1 przy błędnym buforze"
+  },
+  "IPO_SYSCALL_MIDI_READ": {
+    "description": "Odczytuje zdarzenia ipo_midi_event_t z bufora kołowego /drivers/midi według kursora sekwencyjnego.",
+    "return": "Liczba zdarzeń (>= 0) lub -1 przy błędzie"
+  },
+  "IPO_SYSCALL_MIDI_WRITE": {
+    "description": "Wysyła komunikat MIDI (status, data1, data2) na wyjście sprzętowe lub syntezator.",
+    "return": "0 przy sukcesie, ujemny kod błędu przy problemie"
+  },
+  "IPO_SYSCALL_MIDI_INJECT": {
+    "description": "Wstrzykuje zdarzenie MIDI ze źródłem (klawiatura, UDP-MIDI, detektor wysokości dźwięku, loopback).",
+    "return": "0 przy sukcesie, -1 przy błędnych argumentach"
+  },
+  "IPO_SYSCALL_MIDI_CLEAR": {
+    "description": "Czyści kolejkę MIDI oraz zeruje aktywne nuty i liczniki zdarzeń.",
+    "return": "0"
+  },
+  "IPO_SYSCALL_SLATE_SETTINGS_CALL": {
+    "description": "Wywołuje rozszerzalne API zakładek ustawień powłoki Slate (/drivers/slate, ABI v1).",
+    "return": "ID dostawcy (>0), flaga zdarzenia lub 0xFFFFFFFF przy błędzie"
   },
   "IPO_SYSCALL_EXIT": {
     "description": "Kończy wywołujący proces, zwalnia pamięć i przełącza kontekst.",

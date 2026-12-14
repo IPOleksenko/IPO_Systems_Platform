@@ -42,7 +42,7 @@ make format-disk DISK=/path/to/disk.img
 python3 tools/load_applications.py --disk /path/to/disk.img --start-lba 4096
 ```
 
-`load_applications.py` targets an already-formatted `IPO_FS` partition at **LBA 4096** (`--format` is disabled; format with `make format-disk DISK=...` first) and supports `--with-firefox` / `--no-firefox` plus multi-block directory hash buckets before loading `/applications`, `/drivers`, `/lib`, `/include`, `/data`, and `/fonts`.
+`load_applications.py` targets an already-formatted `IPO_FS` partition at **LBA 4096** (`--format` is disabled; format with `make format-disk DISK=...` first) and supports `--with-firefox` / `--no-firefox` plus multi-block directory hash buckets plus `sb.reserved` `HOST_BUSY` write coordination and automatic directory repair (`repair_dir()`) when installing `/applications`, `/drivers`, `/lib`, `/include`, `/data`, `/fonts`, `/system/{icons,layouts,meta,themes,config}`, `/home/user/*`, and `/saves`.
 
 ---
 

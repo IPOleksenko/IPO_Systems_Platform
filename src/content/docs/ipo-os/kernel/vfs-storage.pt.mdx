@@ -114,3 +114,5 @@ storage save                    # Force immediate synchronization of pool metada
 ```
 
 > **Multi-Block Extent Allocation & Batch Writes:** `IPO_FS` allocates contiguous multi-block extents and performs batched block writes, while arbitrary storage-pool/directory capacity limits have been eliminated.
+
+> **Instant External Disk Sync & Host Write Coordination (`sb.reserved`):** `IPO_FS` detects external host disk modifications immediately without rebooting via `ipo_fs_poll_external_changes()`, `ipo_fs_sync_now()`, `ipo_fs_try_lock()`, batched multi-block bitmap scans, and pre-mutation `ipo_fs_sync_for_write()` (before create/write/mkdir/delete/rename/truncate). Offline host utilities (`disk_editor.py`, `load_applications.py`) signal active write batches using `IPO_FS_SB_HOST_BUSY` (`0x80000000`) and `IPO_FS_SB_HOST_SEQ_MASK` (`0x7FFFFFFF`) in `sb.reserved` so kernel and host never tear on-disk metadata.

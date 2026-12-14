@@ -1215,6 +1215,14 @@
     "description": "Changes page protection flags (PROT_READ/WRITE/EXEC) on mapped range.",
     "return": "成功時は 0、失敗時は負のエラーコード"
   },
+  "IPO_SYSCALL_NANOS": {
+    "description": "/drivers/ashen_sys 経由で高精度モノトニック時刻（ナノ秒）を取得します。",
+    "return": "成功時 0（argv[0] に uint64_t 書き込み）、不正ポインタ時 0xFFFFFFFF"
+  },
+  "IPO_SYSCALL_ELAPSED_NS": {
+    "description": "指定した開始時刻からの経過時間をナノ秒単位で算出します。",
+    "return": "成功時 0（*argv[1] に格納）、不正ポインタ時 0xFFFFFFFF"
+  },
   "IPO_SYSCALL_POSIX_ENTER64": {
     "description": "64-bit POSIX/ELF64 スレッドを posix.kmd 経由で Long Mode 実行へ移行します。",
     "return": "成功時は 0 または終了ステータス、失敗時は負のエラーコード"
@@ -1274,6 +1282,50 @@
   "IPO_SYSCALL_ASHEN_NET_NUDGE": {
     "description": "ashen_sys.kmd 経由でネットワークスタックのポーリングを即時駆動します。",
     "return": "拡張呼び出しステータス（成功時は >= 0）"
+  },
+  "IPO_SYSCALL_MIC_GET_INFO": {
+    "description": "/drivers/microphone のバックエンド情報、ゲイン、ノイズゲート、Peak/RMS レベルを取得します。",
+    "return": "成功時 0、不正バッファ時 -1"
+  },
+  "IPO_SYSCALL_MIC_SET_CONFIG": {
+    "description": "マイク入力の Q15 ゲイン (0–200%)、+20dB ブースト、ミュート、DC 除去、入力ソースを設定します。",
+    "return": "成功時 0、失敗時負の値 / -1"
+  },
+  "IPO_SYSCALL_MIC_OPEN": {
+    "description": "ハードウェア録音ストリームを開き ipo_mic_handle_t を返します。",
+    "return": "成功時 0、失敗時負のエラーコード"
+  },
+  "IPO_SYSCALL_MIC_READ": {
+    "description": "DSP ゲイン・ノイズゲート適用済みの S16 PCM フレームを録音リングから読み出します。",
+    "return": "読み取ったフレーム数 (>= 0)、不正ハンドル時は負の値"
+  },
+  "IPO_SYSCALL_MIC_CLOSE": {
+    "description": "アクティブなマイク録音ストリームを閉じ、オーディオ資源を解放します。",
+    "return": "成功時 0、無効ハンドル時 -1"
+  },
+  "IPO_SYSCALL_MIDI_GET_INFO": {
+    "description": "/drivers/midi のハードウェア状態（MPU-401/COM2/OPL）および RX/TX 統計を取得します。",
+    "return": "成功時 0、不正ポインタ時 -1"
+  },
+  "IPO_SYSCALL_MIDI_READ": {
+    "description": "シーケンスカーソルを用いてカーネル MIDI リングバッファからイベントを読み取ります。",
+    "return": "取得イベント数 (>= 0)、不正バッファ時 -1"
+  },
+  "IPO_SYSCALL_MIDI_WRITE": {
+    "description": "MIDI メッセージ（status, data1, data2）を MPU-401/COM2/シンセ出力へ送信します。",
+    "return": "成功時 0、失敗時負のコード"
+  },
+  "IPO_SYSCALL_MIDI_INJECT": {
+    "description": "入力ソース種別付きで仮想 MIDI イベント（キーボード、UDP-MIDI、音程抽出、ループバック）を注入します。",
+    "return": "成功時 0、引数エラー時 -1"
+  },
+  "IPO_SYSCALL_MIDI_CLEAR": {
+    "description": "MIDI リングバッファとアクティブノートマスク・各種カウンタを初期化します。",
+    "return": "0"
+  },
+  "IPO_SYSCALL_SLATE_SETTINGS_CALL": {
+    "description": "/drivers/slate の拡張設定 ABI v1（タブ/項目の登録・取得・イベント取得）を実行します。",
+    "return": "プロバイダ ID (>0)、イベント状態、またはエラー時 0xFFFFFFFF"
   },
   "IPO_SYSCALL_EXIT": {
     "description": "呼び出し元プロセスを終了し、メモリを解放してコンテキストを切り替えます。",

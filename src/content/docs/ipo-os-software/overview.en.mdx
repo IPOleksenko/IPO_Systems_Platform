@@ -28,7 +28,7 @@ The `IPO_OS_Software` repository is organized into four primary functional layer
    - **C Runtime Startup (`crt0.o`, `crti.o`, `crtn.o`):** Standard entrypoints for executable binaries and shared modules.
 
 2. **Standard & POSIX Headers (`include/`):**
-   - Unified standard headers (`stdio.h`, `stdlib.h`, `string.h`, `unistd.h`, `fcntl.h`, `sys/socket.h`, `net/ipv6.h`, `netdb.h`, `ashen_sys.h`, `GL/gl.h`, `wm.h`, `syscall.h`).
+   - Unified standard headers (`stdio.h`, `stdlib.h`, `string.h`, `unistd.h`, `fcntl.h`, `sys/socket.h`, `net/ipv6.h`, `netdb.h`, `ashen_sys.h`, `ipo/mic.h`, `ipo/midi.h`, `slate_settings.h`, `GL/gl.h`, `wm.h`, `syscall.h`).
 
 3. **In-OS Developer Toolchain (`build/toolchain/`):**
    - **TinyCC (`tcc`):** Fast in-OS C99 compiler capable of compiling and running scripts directly inside IPO_OS.
@@ -37,7 +37,7 @@ The `IPO_OS_Software` repository is organized into four primary functional layer
    - **NASM:** 32-bit x86 assembler running directly inside the operating system.
    - **GNU Binutils (`gcc`, `g++`, `as`, `ld`, `ar`, `ranlib`, `objcopy`, `objdump`, `readelf`, `nm`, `strip`).
 
-4. **Applications, Drivers & Utilities (36 Apps, 6 Drivers + 15 Toolchain ELFs) (`applications/`):**
+4. **Applications, Drivers & Utilities (44 Apps, 9 Drivers + 15 Toolchain ELFs) (`applications/`):**
    - **DOOM (`doom`):** Full port of official `linuxdoom-1.10` running bare-metal at custom desktop / VGA resolution without artificial frame caps with SB16 audio and BGA graphics.
    - **Text Editor (`edit`):** Interactive modal text editor with syntax display.
    - **3D Demos (`gl_gears`, `gl_cube`, `gl_teapot`):** Hardware-independent 3D TinyGL graphics demonstrations.
@@ -45,6 +45,10 @@ The `IPO_OS_Software` repository is organized into four primary functional layer
    - **Web Browser & POSIX64 Runtime (`firefox`, `elf64_loader`, `/drivers/posix`):** Ported **Firefox 128.5.0esr** running in 64-bit Long Mode over POSIX/Wayland (`libipo_wayland_host.so`, sysroot `.so`/`.a`/`.o`).
    - **Terminal & System Utilities:** `echo`, `hello`, `gpu_info`, `SENSE: The Game`, `git`, `setfont`, and `term_ctl`.
    - **Ashen Realms (`ashen_realms`, `/drivers/ashen_sys`):** Top-down dark fantasy ASCII multiplayer Action RPG (`ashen.mk`) with an embedded Co-op server, IPv4/IPv6 UDP/TCP networking (`0x2200`–`0x220B`), modular engine (`ecs`, `ascii_fb`, `synth_audio`, `phys`, `pal`, `save_sys`), 11 realms, 6 classes with multiclassing, pets/mounts, Creative sandbox, 3-phase Ashen King boss, and `/drivers/ashen_sys` telemetry (`0x2210`–`0x2211`).
+   - **Slate Graphical Shell (`/drivers/slate`, `/autorun`):** Autostart `.kmd` desktop shell with dynamic `IPO_FS` File Explorer, Start menu global search, customizable `.lay` layouts (`/system/layouts/{slate_modern,slate_classic,compact_top}.lay`), `.thm` themes, zero-hardcode `/system/meta/*.meta` & `/system/icons/*.ico` discovery, and `slate.settings` ABI v1 (`0x2250`).
+   - **Creative & Media Studio:** **ChromaForge** (`paint` — RGBA+ editor with unbounded layers), **PrismPlay** (`player` — high-FPS universal photo/video/audio player with alpha support), **FrameCut** (`videoedit` — video editor), and **WaveCraft** (`audioedit` — audio & MIDI workstation with live mic/MIDI capture and `.mid` export), plus WM mode in **`edit`**.
+   - **Arcade & Puzzle Collection:** **Pong** (`pong`, 1P/2P DICE circuit emulator port), **Snake** (`snake`, BSD `worm` port), **Minesweeper** (`minesweeper`, configurable board), and **Maze** (`maze`, randomized multi-algorithm generator), plus clean exit/input teardown in **`doom`** and **`SENSE: The Game`**.
+   - **Hardware & System Drivers (`/drivers/`, 9 KMD modules):** Added `microphone` (`<ipo/mic.h>`, `0x2230`–`0x2234`) and `midi` (`<ipo/midi.h>`, `0x2240`–`0x2244`) alongside `rtl8139`, `ashen_sys`, `slate`, `posix`, `touchpad`, `gamepad`, and `custom_proto`.
 
 ---
 
@@ -53,16 +57,16 @@ The `IPO_OS_Software` repository is organized into four primary functional layer
 IPO_OS and IPO_OS_Software provide two flexible distribution models for developers and users:
 
 ### Option 1: Clean Disk + Pre-Compiled Applications Package
-- **`disk-clean.img`:** A clean 512 MiB downloadable disk image (or `2 GiB` when created via `make create-disk`) pre-formatted with the 64-bit extent-based `IPO_FS` filesystem. It contains no pre-installed applications, providing a blank slate for custom development.
+- **`disk-clean.img`:** A clean 512 MiB downloadable disk image (or `4 GiB` when created via `make create-disk`) pre-formatted with the 64-bit extent-based `IPO_FS` filesystem. It contains no pre-installed applications, providing a blank slate for custom development.
 - **`applications.zip`:** A lightweight archive containing **only pre-compiled production binaries** (no source code or build scripts):
   - Compiled user application binaries (`applications/*.bin` + `doom1.wad`)
   - Compiled in-OS toolchain executables (`toolchain/*.elf`)
   - Pre-built runtime libraries and linker script (`lib/*.a`, `lib/*.o`, `lib/linker.ld`)
   - SDK C/POSIX/GL header files (`include/`)
-  - Console font databases (`fonts/*.fnt`)
+  - Compiled `.kmd`/executable drivers (`drivers/*`), Console font databases (`fonts/*.fnt`), Slate `.ico` icons (`system/icons/`), `.lay` layouts (`system/layouts/`), and `.meta` app descriptors (`system/meta/`)
 
 ### Option 2: Pre-Populated System Disk
-- **`disk-installed.img`:** A ready-to-use 512 MiB downloadable virtual disk image (or `2 GiB` via `make create-disk`) with all applications, DOOM, toolchains, runtime libraries, and font databases already installed under ``/applications`, `/drivers`, `/lib`, recursive `/include`, `/data`, and `/fonts`. Simply attach this disk to QEMU or flash it to a physical drive, and boot into a fully featured environment immediately.
+- **`disk-installed.img`:** A ready-to-use 512 MiB downloadable virtual disk image (or `4 GiB` via `make create-disk`) with all applications, DOOM, toolchains, runtime libraries, and font databases already installed under `/applications`, `/drivers`, `/lib`, recursive `/include`, `/data`, `/fonts`, `/system/{config,services,themes,layouts,icons,meta,fonts,data}`, `/home/user/{Desktop,Documents,Downloads,Pictures,Music,Videos}`, and `/saves`. Simply attach this disk to QEMU or flash it to a physical drive, and boot into a fully featured environment immediately.
 
 ---
 

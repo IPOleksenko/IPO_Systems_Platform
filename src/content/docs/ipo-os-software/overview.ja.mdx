@@ -28,7 +28,7 @@ IPO_OS はカーネル、ハードウェアドライバ、メモリ管理、ス�
    - **CRT モジュール (`crt0.o`, `crti.o`, `crtn.o`):** バイナリのエントリポイント。
 
 2. **標準ヘッダー (`include/`):**
-   - 統一ヘッダー群 (`stdio.h`, `stdlib.h`, `unistd.h`, `sys/socket.h`, `net/ipv6.h`, `netdb.h`, `ashen_sys.h`, `GL/gl.h`, `wm.h`, `syscall.h`)。
+   - 統一ヘッダー群 (`stdio.h`, `stdlib.h`, `unistd.h`, `sys/socket.h`, `net/ipv6.h`, `netdb.h`, `ashen_sys.h`, `ipo/mic.h`, `ipo/midi.h`, `slate_settings.h`, `GL/gl.h`, `wm.h`, `syscall.h`)。
 
 3. **OS内開発ツールチェーン (`build/toolchain/`):**
    - **TinyCC (`tcc`):** IPO_OS 内で直接動作する高速 C99 コンパイラ。
@@ -37,7 +37,7 @@ IPO_OS はカーネル、ハードウェアドライバ、メモリ管理、ス�
    - **NASM:** 32ビット x86 アセンブラ。
    - **GNU Binutils (`gcc`, `g++`, `as`, `ld`, `ar`, `ranlib`, `objcopy`, `objdump`, `readelf`, `nm`, `strip`)。**
 
-4. **アプリケーションとユーティリティ (`applications/`):**
+4. **アプリケーション、ドライバ、ユーティリティ (44 アプリ、9 ドライバ + 15 ツールチェーン ELF) (`applications/`):**
    - **DOOM (`doom`):** 可変デスクトップ／VGA 解像度・FPS 上限なし・オーディオ対応の公式 `linuxdoom-1.10` 完全移植版。
    - **テキストエディタ (`edit`):** インタラクティブエディタ。
    - **3Dデモ (`gl_gears`, `gl_cube`, `gl_teapot`):** TinyGL グラフィックテスト。
@@ -45,6 +45,10 @@ IPO_OS はカーネル、ハードウェアドライバ、メモリ管理、ス�
    - **ブラウザ・POSIX64 ランタイム (`firefox`, `elf64_loader`, `/drivers/posix`):** 64ビット POSIX/Wayland 環境で動作する **Firefox 128.5.0esr**。
    - **コンソールユーティリティ:** `echo`、`hello`、`gpu_info`、`SENSE: The Game`、`git`、`setfont`、`term_ctl`。
    - **Ashen Realms (`ashen_realms`, `/drivers/ashen_sys`):** 協力ホスト内蔵のトップダウン ASCII ダークファンタジー・マルチプレイ Action RPG (`ashen.mk`)。IPv4/IPv6 UDP/TCP (`0x2200`–`0x220B`)、11 領域、6 クラス+マルチクラス、クリエイティブモード、3段階ボス戦、`/drivers/ashen_sys` (`0x2210`–`0x2211`) を備えます。
+   - **Slate Graphical Shell (`/drivers/slate`, `/autorun`):** Autostart `.kmd` desktop shell with dynamic `IPO_FS` File Explorer, Start menu global search, customizable `.lay` layouts (`/system/layouts/{slate_modern,slate_classic,compact_top}.lay`), `.thm` themes, zero-hardcode `/system/meta/*.meta` & `/system/icons/*.ico` discovery, and `slate.settings` ABI v1 (`0x2250`).
+   - **Creative & Media Studio:** **ChromaForge** (`paint` — RGBA+ editor with unbounded layers), **PrismPlay** (`player` — high-FPS universal photo/video/audio player with alpha support), **FrameCut** (`videoedit` — video editor), and **WaveCraft** (`audioedit` — audio & MIDI workstation with live mic/MIDI capture and `.mid` export), plus WM mode in **`edit`**.
+   - **Arcade & Puzzle Collection:** **Pong** (`pong`, 1P/2P DICE circuit emulator port), **Snake** (`snake`, BSD `worm` port), **Minesweeper** (`minesweeper`, configurable board), and **Maze** (`maze`, randomized multi-algorithm generator), plus clean exit/input teardown in **`doom`** and **`SENSE: The Game`**.
+   - **Hardware & System Drivers (`/drivers/`, 9 KMD modules):** Added `microphone` (`<ipo/mic.h>`, `0x2230`–`0x2234`) and `midi` (`<ipo/midi.h>`, `0x2240`–`0x2244`) alongside `rtl8139`, `ashen_sys`, `slate`, `posix`, `touchpad`, `gamepad`, and `custom_proto`.
 
 ---
 
@@ -53,16 +57,16 @@ IPO_OS はカーネル、ハードウェアドライバ、メモリ管理、ス�
 開発者およびユーザー向けに2つの配布形式を用意しています：
 
 ### オプション 1: クリーンディスク + コンパイル済みアプリケーションパッケージ
-- **`disk-clean.img`:** `IPO_FS` ファイルシステムでフォーマットされたクリーンな 512 MiB (`2 GiB` via `make create-disk`) ディスクイメージ。
+- **`disk-clean.img`:** `IPO_FS` ファイルシステムでフォーマットされたクリーンな 512 MiB (`4 GiB` via `make create-disk`) ディスクイメージ。
 - **`applications.zip`:** **コンパイル済みバイナリのみ** を含む軽量アーカイブ（ソースコードやビルドスクリプトは含まれません）：
   - アプリケーションバイナリ (`applications/*.bin` + `doom1.wad`)
   - ツールチェーン実行ファイル (`toolchain/*.elf`)
   - ランタイムライブラリとリンカースクリプト (`lib/*.a`, `lib/*.o`, `lib/linker.ld`)
   - SDK ヘッダーファイル (`include/`)
-  - フォントデータベース (`fonts/*.fnt`)
+  - フォントデータベース (`fonts/*.fnt`), `drivers/*`, `.ico`, `.lay`, `.meta` (`system/*`)
 
 ### オプション 2: プリインストール済みシステムディスク
-- **`disk-installed.img`:** 全てのアプリ、DOOM、コンパイラ、ライブラリ、フォントが `/applications`, `/lib`, `/include`, `/fonts` にインストール済みの 512 MiB (`2 GiB` via `make create-disk`) ディスクイメージ。
+- **`disk-installed.img`:** 全てのアプリ、DOOM、コンパイラ、ライブラリ、フォントが `/applications`, `/lib`, `/include`, `/fonts`, `/drivers`, `/system/*`, `/home/user/*`, `/saves` にインストール済みの 512 MiB (`4 GiB` via `make create-disk`) ディスクイメージ。
 
 ---
 

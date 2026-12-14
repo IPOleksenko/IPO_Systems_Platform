@@ -42,7 +42,7 @@ make format-disk DISK=/path/to/disk.img
 python3 tools/load_applications.py --disk /path/to/disk.img --start-lba 4096
 ```
 
-Утилита `load_applications.py` работает с уже отформатированным разделом `IPO_FS` по **LBA 4096** (флаг `--format` отключён — форматируйте диск через `make format-disk DISK=...`), поддерживает `--with-firefox`/`--no-firefox` и цепочки коллизий хэшей директорий при загрузке `/applications`, `/drivers`, `/lib`, `/include`, `/data` и `/fonts`.
+Утилита `load_applications.py` работает с уже отформатированным разделом `IPO_FS` по **LBA 4096** (флаг `--format` отключён — форматируйте диск через `make format-disk DISK=...`), поддерживает `--with-firefox`/`--no-firefox` и цепочки коллизий хэшей директорий с координацией хостовой записи (`sb.reserved` `HOST_BUSY`), автовосстановлением каталогов (`repair_dir()`) и развёртыванием `/applications`, `/drivers`, `/lib`, `/include`, `/data`, `/fonts`, `/system/{icons,layouts,meta,themes,config}`, `/home/user/*` и `/saves`.
 
 ---
 

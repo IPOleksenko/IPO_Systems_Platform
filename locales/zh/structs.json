@@ -13,7 +13,7 @@
       "inode_table_start": "Starting block of Inode Table",
       "data_blocks_start": "Starting block of data blocks pool",
       "primary_inodes": "格式化时创建的初始静态 inode 数量",
-      "reserved": "保留对齐字节",
+      "reserved": "主机外部写入协调标志/序列（IPO_FS_SB_HOST_BUSY 0x80000000 + 序列掩码）与保留扩展位",
       "dynamic_chunk_tree": "动态扩展 inode 块树的根 LBA",
       "dynamic_chunks_count": "已附加的动态 inode 块数量",
       "dynamic_inodes_count": "动态分配 inode 的总容量",

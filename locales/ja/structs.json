@@ -13,7 +13,7 @@
       "inode_table_start": "Starting block of Inode Table",
       "data_blocks_start": "Starting block of data blocks pool",
       "primary_inodes": "フォーマット時に作成される初期静的 iノード数",
-      "reserved": "予約済みアラインメント領域",
+      "reserved": "外部書き込み協調フラグ／シーケンス (IPO_FS_SB_HOST_BUSY 0x80000000) および予約拡張領域",
       "dynamic_chunk_tree": "動的 iノードチャンクツリーのルート LBA",
       "dynamic_chunks_count": "有効な動的 iノードチャンク数",
       "dynamic_inodes_count": "動的 iノード総容量",

@@ -324,9 +324,10 @@ make clean-lib    # Cleans kernel library artifacts
 make clean-disks  # Removes build/disks directory
 
 # === IPO_OS_Software (Userland Ecosystem & Modular Drivers) ===
-# Build all libraries, 6 /drivers/* executables (.kmd), 36 apps, 15 toolchain ELFs, and fonts:
+# Build all libraries, 9 /drivers/* executables (.kmd), 44 apps, 15 toolchain ELFs, fonts, and Slate icons:
 make -C ../IPO_OS_Software all
 make -C ../IPO_OS_Software drivers
+make -C ../IPO_OS_Software icons
 make -C ../IPO_OS_Software load-apps DISK=../IPO_OS/build/disks/disk.img
 `
   },
@@ -2653,6 +2654,18 @@ export const sharedSyscallsList: SyscallDoc[] = [
     signature: 'int ipo_mprotect(void *addr, uint32_t len, uint32_t prot)',
   },
   {
+    numHex: '0x1209',
+    numDec: 4617,
+    name: 'IPO_SYSCALL_NANOS',
+    signature: 'uint64_t ipo_nanos(void)',
+  },
+  {
+    numHex: '0x120A',
+    numDec: 4618,
+    name: 'IPO_SYSCALL_ELAPSED_NS',
+    signature: 'uint64_t ipo_elapsed_ns(uint64_t start_ns)',
+  },
+  {
     numHex: '0x2100',
     numDec: 8448,
     name: 'IPO_SYSCALL_POSIX_ENTER64',
@@ -2741,6 +2754,72 @@ export const sharedSyscallsList: SyscallDoc[] = [
     numDec: 8721,
     name: 'IPO_SYSCALL_ASHEN_NET_NUDGE',
     signature: 'int ipo_ashen_net_nudge(void)',
+  },
+  {
+    numHex: '0x2230',
+    numDec: 8752,
+    name: 'IPO_SYSCALL_MIC_GET_INFO',
+    signature: 'int ipo_mic_get_info(ipo_mic_info_t *out_info)',
+  },
+  {
+    numHex: '0x2231',
+    numDec: 8753,
+    name: 'IPO_SYSCALL_MIC_SET_CONFIG',
+    signature: 'int ipo_mic_set_config(const ipo_mic_config_t *cfg)',
+  },
+  {
+    numHex: '0x2232',
+    numDec: 8754,
+    name: 'IPO_SYSCALL_MIC_OPEN',
+    signature: 'int ipo_mic_open(uint32_t sample_rate, int channels, uint32_t buffer_frames, ipo_mic_handle_t *out_handle)',
+  },
+  {
+    numHex: '0x2233',
+    numDec: 8755,
+    name: 'IPO_SYSCALL_MIC_READ',
+    signature: 'int ipo_mic_read_s16(ipo_mic_handle_t handle, int16_t *out_pcm, size_t max_frames)',
+  },
+  {
+    numHex: '0x2234',
+    numDec: 8756,
+    name: 'IPO_SYSCALL_MIC_CLOSE',
+    signature: 'int ipo_mic_close(ipo_mic_handle_t handle)',
+  },
+  {
+    numHex: '0x2240',
+    numDec: 8768,
+    name: 'IPO_SYSCALL_MIDI_GET_INFO',
+    signature: 'int ipo_midi_get_info(ipo_midi_info_t *out_info)',
+  },
+  {
+    numHex: '0x2241',
+    numDec: 8769,
+    name: 'IPO_SYSCALL_MIDI_READ',
+    signature: 'int ipo_midi_read(ipo_midi_event_t *out_events, uint32_t max_count, uint32_t *in_out_cursor)',
+  },
+  {
+    numHex: '0x2242',
+    numDec: 8770,
+    name: 'IPO_SYSCALL_MIDI_WRITE',
+    signature: 'int ipo_midi_write(uint8_t status, uint8_t data1, uint8_t data2)',
+  },
+  {
+    numHex: '0x2243',
+    numDec: 8771,
+    name: 'IPO_SYSCALL_MIDI_INJECT',
+    signature: 'int ipo_midi_inject(uint8_t status, uint8_t data1, uint8_t data2, uint8_t source)',
+  },
+  {
+    numHex: '0x2244',
+    numDec: 8772,
+    name: 'IPO_SYSCALL_MIDI_CLEAR',
+    signature: 'int ipo_midi_clear(void)',
+  },
+  {
+    numHex: '0x2250',
+    numDec: 8784,
+    name: 'IPO_SYSCALL_SLATE_SETTINGS_CALL',
+    signature: 'int slate_settings_user_call(uint32_t op, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3)',
   },
   {
     numHex: '0xFFFF',

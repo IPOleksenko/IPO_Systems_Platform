@@ -1215,6 +1215,14 @@
     "description": "修改 page protection flags (PROT_READ/WRITE/EXEC) on mapped range.",
     "return": "成功返回 0，失败返回负错误码"
   },
+  "IPO_SYSCALL_NANOS": {
+    "description": "通过 /drivers/ashen_sys 读取高精度单调纳秒时间戳。",
+    "return": "成功返回 0（向 argv[0] 写入 uint64_t），无效指针返回 0xFFFFFFFF"
+  },
+  "IPO_SYSCALL_ELAPSED_NS": {
+    "description": "计算自传入起始时间戳以来经过的纳秒数。",
+    "return": "成功返回 0（写入 *argv[1]），无效指针返回 0xFFFFFFFF"
+  },
   "IPO_SYSCALL_POSIX_ENTER64": {
     "description": "通过 posix.kmd 将 64 位 POSIX/ELF64 线程切换至 Long Mode 执行上下文。",
     "return": "成功返回 0 或退出状态，失败返回负错误码"
@@ -1274,6 +1282,50 @@
   "IPO_SYSCALL_ASHEN_NET_NUDGE": {
     "description": "通过 ashen_sys.kmd 立即唤醒并轮询内核网络协议栈。",
     "return": "扩展调用状态码（成功时 >= 0）"
+  },
+  "IPO_SYSCALL_MIC_GET_INFO": {
+    "description": "获取 /drivers/microphone 的后端信息（HDA/AC97/VirtIO）、采样率、增益、噪声门与实时峰值/RMS 电平。",
+    "return": "成功返回 0，无效缓冲区返回 -1"
+  },
+  "IPO_SYSCALL_MIC_SET_CONFIG": {
+    "description": "配置麦克风 Q15 增益（0–200%）、+20dB 增强、静音、直流滤波、噪声门与输入源。",
+    "return": "成功返回 0，失败返回负值 / -1"
+  },
+  "IPO_SYSCALL_MIC_OPEN": {
+    "description": "打开硬件音频采集流并返回 ipo_mic_handle_t 句柄。",
+    "return": "成功返回 0，失败返回负错误码"
+  },
+  "IPO_SYSCALL_MIC_READ": {
+    "description": "读取经实时 DSP 增益与噪声门处理的 S16 PCM 采样帧。",
+    "return": "读取帧数（>= 0）或负错误码"
+  },
+  "IPO_SYSCALL_MIC_CLOSE": {
+    "description": "关闭活动麦克风采集句柄并释放内核音频资源。",
+    "return": "成功返回 0，句柄无效返回 -1"
+  },
+  "IPO_SYSCALL_MIDI_GET_INFO": {
+    "description": "查询 /drivers/midi 硬件状态（MPU-401、COM2、OPL 端口）、活动音符掩码与 RX/TX 计数。",
+    "return": "成功返回 0，指针无效返回 -1"
+  },
+  "IPO_SYSCALL_MIDI_READ": {
+    "description": "根据序列游标从内核 MIDI 环形缓冲区读取待处理 ipo_midi_event_t 事件。",
+    "return": "读取事件数（>= 0），无效缓冲区返回 -1"
+  },
+  "IPO_SYSCALL_MIDI_WRITE": {
+    "description": "向 MPU-401 / 串口 / OPL 输出发送 MIDI 消息（status, data1, data2）。",
+    "return": "成功返回 0，输出失败返回负错误码"
+  },
+  "IPO_SYSCALL_MIDI_INJECT": {
+    "description": "向 MIDI 中心注入带来源标记的事件（键盘、UDP-MIDI、音高提取或回环测试）。",
+    "return": "成功返回 0，参数无效返回 -1"
+  },
+  "IPO_SYSCALL_MIDI_CLEAR": {
+    "description": "清空 MIDI 环形队列并重置活动音符与统计计数器。",
+    "return": "0"
+  },
+  "IPO_SYSCALL_SLATE_SETTINGS_CALL": {
+    "description": "调度 Slate 图形桌面可扩展设置 ABI v1 操作（注册选项卡/设置项、读写与事件轮询）。",
+    "return": "提供者 ID（>0）、ABI 版本/事件标志，出错返回 0xFFFFFFFF"
   },
   "IPO_SYSCALL_EXIT": {
     "description": "终止调用进程，释放内存并切换上下文。",

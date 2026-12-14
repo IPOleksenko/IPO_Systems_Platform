@@ -661,7 +661,7 @@ export function generateDiagramSvg(id: string, labels: Record<string, string>): 
         <text x="115" y="290" text-anchor="middle" class="text-desc">0x00: Divide Error (#DE)</text>
         <text x="115" y="315" text-anchor="middle" class="text-desc">0x0D: Protection Fault (#GP)</text>
         <text x="115" y="340" text-anchor="middle" class="text-desc">0x0E: #PF (Dynamic Stack)</text>
-        <text x="115" y="375" text-anchor="middle" class="text-title">${labels.trap_80 || 'int $0x80: 320 Syscalls'}</text>
+        <text x="115" y="375" text-anchor="middle" class="text-title">${labels.trap_80 || 'int $0x80: 333 Syscalls'}</text>
 
         <path d="M230 110 L300 230" class="arrow" />
         <path d="M230 320 L300 250" class="arrow" />
@@ -699,7 +699,7 @@ export function generateDiagramSvg(id: string, labels: Record<string, string>): 
         <!-- Layer 1: KMOD & Syscalls / Extensions -->
         <rect x="0" y="0" width="740" height="55" class="box" />
         <text x="370" y="28" text-anchor="middle" class="text-title">${labels.drv_layer1 || 'External /drivers/* Executables & KMOD (.kmd) + IPO Extensions'}</text>
-        <text x="370" y="46" text-anchor="middle" class="text-desc">${labels.drv_layer1_desc || 'kmod_load_file(), ipo_ext_*(), ipo_chan_*() ("eth0"), Dynamic Syscalls 0x1090..0x109F / 0x2200..0x2211'}</text>
+        <text x="370" y="46" text-anchor="middle" class="text-desc">${labels.drv_layer1_desc || 'kmod_load_file(), ipo_ext_*(), ipo_chan_*() ("eth0"), Dynamic Syscalls 0x1090..0x109F / 0x2200..0x2250'}</text>
 
         <path d="M370 55 L370 95" class="arrow" />
 

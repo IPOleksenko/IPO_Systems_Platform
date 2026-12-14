@@ -42,7 +42,7 @@ make format-disk DISK=/path/to/disk.img
 python3 tools/load_applications.py --disk /path/to/disk.img --start-lba 4096
 ```
 
-Утиліта `load_applications.py` працює з уже відформатованим розділом `IPO_FS` на **LBA 4096** (`--format` вимкнено — спершу запустіть `make format-disk DISK=...`), підтримує `--with-firefox`/`--no-firefox` і багатоблокові кошики хешів при завантаженні `/applications`, `/drivers`, `/lib`, `/include`, `/data` та `/fonts`.
+Утиліта `load_applications.py` працює з уже відформатованим розділом `IPO_FS` на **LBA 4096** (`--format` вимкнено — спершу запустіть `make format-disk DISK=...`), підтримує `--with-firefox`/`--no-firefox` і багатоблокові кошики хешів із координацією зовнішнього запису (`sb.reserved` `HOST_BUSY`), автовідновленням каталогів (`repair_dir()`) та встановленням `/applications`, `/drivers`, `/lib`, `/include`, `/data`, `/fonts`, `/system/{icons,layouts,meta}`, `/home/user/*` і `/saves`.
 
 ---
 

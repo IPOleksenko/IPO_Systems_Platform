@@ -13,7 +13,7 @@ The current IPO_OS build creates a boot image, an auxiliary data disk, and a bla
 | :--- | :--- | :--- |
 | `build/IPO_OS.bin` | `make image` | Unified OS image: MBR (`boot.bin` at LBA 0) + 33-sector GPT gap (`LBA 1..33`) + `kernel.bin` (`LBA 34+`), capped at `4078` sectors (`4078 * 512` B before Storage Pool metadata `LBA 4078..4095`). |
 | `build/disks/disk.img` | `make disks` | **8 GiB (`8192 MiB`)** sparse raw disk image with `build/IPO_OS.bin` written at LBA 0+. Its `IPO_FS` partition (`LBA 4096+`) is unpopulated until formatted at boot or via `IPO_OS_Software`. |
-| Downloadable userland disks | `IPO_OS_Software` | Prebuilt `512 MiB` virtual disks (`disk-clean.img`, `disk-installed.img`) or `2 GiB` (`DISK_SIZE_MB=2048`) disks formatted at `LBA 4096`. |
+| Downloadable userland disks | `IPO_OS_Software` | Prebuilt `512 MiB` virtual disks (`disk-clean.img`, `disk-installed.img`) or `4 GiB` (`DISK_SIZE_MB=4096`) disks formatted at `LBA 4096`. |
 
 
 
@@ -26,5 +26,5 @@ The current IPO_OS source tree no longer includes `disk_editor.py` or host-side 
 ## Physical Media
 
 <Callout type="caution" title="The boot image is not a complete Live USB">
-`make disks` creates an 8 GiB `build/disks/disk.img` carrying only the bootloader and kernel (`LBA 0..4077`); it does not pre-populate userland applications. Use **IPO_OS_Software** (`make format-disk`, `make load-apps`, `make load-firefox`) to populate `/applications`, `/drivers`, `/lib`, and `/fonts` at `LBA 4096`.
+`make disks` creates an 8 GiB `build/disks/disk.img` carrying only the bootloader and kernel (`LBA 0..4077`); it does not pre-populate userland applications. Use **IPO_OS_Software** (`make format-disk`, `make load-apps`, `make load-firefox`) to populate `/applications`, `/drivers`, `/lib`, `/fonts`, `/system/*`, `/home/user/*`, and `/saves` at `LBA 4096`.
 </Callout>

@@ -113,6 +113,34 @@ def collect_files(repo: Path, require_compiled: bool = True) -> list[tuple[Path,
     if autorun.is_file():
         files.append((autorun, "/autorun"))
 
+    for binary in app_binaries:
+        app_name = binary.name[:-4] if binary.name.endswith(".bin") else binary.name
+        meta_src = repo / "applications" / app_name / f"{app_name}.meta"
+        if meta_src.is_file():
+            files.append((meta_src, f"/system/meta/{app_name}.meta"))
+
+    app_meta_dir = repo / "assets" / "app_meta"
+    if app_meta_dir.is_dir():
+        for mf in sorted(app_meta_dir.glob("*.meta")):
+            if mf.is_file():
+                files.append((mf, f"/system/meta/{mf.name}"))
+
+    layouts_dir = repo / "assets" / "layouts"
+    if layouts_dir.is_dir():
+        for lf in sorted(layouts_dir.glob("*.lay")):
+            if lf.is_file():
+                files.append((lf, f"/system/layouts/{lf.name}"))
+
+    icons_dir = repo / "build" / "system" / "icons"
+    if icons_dir.is_dir():
+        for ico in sorted(icons_dir.glob("*.ico")):
+            if ico.is_file():
+                files.append((ico, f"/system/icons/{ico.name}"))
+
+    sense_ico = repo / "third_party" / "SENSE-The-Game" / "app" / "src" / "main" / "assets" / "icon.ico"
+    if sense_ico.is_file():
+        files.append((sense_ico, "/system/icons/sense.ico"))
+
     # Deduplicate while keeping last source if tcc/include vs include overlap cleanly
     dedup: dict[str, Path] = {}
     for src, dst in files:
@@ -145,6 +173,8 @@ def main() -> None:
     )
     has_drivers = any(path.startswith("/drivers/") for _, path in files)
     has_libs = all((repo / "build" / "lib" / lib).is_file() for lib in LIBRARY_FILES)
+    icons_dir = repo / "build" / "system" / "icons"
+    has_icons = icons_dir.is_dir() and any(icons_dir.glob("*.ico"))
 
     if not has_apps or not has_drivers or not has_libs or installed_tools != expected_tools:
         print("Building missing IPO_OS_Software applications, drivers, libraries, or toolchain outputs...")
@@ -155,6 +185,9 @@ def main() -> None:
             missing = sorted(expected_tools - installed_tools)
             raise RuntimeError(f"IPO_OS_Software is missing built toolchain files: {', '.join(missing)}")
     else:
+        if not has_icons:
+            print("Generating missing Slate desktop/application .ico icons...")
+            subprocess.run(["make", "icons"], cwd=repo, check=True)
         files = collect_files(repo, require_compiled=True)
 
     if not any(path.startswith("/applications/") for _, path in files):

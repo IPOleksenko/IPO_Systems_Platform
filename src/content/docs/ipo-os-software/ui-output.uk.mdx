@@ -152,3 +152,7 @@ void vga_show_overlay_cursor(void); // Відновити системний к�
 
 
 > **Ізоляція робочих столів та іконка згорнутої вкладки на панелі завдань:** Окремі пакетні команди `&` суворо ізолюють віртуальні робочі столи між VGA, WM, перехоплювачами PS/2 та `Ctrl+C` (відстежуючи затиснуті модифікатори на зразок `Right Ctrl + PgUp/PgDn`), а згорнуті вкладки на панелі завдань відображають чітку іконку `7x9` (`wm_draw_minimized_tab_icon`) замість `_`.
+
+## 🖥️ 5. Графічна оболонка Slate (`/drivers/slate`)
+
+Модуль `/drivers/slate` (автозапуск через `/autorun`) перетворює середовище WM на налаштовувану стільницю з динамічним провідником `IPO_FS`, меню «Пуск» із глобальним пошуком, профілями розкладки `/system/layouts/{slate_modern,slate_classic,compact_top}.lay`, темами `.thm`, автоматичним виявленням `.meta`/`.ico` (`/system/meta/`, `/system/icons/`) і розширюваним ABI налаштувань `slate.settings` (`0x2250`). Творчий пакет включає **ChromaForge** (`paint`), **PrismPlay** (`player`), **FrameCut** (`videoedit`), **WaveCraft** (`audioedit`) та WM-режим у **`edit`**.

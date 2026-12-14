@@ -1,6 +1,6 @@
 ---
 title: "Полный справочник системных вызовов"
-description: "Исчерпывающий справочник всех 320 системных вызовов IPO_OS: номера, сигнатуры, регистры ABI int 0x80, параметры и коды возврата."
+description: "Исчерпывающий справочник всех 333 системных вызовов IPO_OS: номера, сигнатуры, регистры ABI int 0x80, параметры и коды возврата."
 ---
 
 import SharedSyscallTable from '../../../../components/SharedSyscallTable.astro';
@@ -37,7 +37,7 @@ import Callout from '../../../../components/Callout.astro';
 
 ## 📋 Интерактивная таблица всех системных вызовов
 
-Ниже представлена полная сводка всех 320 зарегистрированных системных вызовов ядра IPO_OS:
+Ниже представлена полная сводка всех 333 зарегистрированных системных вызовов ядра IPO_OS:
 
 <SharedSyscallTable />
 
@@ -254,7 +254,7 @@ import Callout from '../../../../components/Callout.astro';
 - **`0x105A` `IPO_SYSCALL_KEYMAP_GET_NAME`:** Получение текстовой метки раскладки ("EN", "RU", "UA", "ZH").
 - **`0x105B` `IPO_SYSCALL_FONT_GET_INFO`:** Получение имени шрифта и числа загруженных глифов.
 - **`0x105C` `IPO_SYSCALL_VGA_GLYPH`:** Отрисовка произвольного глифа Unicode на экране VGA.
-- **`0x105D` `IPO_SYSCALL_VGA_SET_MODE`:** Переключение видеорежима (`0`=текст `0x03`, `1`=VGA Mode `0x13` 320x200, `2/3`=flip, `4`=произвольное разрешение LFB/VirGL).
+- **`0x105D` `IPO_SYSCALL_VGA_SET_MODE`:** Переключение видеорежима (`0`=текст `0x03`, `1`=VGA Mode `0x13` 333x200, `2/3`=flip, `4`=произвольное разрешение LFB/VirGL).
 - **`0x105E` `IPO_SYSCALL_VGA_GET_MODE`:** Запрос текущего активного видеорежима.
 
 ---
@@ -404,14 +404,17 @@ int connect_endpoint(int sockfd, const char *host_or_ip, uint16_t port);
 
 ---
 
-## 🚀 Расширенные группы системных вызовов (`0x10F0`–`0x1208`, сеть KMD `0x1090`–`0x109F` / `0x2200`–`0x220B` и `ashen_sys` `0x2210`–`0x2211`)
+## 🚀 Расширенные группы системных вызовов (`0x10F0`–`0x120A`, сеть KMD `0x1090`–`0x109F` / `0x2200`–`0x220B` и `ashen_sys` `0x2210`–`0x2250`)
 
-Все 320 активных вызовов доступны в интерактивной таблице выше:
+Все 333 активных вызовов доступны в интерактивной таблице выше:
 - **IPC, каналы и разделяемая память SHM (`0x10F0`–`0x1104`):** именованные точки, саморасширяющиеся трубы, уведомления и zero-copy SHM (`0xD0000000+`).
 - **Сигналы POSIX, Pthreads, Futex и MMap (`0x1110`–`0x1130`, `0x1200`–`0x1208`):** `sigaction`, `kill`, потоки ядра, TLS, `futex`, наносекундные часы, `mmap`/`mprotect`.
 - **Хаб ввода, PS/2, IRQ, MMIO/DMA и PCI (`0x1140`–`0x1183`):** горячие клавиши, драйверы тачпада/геймпада, перехватчики PS/2, подписки на IRQ, DMA-буферы и 64-битные PCI BAR.
 - **Масштаб курсора, KMOD, SMP и DynMod (`0x1190`–`0x11C8`):** произвольный размер курсора, загрузка `.kmd`, распределение задач SMP и живой патчинг `dynmod`.
 - **Audio v2, HDR GFX и VirGL 3D (`0x11D0`–`0x11F7`):** HDA/AC97/SB16/VirtIO аудио, вывод RGBA64F HDR и 3D-ускорение VirGL (`gpu_info`).
 - **Модульный стек сети KMD (`0x1090`–`0x109F`, `0x2200`–`0x220B`):** сокеты IPv4/IPv6 (`sendto`, `recvfrom`, `setsockopt`, `getsockopt`, `getsockname`, `getpeername`, `shutdown`, `poll`/`fcntl`), TCP/UDP, DHCP, DNS, Ping/ICMPv6 через `/drivers/rtl8139`.
-- **Расширение `ashen_sys` KMD (`0x2210`–`0x2211`, а также `0x1209`–`0x120A`):** высокоточная телеметрия `ashen_sysinfo_t` и немедленный опрос сети из `/drivers/ashen_sys`.
+- **Расширение `ashen_sys` KMD (`0x1209`–`0x120A`, `0x2210`–`0x2211`):** наносекундные часы `ipo_nanos()`/`ipo_elapsed_ns()`, высокоточная телеметрия `ashen_sysinfo_t` и немедленный опрос сети из `/drivers/ashen_sys`.
+- **Драйвер микрофона KMD (`0x2230`–`0x2234`):** `/drivers/microphone` для захвата HDA/AC97/VirtIO-Sound с Q15-усилением, +20 дБ, фильтром DC, noise gate и VU-метрами.
+- **Драйвер MIDI KMD (`0x2240`–`0x2244`):** `/drivers/midi` — кольцевой буфер событий для MPU-401, COM2 RS-232, OPL, UDP-MIDI (порт 5004), клавиатуры и pitch-детектора.
+- **Оболочка Slate KMD (`0x2250` `IPO_SYSCALL_SLATE_SETTINGS_CALL`):** регистрируемые вкладки настроек ABI v1 (`"slate.settings"`) в `/drivers/slate`.
 - **64-битный POSIX/ELF64 KMD (`0x2100` `IPO_SYSCALL_POSIX_ENTER64`) и 64-битный поиск (`0x101E` `IPO_SYSCALL_FS_LSEEK64`):** трамплин режима Long Mode от `/drivers/posix` и 64-битное позиционирование в файлах.

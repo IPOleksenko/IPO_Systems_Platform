@@ -87,3 +87,8 @@ make run DEBUG=1 QEMU_ARGS="-s -S"
 # Запустити з користувацьким режимом мережі SLIRP NAT:
 make run NET_MODE=user
 ```
+
+### Змінні аудіо та периферія QEMU (`mk/config.mk`):
+- **`AUDIODEV ?= auto`:** автовибір робочого звукового бекенду (`pa` -> `pipewire` -> `alsa` -> `none`) із повідомленням у `mk/run.mk`.
+- **`BT_HOST_VID` / `BT_HOST_PID`:** опціональний USB passthrough Bluetooth-адаптера до `qemu-xhci`.
+- **Периферія `QEMU_FLAGS`:** `intel-hda` + `hda-micro`, `qemu-xhci` (`usb-hub`, `usb-kbd`, `usb-audio`), `virtio-{keyboard,rng,serial,balloon}-pci`, `sdhci-pci`, `i6300esb` та COM2 chardev.

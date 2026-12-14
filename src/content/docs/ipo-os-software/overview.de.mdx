@@ -28,7 +28,7 @@ Das Repository `IPO_OS_Software` ist in funktionale Ebenen unterteilt:
    - **CRT-Module (`crt0.o`, `crti.o`, `crtn.o`):** Standard-Einsprungpunkte für Binärdateien.
 
 2. **Standard-Header (`include/`):**
-   - Vereinheitlichte Header (`stdio.h`, `stdlib.h`, `unistd.h`, `sys/socket.h`, `net/ipv6.h`, `netdb.h`, `ashen_sys.h`, `GL/gl.h`, `wm.h`, `syscall.h`).
+   - Vereinheitlichte Header (`stdio.h`, `stdlib.h`, `unistd.h`, `sys/socket.h`, `net/ipv6.h`, `netdb.h`, `ashen_sys.h`, `ipo/mic.h`, `ipo/midi.h`, `slate_settings.h`, `GL/gl.h`, `wm.h`, `syscall.h`).
 
 3. **In-OS-Entwicklertools (`build/toolchain/`):**
    - **TinyCC (`tcc`):** Schneller C99-Compiler direkt in IPO_OS.
@@ -37,7 +37,7 @@ Das Repository `IPO_OS_Software` ist in funktionale Ebenen unterteilt:
    - **NASM:** 32-Bit-x86-Assembler.
    - **GNU Binutils (`gcc`, `g++`, `as`, `ld`, `ar`, `ranlib`, `objcopy`, `objdump`, `readelf`, `nm`, `strip`).**
 
-4. **Anwendungen & Dienstprogramme (`applications/`):**
+4. **Anwendungen, Treiber & Dienstprogramme (44 Apps, 9 Treiber + 15 Toolchain-ELFs) (`applications/`):**
    - **DOOM (`doom`):** Vollständiger Port von `linuxdoom-1.10` mit flexibler Desktop-/VGA-Auflösung ohne künstliches FPS-Limit und mit Audio-Unterstützung.
    - **Texteditor (`edit`):** Interaktiver Texteditor.
    - **3D-Demos (`gl_gears`, `gl_cube`, `gl_teapot`):** TinyGL-Demonstrationen.
@@ -45,6 +45,10 @@ Das Repository `IPO_OS_Software` ist in funktionale Ebenen unterteilt:
    - **Browser & POSIX64 (`firefox`, `elf64_loader`, `/drivers/posix`):** Portiertes **Firefox 128.5.0esr** auf 64-Bit-POSIX/Wayland-Basis.
    - **Terminal-Tools:** `echo`, `hello`, `gpu_info`, `SENSE: The Game`, `git`, `setfont` und `term_ctl`.
    - **Ashen Realms (`ashen_realms`, `/drivers/ashen_sys`):** Top-Down Dark-Fantasy-Multiplayer-ASCII-Action-RPG (`ashen.mk`) mit integriertem Koop-Server, Dual-Stack IPv4/IPv6 UDP/TCP (`0x2200`–`0x220B`), 11 Regionen, 6 Klassen samt Multiclassing, Creative-Modus, 3-Phasen-Boss und `/drivers/ashen_sys`-Telemetrie (`0x2210`–`0x2211`).
+   - **Slate Graphical Shell (`/drivers/slate`, `/autorun`):** Autostart `.kmd` desktop shell with dynamic `IPO_FS` File Explorer, Start menu global search, customizable `.lay` layouts (`/system/layouts/{slate_modern,slate_classic,compact_top}.lay`), `.thm` themes, zero-hardcode `/system/meta/*.meta` & `/system/icons/*.ico` discovery, and `slate.settings` ABI v1 (`0x2250`).
+   - **Creative & Media Studio:** **ChromaForge** (`paint` — RGBA+ editor with unbounded layers), **PrismPlay** (`player` — high-FPS universal photo/video/audio player with alpha support), **FrameCut** (`videoedit` — video editor), and **WaveCraft** (`audioedit` — audio & MIDI workstation with live mic/MIDI capture and `.mid` export), plus WM mode in **`edit`**.
+   - **Arcade & Puzzle Collection:** **Pong** (`pong`, 1P/2P DICE circuit emulator port), **Snake** (`snake`, BSD `worm` port), **Minesweeper** (`minesweeper`, configurable board), and **Maze** (`maze`, randomized multi-algorithm generator), plus clean exit/input teardown in **`doom`** and **`SENSE: The Game`**.
+   - **Hardware & System Drivers (`/drivers/`, 9 KMD modules):** Added `microphone` (`<ipo/mic.h>`, `0x2230`–`0x2234`) and `midi` (`<ipo/midi.h>`, `0x2240`–`0x2244`) alongside `rtl8139`, `ashen_sys`, `slate`, `posix`, `touchpad`, `gamepad`, and `custom_proto`.
 
 ---
 
@@ -53,16 +57,16 @@ Das Repository `IPO_OS_Software` ist in funktionale Ebenen unterteilt:
 Für Entwickler und Benutzer stehen zwei Optionen zur Verfügung:
 
 ### Option 1: Saubere Festplatte + Vorkompilierte Anwendungspakete
-- **`disk-clean.img`:** Sauberes 512-MiB-Download-Abbild (oder `2 GiB` über `make create-disk`), formatiert mit `IPO_FS`.
+- **`disk-clean.img`:** Sauberes 512-MiB-Download-Abbild (oder `4 GiB` über `make create-disk`), formatiert mit `IPO_FS`.
 - **`applications.zip`:** Archiv, das **ausschließlich vorkompilierte Binärdateien** enthält (keine Quelldateien oder Build-Skripte):
   - Anwendungs-Binärdateien (`applications/*.bin` + `doom1.wad`)
   - Toolchain-Programme (`toolchain/*.elf`)
   - Laufzeitbibliotheken und Linker-Skript (`lib/*.a`, `lib/*.o`, `lib/linker.ld`)
   - SDK-Header (`include/`)
-  - Schriftdateien (`fonts/*.fnt`)
+  - Schriftdateien (`fonts/*.fnt`), `drivers/*`, `.ico`, `.lay`, `.meta` (`system/*`)
 
 ### Option 2: Vorinstalliertes Festplattenabbild
-- **`disk-installed.img`:** Sofort einsatzbereites 512-MiB-Abbild (oder `2 GiB` über `make create-disk`) mit vorinstallierten Anwendungen, DOOM, Compilern und Bibliotheken in `/applications`, `/lib`, `/include` und `/fonts`.
+- **`disk-installed.img`:** Sofort einsatzbereites 512-MiB-Abbild (oder `4 GiB` über `make create-disk`) mit vorinstallierten Anwendungen, DOOM, Compilern und Bibliotheken in `/applications`, `/lib`, `/include` und `/fonts`, `/drivers`, `/system/*`, `/home/user/*`, `/saves`.
 
 ---
 
