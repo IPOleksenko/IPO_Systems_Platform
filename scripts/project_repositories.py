@@ -25,7 +25,6 @@ OPTIONAL_NESTED_SUBMODULES = {
     "third_party/donkey_kong_arcade",
     "third_party/open-pokered",
     "third_party/Tetris-game",
-    "third_party/gi_zeppieri_donkey_kong",
     "third_party/uMario_Jakowski",
     "third_party/Cpp-Zelda-2019",
     "third_party/Spacewar",
