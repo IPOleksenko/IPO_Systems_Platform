@@ -8,6 +8,7 @@
     "prebuild": "node scripts/build-artifacts.mjs",
     "build:artifacts": "node scripts/build-artifacts.mjs",
     "build:emulator": "node scripts/prepare-v86.mjs",
+    "sync:submodules": "python3 scripts/sync-submodules.py",
     "dev": "astro dev",
     "build:site": "astro build && pagefind --site dist && node scripts/copy-pagefind.mjs",
     "build": "npm run build:emulator && npm run build:site",

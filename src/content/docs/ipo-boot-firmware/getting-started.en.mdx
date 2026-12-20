@@ -38,12 +38,11 @@ make all
 
 This compiles:
 - `src/reset.asm` (16 bytes placed strictly at `0xFFFFFFF0`)
-- `src/car.asm` (32 KiB Cache-as-RAM MTRR setup + `.car_bypass` fallback)
-- `src/romstage.c` / `src/romstage_mrc.c` (32-bit Flash-XIP C hardware & MRC stage)
-- `src/init.asm` (16-bit Real Mode `FLAGS` probe / `boot_16bit_fallback`, `SCRATCH_CPU_BITS = 0x051E`, PCI/Super I/O init)
+- `src/init.asm` (16-bit Real Mode `FLAGS` probe / `boot_16bit_fallback`, `SCRATCH_CPU_BITS = 0x051E`, `o32 lgdt` & `0xFFFF0000` upper alias, `A=1` GDT descriptors, exact Intel PAM0 families `0x59`/`0x80`/`0x90`, COM1 scratchpad probe, `"IPORST\0\0"` patch header marker)
+- `src/car.asm` (32 KiB Cache-as-RAM MTRR setup, clears all `IA32_MTRRCAP.VCNT` variable MTRRs, programs fixed-range MTRRs WB/UC/WP on teardown, `.car_bypass` fallback)
 - `src/lpc_early.asm` (Dynamic LPC/ISA bridge decode and Super I/O COM1 setup)
-- `src/romstage.c` / `src/romstage_mrc.c` (32-bit Flash-XIP C CPU bitness detection via `EDX[29]` LM and MRC DRAM config)
-- `src/payload_call.asm` (BIOS magic validation & Contract 2 handover)
+- `src/romstage.c` / `src/romstage_mrc.c` (32-bit Flash-XIP C CPU bitness detection via `EDX[29]` LM, overflow-safe `rem_span` heap checks, and dynamic DRAM/SPD probing without hardcoded slot limits)
+- `src/payload_call.asm` (Low-RAM `0x0600` trampoline, PAM0 read-back verification, bios magic validation & Contract 2 handover)
 
 Outputs: `build/boot_firmware.bin` (configurable via `FLASH_SIZE`, default 4 MB / 4,194,304 bytes) and intermediate binaries in `build/.bin/`.
 

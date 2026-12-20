@@ -37,7 +37,7 @@ import Callout from '../../../components/Callout.astro';
    - **NASM:** 32-бітний x86-асемблер, що компілює код всередині ОС.
    - **GNU Binutils (`gcc`, `g++`, `as`, `ld`, `ar`, `ranlib`, `objcopy`, `objdump`, `readelf`, `nm`, `strip`).**
 
-4. **Програми, драйвери та утиліти (44 застосунки, 9 драйверів + 15 утиліт тулчейну) (`applications/`):**
+4. **Програми, драйвери та утиліти (45 застосунки, 6 драйверів + 15 утиліт тулчейну) (`applications/`):**
    - **DOOM (`doom`):** Повний порт офіційного `linuxdoom-1.10`, що працює в довільній роздільності робочого столу / VGA без штучного ліміту FPS і зі звуком.
    - **Текстовий редактор (`edit`):** Інтерактивний редактор із підсвічуванням.
    - **3D-демонстрації (`gl_gears`, `gl_cube`, `gl_teapot`):** Графічні тести TinyGL.
@@ -46,9 +46,9 @@ import Callout from '../../../components/Callout.astro';
    - **Консольні та системні утиліти:** `echo`, `hello`, `gpu_info`, `SENSE: The Game`, `git`, `setfont` і `term_ctl`.
    - **Ashen Realms (`ashen_realms`, `/drivers/ashen_sys`):** Багатокористувацька Dark Fantasy Action RPG з видом зверху та ASCII-графікою (`ashen.mk`) із вбудованим Co-op сервером, мережею IPv4/IPv6 UDP/TCP (`0x2200`–`0x220B`), модульним рушієм (`ecs`, `ascii_fb`, `synth_audio`, `phys`, `pal`, `save_sys`), 11 регіонами, 6 класами з мультикласом, улюбленцями/маунтами, режимом Creative, 3-фазним босом The Ashen King і модулем `/drivers/ashen_sys` (`0x2210`–`0x2211`).
    - **Графічна оболонка Slate (`/drivers/slate`, `/autorun`):** Завантажувана з `/autorun` модульна стільниця з профілями `.lay` (`/system/layouts/`), темами `.thm`, глобальним пошуком меню «Пуск», динамічним провідником `IPO_FS`, автоматичним виявленням `.meta`/`.ico` та ABI налаштувань (`0x2250`).
-   - **Творча студія та медіа:** **ChromaForge** (`paint`, RGBA+ з довільними шарами), **PrismPlay** (`player`, фото/відео/аудіо плеєр із прозорістю), **FrameCut** (`videoedit`), **WaveCraft** (`audioedit` із записом із мікрофона `/drivers/microphone` та MIDI `/drivers/midi`), а також режим WM у **`edit`**.
+   - **Творча студія та медіа:** **ChromaForge** (`paint`, RGBA+ з довільними шарами), **PrismPlay** (`player`, фото/відео/аудіо плеєр із прозорістю), **FrameCut** (`videoedit`), **WaveCraft** (`audioedit` із записом MIDI `/drivers/midi`), а також режим WM у **`edit`**.
    - **Аркади та пазли:** **Pong** (`pong`, порт DICE 1P/2P), **Snake** (`snake`, порт BSD `worm`), **Minesweeper** (`minesweeper`), **Maze** (`maze`) та виправлення виходу у **`doom`** і **`SENSE: The Game`**.
-   - **Драйвери (`/drivers/`, 9 модулів KMD):** `rtl8139`, `ashen_sys`, `microphone` (`0x2230`–`0x2234`), `midi` (`0x2240`–`0x2244`), `slate` (`0x2250`), `touchpad`, `gamepad`, `custom_proto`, `posix`.
+   - **Драйвери (`/drivers/`, 6 модулів KMD):** `rtl8139`, `ashen_sys`, `midi` (`0x2240`–`0x2244`), `slate` (`0x2250`), `custom_proto`, `posix`.
 
 ---
 

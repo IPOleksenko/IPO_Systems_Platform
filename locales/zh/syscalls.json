@@ -1223,6 +1223,10 @@
     "description": "计算自传入起始时间戳以来经过的纳秒数。",
     "return": "成功返回 0（写入 *argv[1]），无效指针返回 0xFFFFFFFF"
   },
+  "IPO_SYSCALL_RTC_SET_CONFIG": {
+    "description": "通过 ipo_rtc_config_req_t 原子性地配置 RTC 日期、时间、亚秒精度及显示格式。",
+    "return": "成功返回 0，失败返回负错误码"
+  },
   "IPO_SYSCALL_POSIX_ENTER64": {
     "description": "通过 posix.kmd 将 64 位 POSIX/ELF64 线程切换至 Long Mode 执行上下文。",
     "return": "成功返回 0 或退出状态，失败返回负错误码"

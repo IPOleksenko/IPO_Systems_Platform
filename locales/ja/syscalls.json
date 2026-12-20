@@ -1223,6 +1223,10 @@
     "description": "指定した開始時刻からの経過時間をナノ秒単位で算出します。",
     "return": "成功時 0（*argv[1] に格納）、不正ポインタ時 0xFFFFFFFF"
   },
+  "IPO_SYSCALL_RTC_SET_CONFIG": {
+    "description": "ipo_rtc_config_req_t から RTC の日付・時刻・サブ秒および表示フォーマットをアトミックに設定します。",
+    "return": "成功時 0、失敗時負のエラーコード"
+  },
   "IPO_SYSCALL_POSIX_ENTER64": {
     "description": "64-bit POSIX/ELF64 スレッドを posix.kmd 経由で Long Mode 実行へ移行します。",
     "return": "成功時は 0 または終了ステータス、失敗時は負のエラーコード"

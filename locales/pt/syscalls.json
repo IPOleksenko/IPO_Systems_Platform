@@ -1223,6 +1223,10 @@
     "description": "Calcula os nanossegundos decorridos desde o instante inicial fornecido.",
     "return": "0 no sucesso, 0xFFFFFFFF se o ponteiro for inválido"
   },
+  "IPO_SYSCALL_RTC_SET_CONFIG": {
+    "description": "Configura atomicamente data, hora RTC, subsegundos e formatos via ipo_rtc_config_req_t.",
+    "return": "0 em sucesso, código de erro negativo em falha"
+  },
   "IPO_SYSCALL_POSIX_ENTER64": {
     "description": "Transiciona uma thread POSIX/ELF64 de 64 bits para execução em Long Mode via posix.kmd.",
     "return": "0 ou status de saída em caso de sucesso, código de erro negativo em falha"

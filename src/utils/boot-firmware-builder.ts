@@ -76,7 +76,7 @@ export const EXT_FW_MAX = 65520;  // Max below reset vector (-16 B)
 
 const MAGIC_IPO_BIOS = asciiBytes('IPO_BIOS\0\0\0\0');
 const MAGIC_IPO_BOOT_FIRMWARE = asciiBytes('IPO_BOOT_FW\0');
-const MAGIC_IPORST = asciiBytes('IPORST  ');
+const MAGIC_IPORST = new Uint8Array([0x49, 0x50, 0x4f, 0x52, 0x53, 0x54, 0x00, 0x00]); // "IPORST\0\0"
 
 function asciiBytes(text: string): Uint8Array {
   const out = new Uint8Array(text.length);
@@ -373,7 +373,7 @@ export function assembleFlashRom(params: {
   const initCopy = new Uint8Array(initBin);
   const hdrIdx = findSequence(initCopy, MAGIC_IPORST);
   if (hdrIdx < 0 || hdrIdx + 24 > initCopy.length) {
-    throw new Error("Could not locate 'IPORST  ' header inside init.bin.");
+    throw new Error("Could not locate 'IPORST\\0\\0' header inside init.bin.");
   }
   const initView = new DataView(initCopy.buffer, initCopy.byteOffset, initCopy.byteLength);
   initView.setUint32(hdrIdx + 8, romstagePaddr >>> 0, true);

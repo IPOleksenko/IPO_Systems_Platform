@@ -1223,6 +1223,10 @@
     "description": "Oblicza czas w nanosekundach, jaki upłynął od podanego znacznika początkowego.",
     "return": "0 przy sukcesie, 0xFFFFFFFF przy błędnym wskaźniku"
   },
+  "IPO_SYSCALL_RTC_SET_CONFIG": {
+    "description": "Atomowo konfiguruje datę, czas RTC, ułamki sekund oraz formaty wyświetlania przez ipo_rtc_config_req_t.",
+    "return": "0 przy sukcesie, ujemny kod błędu przy niepowodzeniu"
+  },
   "IPO_SYSCALL_POSIX_ENTER64": {
     "description": "Przełącza wątek 64-bit POSIX/ELF64 w tryb Long Mode przez moduł posix.kmd.",
     "return": "0 lub kod wyjścia przy powodzeniu, ujemny kod błędu przy niepowodzeniu"

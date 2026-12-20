@@ -161,7 +161,7 @@ index 61cec324..705130fc 100644
  
  CPU.prototype.codegen_finalize = function(wasm_table_index, start, state_flags, ptr, len)
 diff --git a/src/pci.js b/src/pci.js
-index b3534f98..16507657 100644
+index b3534f98..6500bdd5 100644
 --- a/src/pci.js
 +++ b/src/pci.js
 @@ -326,14 +326,16 @@ PCI.prototype.pci_write8 = function(address, written)
@@ -183,7 +183,15 @@ index b3534f98..16507657 100644
      dbg_assert(!(addr >= 0x10 && addr < 0x2C || addr >= 0x30 && addr < 0x34),
                 "PCI: Expected 32-bit write, got 8-bit (addr: " + h(addr) + ")");
  
-@@ -350,14 +352,16 @@ PCI.prototype.pci_write16 = function(address, written)
+@@ -341,6 +343,7 @@ PCI.prototype.pci_write8 = function(address, written)
+             " value=" + h(written, 2), LOG_PCI);
+ 
+     space[addr] = written;
++    this.pci_response32[0] = raw_space[addr >> 2];
+ };
+ 
+ PCI.prototype.pci_write16 = function(address, written)
+@@ -350,14 +353,16 @@ PCI.prototype.pci_write16 = function(address, written)
      var bdf = address >> 8 & 0xFFFF;
      var addr = address & 0xFF;
  
@@ -202,6 +210,77 @@ index b3534f98..16507657 100644
      if(addr >= 0x10 && addr < 0x2C)
      {
          // Bochs bios
+@@ -372,6 +377,7 @@ PCI.prototype.pci_write16 = function(address, written)
+             " value=" + h(written, 4), LOG_PCI);
+ 
+     space[addr >>> 1] = written;
++    this.pci_response32[0] = raw_space[addr >> 2];
+ };
+ 
+ PCI.prototype.pci_write32 = function(address, written)
+@@ -462,6 +468,54 @@ PCI.prototype.pci_write32 = function(address, written)
+             {
+                 space[addr >> 2] = -device.pci_rom_size | 0;
+             }
++            else if(device.name === "vga" && this.cpu && this.cpu.bios && this.cpu.bios.vga)
++            {
++                const mmap_blk = 0x20000;
++                const blk_mask = ~(mmap_blk - 1) >>> 0;
++                const prev_base = device.pci_rom_mapped_base;
++                if((written & 1) !== 0)
++                {
++                    const rom_base = (written & -device.pci_rom_size) >>> 0;
++                    if(rom_base >= 0xC0000000 && rom_base < 0xFFF00000)
++                    {
++                        const vga_bios8 = new Uint8Array(this.cpu.bios.vga);
++                        const rom_len = device.pci_rom_size >>> 0;
++                        if(prev_base !== undefined && ((prev_base & blk_mask) >>> 0) !== ((rom_base & blk_mask) >>> 0))
++                        {
++                            this.io.mmap_register((prev_base & blk_mask) >>> 0, mmap_blk,
++                                function() { return 0xFF; },
++                                function() {});
++                        }
++                        device.pci_rom_mapped_base = rom_base;
++                        this.io.mmap_register((rom_base & blk_mask) >>> 0, mmap_blk,
++                            function(a) {
++                                const off = (a >>> 0) - rom_base;
++                                if(off >= 0 && off < rom_len)
++                                {
++                                    return off < vga_bios8.length ? vga_bios8[off] : 0;
++                                }
++                                return 0xFF;
++                            },
++                            function() {});
++                        space[addr >> 2] = (rom_base | 1) | 0;
++                    }
++                    else
++                    {
++                        space[addr >> 2] = device.pci_rom_address | 0;
++                    }
++                }
++                else
++                {
++                    if(prev_base !== undefined && ((prev_base & blk_mask) >>> 0) !== (device.pci_rom_address & blk_mask))
++                    {
++                        this.io.mmap_register((prev_base & blk_mask) >>> 0, mmap_blk,
++                            function() { return 0xFF; },
++                            function() {});
++                    }
++                    device.pci_rom_mapped_base = undefined;
++                    space[addr >> 2] = device.pci_rom_address | 0;
++                }
++            }
+             else
+             {
+                 space[addr >> 2] = device.pci_rom_address | 0;
+@@ -483,6 +537,7 @@ PCI.prototype.pci_write32 = function(address, written)
+                 " value=" + h(written >>> 0, 8), LOG_PCI);
+         space[addr >>> 2] = written;
+     }
++    this.pci_response32[0] = space[addr >> 2];
+ };
+ 
+ PCI.prototype.register_device = function(device)
 diff --git a/src/ps2.js b/src/ps2.js
 index 6c8d1353..26a4bd9e 100644
 --- a/src/ps2.js
@@ -347,7 +426,7 @@ index 0f8a0a5d..c4bf13ba 100644
  pub fn get_reg32_offset(r: u32) -> u32 {
      dbg_assert!(r < 8);
 diff --git a/src/rust/cpu/instructions_0f.rs b/src/rust/cpu/instructions_0f.rs
-index f4758724..5d43d596 100644
+index f4758724..c763ba0f 100644
 --- a/src/rust/cpu/instructions_0f.rs
 +++ b/src/rust/cpu/instructions_0f.rs
 @@ -31,6 +31,20 @@ use crate::cpu::misc_instr::{lar, lsl, verr, verw};
@@ -410,8 +489,8 @@ index f4758724..5d43d596 100644
 +        },
 +        0x250 | 0x258 | 0x259 | 0x268..=0x26F => {
 +            let value = ((high as u32 as u64) << 32) | low as u32 as u64;
-+            let valid = high == 0
-+                && (0..8).all(|i| mtrr_memory_type_is_valid((value >> (i * 8)) & 0xFF));
++            // Fixed-range MTRRs encode eight 8-bit memory types across all 64 bits (high:low).
++            let valid = (0..8).all(|i| mtrr_memory_type_is_valid((value >> (i * 8)) & 0xFF));
 +            if !valid || *cr & CR0_CD == 0 || *cr & CR0_NW != 0 {
 +                trigger_gp(0);
 +                return;

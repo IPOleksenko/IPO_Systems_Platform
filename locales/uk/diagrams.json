@@ -9,7 +9,7 @@
       "bios": "IPO_BIOS (Динамічний AP SMP, IVT, ACPI, PCI 0..7, шини зберігання)",
       "contract_3": "Контракт 3 (CS:IP 0x0000:7C00, DL=ID диска)",
       "kernel": "Ядро IPO_OS (Long Mode + 32-bit fallback, SMP, VFS/IPO_FS, VirGL/HDR)",
-      "syscall_gate": "Шлюз системних викликів (int 0x80, 333 викликів ОС та мережі)",
+      "syscall_gate": "Шлюз системних викликів (int 0x80, 334 викликів ОС та мережі)",
       "userland": "Простір користувача (0x800000 ELF, кучі 0x10000000+, /drivers/*, WM)"
     }
   },
@@ -72,7 +72,7 @@
   },
   "syscall_pipeline": {
     "title": "Конвеєр системних викликів (int 0x80)",
-    "caption": "Перехід Ring 3 -> Ring 0 для 333 системних викликів ОС та мережевого KMD.",
+    "caption": "Перехід Ring 3 -> Ring 0 для 334 системних викликів ОС та мережевого KMD.",
     "labels": {
       "app_call": "Програма викликає C-обгортку (libc / libapp_api)",
       "trap_gate": "Інструкція 'int 0x80' спрацьовує через шлюз DPL=3",
@@ -156,7 +156,7 @@
       "bios": "IPO_BIOS (Динамічний AP SMP, IVT, ACPI, PCI 0..7, шини зберігання)",
       "contract_3": "Контракт 3 (CS:IP 0x0000:7C00, DL=ID диска)",
       "kernel": "Ядро IPO_OS (Long Mode + 32-bit fallback, SMP, VFS/IPO_FS, VirGL/HDR)",
-      "syscall_gate": "Шлюз системних викликів (int 0x80, 333 викликів ОС та мережі)",
+      "syscall_gate": "Шлюз системних викликів (int 0x80, 334 викликів ОС та мережі)",
       "userland": "Простір користувача (0x800000 ELF, кучі 0x10000000+, /drivers/*, WM)"
     }
   },
@@ -290,7 +290,7 @@
       "irq_12": "IRQ 14/15: ATA / AHCI / VirtIO-Blk",
       "irq_ipi": "LAPIC IPI 0xE0 (Усі ядра)",
       "traps_title": "Системні виклики",
-      "trap_80": "int 0x80 (333 викликів)",
+      "trap_80": "int 0x80 (334 викликів)",
       "ring0_handlers": "Диспетчер Ring 0 + підписки драйверів (0x1160..0x1165)",
       "eoi_text": "EOI (PIC 0x20 / LAPIC 0xB0)",
       "iret_text": "iret / iretq у контекст потоку"
@@ -301,7 +301,7 @@
     "caption": "Єдиний реєстр пристроїв для вбудованих драйверів, модулів .kmd і драйверів користувача.",
     "labels": {
       "drv_layer1": "Програми Ring 3 та зовнішні драйвери /drivers/*",
-      "drv_layer1_desc": "BSD Sockets, Input/Mic/MIDI APIs, Slate ABI (0x2250), MMIO/DMA (0x1140–0x1183) & /drivers/{rtl8139,ashen_sys,microphone,midi,slate}",
+      "drv_layer1_desc": "BSD Sockets, Input/MIDI APIs, Slate ABI (0x2250), MMIO/DMA (0x1140–0x1183) & /drivers/{rtl8139,ashen_sys,midi,slate}",
       "drv_layer2": "Єдиний реєстр пристроїв і модулі розширень",
       "drv_layer2_desc": "device_node_t (64-біт BAR), 64-біт ops, .kmd та канали",
       "drv_hw": "Вбудовані драйвери ядра й шини",
@@ -317,10 +317,10 @@
       "drv_av": "Графіка й звук",
       "drv_av_1": "VirtIO-GPU / VirGL 3D",
       "drv_av_2": "Bochs BGA / RGBA64F HDR",
-      "drv_av_3": "HDA/AC97/SB16/VSnd+Mic/MIDI",
+      "drv_av_3": "HDA/AC97/SB16/VSnd+MIDI",
       "drv_input": "Ввід і драйвери",
       "drv_input_1": "PS/2 Клавіатура та миша",
-      "drv_input_2": "/drivers/touchpad + gamepad",
+      "drv_input_2": "/drivers/posix (POSIX64)",
       "drv_input_3": "/drivers/custom_proto демо"
     }
   },

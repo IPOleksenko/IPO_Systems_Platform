@@ -1223,6 +1223,10 @@
     "description": "Computes elapsed nanoseconds between a caller-supplied start timestamp and current timer_nanos().",
     "return": "0 on success (writes elapsed ns to *argv[1]), 0xFFFFFFFF on invalid user pointer"
   },
+  "IPO_SYSCALL_RTC_SET_CONFIG": {
+    "description": "Configures RTC date, time, fractional subseconds, and time/date format strings atomically from ipo_rtc_config_req_t.",
+    "return": "0 on success, negative error code on failure"
+  },
   "IPO_SYSCALL_POSIX_ENTER64": {
     "description": "Transitions a 64-bit POSIX/ELF64 user thread into Long Mode execution via posix.kmd.",
     "return": "0 or process status on success, negative error code on failure"

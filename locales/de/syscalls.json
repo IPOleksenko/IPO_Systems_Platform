@@ -1223,6 +1223,10 @@
     "description": "Berechnet vergangene Nanosekunden relativ zum übergebenen Start-Zeitstempel.",
     "return": "0 bei Erfolg (schreibt Differenz in *argv[1]), 0xFFFFFFFF bei ungültigem Zeiger"
   },
+  "IPO_SYSCALL_RTC_SET_CONFIG": {
+    "description": "Konfiguriert RTC-Datum, -Uhrzeit, Sekundenbruchteile sowie Zeit-/Datumsformate atomar über ipo_rtc_config_req_t.",
+    "return": "0 bei Erfolg, negativer Fehlercode bei Fehler"
+  },
   "IPO_SYSCALL_POSIX_ENTER64": {
     "description": "Übergibt einen 64-Bit-POSIX/ELF64-Thread über posix.kmd in den Long-Mode-Kontext.",
     "return": "0 oder Exit-Status bei Erfolg, negativer Fehlercode bei Fehler"

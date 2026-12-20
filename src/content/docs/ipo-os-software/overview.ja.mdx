@@ -37,7 +37,7 @@ IPO_OS はカーネル、ハードウェアドライバ、メモリ管理、ス�
    - **NASM:** 32ビット x86 アセンブラ。
    - **GNU Binutils (`gcc`, `g++`, `as`, `ld`, `ar`, `ranlib`, `objcopy`, `objdump`, `readelf`, `nm`, `strip`)。**
 
-4. **アプリケーション、ドライバ、ユーティリティ (44 アプリ、9 ドライバ + 15 ツールチェーン ELF) (`applications/`):**
+4. **アプリケーション、ドライバ、ユーティリティ (45 アプリ、6 ドライバ + 15 ツールチェーン ELF) (`applications/`):**
    - **DOOM (`doom`):** 可変デスクトップ／VGA 解像度・FPS 上限なし・オーディオ対応の公式 `linuxdoom-1.10` 完全移植版。
    - **テキストエディタ (`edit`):** インタラクティブエディタ。
    - **3Dデモ (`gl_gears`, `gl_cube`, `gl_teapot`):** TinyGL グラフィックテスト。
@@ -46,9 +46,9 @@ IPO_OS はカーネル、ハードウェアドライバ、メモリ管理、ス�
    - **コンソールユーティリティ:** `echo`、`hello`、`gpu_info`、`SENSE: The Game`、`git`、`setfont`、`term_ctl`。
    - **Ashen Realms (`ashen_realms`, `/drivers/ashen_sys`):** 協力ホスト内蔵のトップダウン ASCII ダークファンタジー・マルチプレイ Action RPG (`ashen.mk`)。IPv4/IPv6 UDP/TCP (`0x2200`–`0x220B`)、11 領域、6 クラス+マルチクラス、クリエイティブモード、3段階ボス戦、`/drivers/ashen_sys` (`0x2210`–`0x2211`) を備えます。
    - **Slate Graphical Shell (`/drivers/slate`, `/autorun`):** Autostart `.kmd` desktop shell with dynamic `IPO_FS` File Explorer, Start menu global search, customizable `.lay` layouts (`/system/layouts/{slate_modern,slate_classic,compact_top}.lay`), `.thm` themes, zero-hardcode `/system/meta/*.meta` & `/system/icons/*.ico` discovery, and `slate.settings` ABI v1 (`0x2250`).
-   - **Creative & Media Studio:** **ChromaForge** (`paint` — RGBA+ editor with unbounded layers), **PrismPlay** (`player` — high-FPS universal photo/video/audio player with alpha support), **FrameCut** (`videoedit` — video editor), and **WaveCraft** (`audioedit` — audio & MIDI workstation with live mic/MIDI capture and `.mid` export), plus WM mode in **`edit`**.
+   - **Creative & Media Studio:** **ChromaForge** (`paint` — RGBA+ editor with unbounded layers), **PrismPlay** (`player` — high-FPS universal photo/video/audio player with alpha support), **FrameCut** (`videoedit` — video editor), and **WaveCraft** (`audioedit` — audio & MIDI workstation with live MIDI capture and `.mid` export), plus WM mode in **`edit`**.
    - **Arcade & Puzzle Collection:** **Pong** (`pong`, 1P/2P DICE circuit emulator port), **Snake** (`snake`, BSD `worm` port), **Minesweeper** (`minesweeper`, configurable board), and **Maze** (`maze`, randomized multi-algorithm generator), plus clean exit/input teardown in **`doom`** and **`SENSE: The Game`**.
-   - **Hardware & System Drivers (`/drivers/`, 9 KMD modules):** Added `microphone` (`<ipo/mic.h>`, `0x2230`–`0x2234`) and `midi` (`<ipo/midi.h>`, `0x2240`–`0x2244`) alongside `rtl8139`, `ashen_sys`, `slate`, `posix`, `touchpad`, `gamepad`, and `custom_proto`.
+   - **Hardware & System Drivers (`/drivers/`, 6 KMD modules):** Added `midi` (`<ipo/midi.h>`, `0x2240`–`0x2244`) alongside `rtl8139`, `ashen_sys`, `slate`, `posix`, and `custom_proto`.
 
 ---
 

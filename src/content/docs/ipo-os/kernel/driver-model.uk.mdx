@@ -81,7 +81,7 @@ int driver_unregister(const char *name);
 
 Підсистема **KMOD** (`src/kernel/core/kmod.c`, `src/include/kernel/kmod.h`) забезпечує завантаження та вивантаження скомпільованих релоковуваних модулів ядра і драйверів (`.kmd`) безпосередньо з файлової системи `IPO_FS` під час роботи:
 - **Беззаголовковий bare-metal PIC-формат `.kmd` (`kmod_t` та `kmod_init_meta_t`):** `tools/build_kmd.py` збирає за два проходи **беззаголовкові bare-metal PIC-образи `.kmd`**, що містять вбудовані таблиці `.kmd_self_relocs` (`KMOD_RELOC_ABS32` / `KMOD_RELOC_REL32`). Під час завантаження `kmod_load_buffer_named()` виділяє пам'ять через `kmalloc()`, викликає `kmod_entry_fn_t(kmod_resolve_symbol, &meta)` і реєструє `kmod_t` + `driver_t` (власні формати також можна підключити через `kmod_register_format()`).
-- **Двопрохідна таблиця символів ядра (`tools/generate_ksyms.py`):** під час збирання ядра `generate_ksyms.py` витягує всі глобальні символи з `nm` і генерує `s_kernel_syms` (**3,436 експортованих символів ядра**), яку `kmod_resolve_symbol()` використовує для зв'язування під час виконання.
+- **Двопрохідна таблиця символів ядра (`tools/generate_ksyms.py`):** під час збирання ядра `generate_ksyms.py` витягує всі глобальні символи з `nm` і генерує `s_kernel_syms` (**3,667 експортованих символів ядра**), яку `kmod_resolve_symbol()` використовує для зв'язування під час виконання.
 - **Саморелокація та обмін метаданими точки входу:** згенерована заглушка `.kmd` застосовує внутрішні та зовнішні релокації `KMOD_RELOC_ABS32` і `KMOD_RELOC_REL32` через `kmod_resolve_symbol()` та заповнює `kmod_init_meta_t` (`name`, `author`, `description`, `cleanup`, `abi_version`).
 
 <SharedStruct id="kmod_header" />
@@ -104,7 +104,7 @@ drivers unload <id|name>        # Викликати cleanup() і виванта
 drivers info <id|name>          # Переглянути докладні метадані та хуки драйвера/модуля
 drivers status                  # Відобразити кількість драйверів, модулів і символів ядра
 drivers symbols                 # Вивести таблицю символів ядра (також: symbols / ksyms)
-symbols [filter]                # Пошук серед 3,436 експортованих символів ядра (псевдонім: ksyms)
+symbols [filter]                # Пошук серед 3,667 експортованих символів ядра (псевдонім: ksyms)
 hardware overview               # Відобразити зведення CPU, RAM, шин і активних пристроїв
 hardware list                   # Перелік усіх зареєстрованих апаратних пристроїв на всіх шинах
 hardware cpu | memory           # Докладний статус ядер SMP / статистика E820 і купи

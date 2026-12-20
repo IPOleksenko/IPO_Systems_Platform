@@ -81,7 +81,7 @@ Userland applications can inspect or manage drivers via dedicated system calls:
 
 The **KMOD** subsystem (`src/kernel/core/kmod.c`, `src/include/kernel/kmod.h`) enables runtime loading and unloading of compiled relocatable kernel modules and drivers (`.kmd`) directly from the `IPO_FS` filesystem:
 - **Headerless Bare-Metal PIC `.kmd` Format (`kmod_t` & `kmod_init_meta_t`):** `tools/build_kmd.py` builds two-pass **headerless bare-metal PIC `.kmd` images** containing embedded `.kmd_self_relocs` tables (`KMOD_RELOC_ABS32` / `KMOD_RELOC_REL32`). At load time, `kmod_load_buffer_named()` allocates `kmalloc()` memory, calls `kmod_entry_fn_t(kmod_resolve_symbol, &meta)`, and registers `kmod_t` + `driver_t` (custom formats can also hook via `kmod_register_format()`).
-- **Two-Pass Kernel Symbol Table (`tools/generate_ksyms.py`):** During the kernel build, `generate_ksyms.py` extracts all global symbols from `nm` and generates `s_kernel_syms` (**3,436 exported kernel symbols**), which `kmod_resolve_symbol()` uses for runtime linking.
+- **Two-Pass Kernel Symbol Table (`tools/generate_ksyms.py`):** During the kernel build, `generate_ksyms.py` extracts all global symbols from `nm` and generates `s_kernel_syms` (**3,667 exported kernel symbols**), which `kmod_resolve_symbol()` uses for runtime linking.
 - **Self-Relocation & Entry Handshake:** The generated `.kmd` stub applies internal/external `KMOD_RELOC_ABS32` and `KMOD_RELOC_REL32` relocations via `kmod_resolve_symbol()` and populates `kmod_init_meta_t` (`name`, `author`, `description`, `cleanup`, `abi_version`).
 
 <SharedStruct id="kmod_header" />
@@ -104,7 +104,7 @@ drivers unload <id|name>        # Invoke cleanup() and unload a kernel module fr
 drivers info <id|name>          # Inspect detailed driver/module metadata and hooks
 drivers status                  # Display driver, module, and kernel symbol counts
 drivers symbols                 # Print the kernel symbol table (also: symbols / ksyms)
-symbols [filter]                # Search the 3,436 exported kernel symbols (alias: ksyms)
+symbols [filter]                # Search the 3,667 exported kernel symbols (alias: ksyms)
 hardware overview               # Display summary of CPUs, RAM, buses, and active devices
 hardware list                   # List all registered hardware devices across all buses
 hardware cpu | memory           # Detailed SMP per-core status / E820 & heap statistics

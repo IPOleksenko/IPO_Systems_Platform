@@ -37,7 +37,7 @@ import Callout from '../../../components/Callout.astro';
    - **NASM:** 32-битный x86-ассемблер, компилирующий код непосредственно в среде ОС.
    - **GNU Binutils (`gcc`, `g++`, `as`, `ld`, `ar`, `ranlib`, `objcopy`, `objdump`, `readelf`, `nm`, `strip`).
 
-4. **Приложения, драйверы и утилиты (44 программы, 9 драйверов, 15 утилит тулчейна):**
+4. **Приложения, драйверы и утилиты (45 программ, 6 драйверов, 15 утилит тулчейна):**
    - **DOOM (`doom`):** Полный порт официального `linuxdoom-1.10`, работающий в произвольном разрешении рабочего стола / VGA без искусственного потолка FPS и со звуком.
    - **Текстовый редактор (`edit`):** Интерактивный редактор с отображением синтаксиса.
    - **3D-демонстрации (`gl_gears`, `gl_cube`, `gl_teapot`):** Графические тесты TinyGL.
@@ -46,9 +46,9 @@ import Callout from '../../../components/Callout.astro';
    - **Консольные и системные утилиты:** `echo`, `hello`, `gpu_info`, `SENSE: The Game`, `git`, `setfont` и `term_ctl`.
    - **Ashen Realms (`ashen_realms`, `/drivers/ashen_sys`):** Многопользовательская Dark Fantasy Action RPG с видом сверху на базе ASCII-графики (`ashen.mk`) и встроенным Co-op сервером, сетью IPv4/IPv6 UDP/TCP (`0x2200`–`0x220B`), модульным движком (`ecs`, `ascii_fb`, `synth_audio`, `phys`, `pal`, `save_sys`), 11 регионами, 6 классами и мультиклассовостью, питомцами/маунтами, режимом Creative, 3-фазным боссом The Ashen King и модулем телеметрии `/drivers/ashen_sys` (`0x2210`–`0x2211`).
    - **Графическая оболочка Slate (`/drivers/slate`, `/autorun`):** Запускаемая при старте модульная среда рабочего стола с профилями разметки `.lay` (`/system/layouts/{slate_modern,slate_classic,compact_top}.lay`), темами `.thm`, глобальным поиском меню «Пуск», динамическим Проводником `IPO_FS` (`/home/user/*`, `/saves`), разрешением `.meta`/`.ico`-иконок без хардкода и ABI расширяемых настроек (`0x2250`).
-   - **Творческая студия и утилиты:** **ChromaForge** (`paint` — редактор изображений с RGBA+ и безлимитными слоями), **PrismPlay** (`player` — универсальный плеер фото, видео и аудио с прозрачностью), **FrameCut** (`videoedit`), **WaveCraft** (`audioedit` — аудио/MIDI-студия с записью с микрофона `/drivers/microphone` и MIDI `/drivers/midi` + экспорт `.mid`), а также оконный режим WM в **`edit`**.
-   - **Аркады и головоломки:** **Pong** (`pong`, порт 1P/2P эмулятора схем DICE), **Snake** (`snake`, порт BSD `worm`), **Minesweeper** (`minesweeper`), **Maze** (`maze` — многоалгоритмный генератор лабиринтов) и корректный выход без зависаний в **`doom`** / **`SENSE: The Game`**.
-   - **Драйверы KMD (`/drivers/`, 9 модулей):** `rtl8139`, `ashen_sys`, `microphone` (`0x2230`–`0x2234`), `midi` (`0x2240`–`0x2244`), `slate` (`0x2250`), `touchpad`, `gamepad`, `custom_proto`, `posix` (`0x2100`).
+   - **Творческая студия и утилиты:** **ChromaForge** (`paint` — редактор изображений с RGBA+ и безлимитными слоями), **PrismPlay** (`player` — универсальный плеер фото, видео и аудио с прозрачностью), **FrameCut** (`videoedit`), **WaveCraft** (`audioedit` — аудио/MIDI-студия с записью MIDI `/drivers/midi` + экспорт `.mid`), а также оконный режим WM в **`edit`**.
+   - **Аркады, симуляции и головоломки:** **Game of Life** (`life` — игра «Жизнь» с динамической разреженной 64-битной хеш-таблицей, бесконечным или конечным `W×H` полем `WRAP`/`BOUNDED` и 12 текстовыми пресетами `.txt`/`.rle`, загружаемыми на лету из `/data/life/`), **Pong** (`pong`, порт 1P/2P эмулятора схем DICE), **Snake** (`snake`, порт BSD `worm`), **Minesweeper** (`minesweeper`), **Maze** (`maze` — многоалгоритмный генератор лабиринтов) и корректный выход без зависаний в **`doom`** / **`SENSE: The Game`**.
+   - **Драйверы KMD (`/drivers/`, 6 модулей):** `rtl8139`, `ashen_sys`, `midi` (`0x2240`–`0x2244`), `slate` (`0x2250`), `custom_proto`, `posix` (`0x2100`) (драйверы `touchpad`, `gamepad` и `microphone` удалены).
 
 ---
 

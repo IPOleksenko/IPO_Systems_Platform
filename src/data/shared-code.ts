@@ -2666,6 +2666,12 @@ export const sharedSyscallsList: SyscallDoc[] = [
     signature: 'uint64_t ipo_elapsed_ns(uint64_t start_ns)',
   },
   {
+    numHex: '0x120B',
+    numDec: 4619,
+    name: 'IPO_SYSCALL_RTC_SET_CONFIG',
+    signature: 'int ipo_rtc_set_config(const ipo_rtc_config_req_t *cfg)',
+  },
+  {
     numHex: '0x2100',
     numDec: 8448,
     name: 'IPO_SYSCALL_POSIX_ENTER64',

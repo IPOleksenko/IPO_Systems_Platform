@@ -81,7 +81,7 @@ int driver_unregister(const char *name);
 
 Подсистема **KMOD** (`src/kernel/core/kmod.c`, `src/include/kernel/kmod.h`) позволяет загружать и выгружать скомпилированные бинарные модули ядра и драйверы (`.kmd`) прямо с файловой системы `IPO_FS` во время работы ОС:
 - **Формат `.kmd` (`kmod_t` / `kmod_init_meta_t`):** Модули собираются `build_kmd.py` (двухпроходная линковка с `.kmd_self_relocs`) как **чистые беззаголовочные bare-metal PIC-образы**; ядро загружает их через `kmod_load_buffer_named()` в `kmalloc()` и вызывает `kmod_entry_fn_t(kmod_resolve_symbol, &meta)` (пользовательские форматы можно подключить через `kmod_register_format()`).
-- **Двухпроходная генерация символов (`tools/generate_ksyms.py`):** При сборке ядра скрипт извлекает все глобальные функции и переменные из `nm` и генерирует таблицу `s_kernel_syms` (**3,436 экспортируемых символов ядра**), доступных через `kmod_resolve_symbol()`.
+- **Двухпроходная генерация символов (`tools/generate_ksyms.py`):** При сборке ядра скрипт извлекает все глобальные функции и переменные из `nm` и генерирует таблицу `s_kernel_syms` (**3,667 экспортируемых символов ядра**), доступных через `kmod_resolve_symbol()`.
 - **Самостоятельная релокация и метаданные:** Стаб модуля применяет 32-битные абсолютные (`KMOD_RELOC_ABS32`) и относительные (`KMOD_RELOC_REL32`) релокации через `kmod_resolve_symbol()` и заполняет `kmod_init_meta_t` (`name`, `author`, `description`, `cleanup()`, `abi_version`).
 
 <SharedStruct id="kmod_header" />
@@ -104,7 +104,7 @@ drivers unload <id|name>        # Вызов cleanup() и выгрузка мо�
 drivers info <id|name>          # Подробная информация о драйвере/модуле и его колбэках
 drivers status                  # Сводка по числу драйверов, модулей и символов ядра
 drivers symbols                 # Печать таблицы символов ядра (также: symbols / ksyms)
-symbols [фильтр]                # Поиск по таблице 3,436 экспортируемых символов ядра (алиас: ksyms)
+symbols [фильтр]                # Поиск по таблице 3,667 экспортируемых символов ядра (алиас: ksyms)
 hardware overview               # Сводная таблица процессоров, памяти, шин и устройств
 hardware list                   # Полный список всех зарегистрированных узлов оборудования
 hardware cpu | memory           # Детальный статус ядер SMP / таблицы памяти E820 и пулов

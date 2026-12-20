@@ -1223,6 +1223,10 @@
     "description": "Calcule la durée écoulée en nanosecondes depuis l'horodatage initial fourni.",
     "return": "0 en cas de succès, 0xFFFFFFFF si pointeur invalide"
   },
+  "IPO_SYSCALL_RTC_SET_CONFIG": {
+    "description": "Configure de manière atomique la date, l'heure RTC, les fractions de seconde et les formats via ipo_rtc_config_req_t.",
+    "return": "0 en cas de succès, code d'erreur négatif en cas d'échec"
+  },
   "IPO_SYSCALL_POSIX_ENTER64": {
     "description": "Fait basculer un thread POSIX/ELF64 64 bits en exécution Long Mode via posix.kmd.",
     "return": "0 ou statut de sortie en cas de succès, code d'erreur négatif sinon"

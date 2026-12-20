@@ -37,11 +37,11 @@ make all
 
 Сценарий компилирует:
 - `src/reset.asm` (16 байт, строго по смещению `0xFFFFFFF0`)
-- `src/init.asm` (проверка `FLAGS` для 16-битных ЦП / `boot_16bit_fallback`, `SCRATCH_CPU_BITS = 0x051E` и базовая инициализация)
-- `src/car.asm` (настройка 32 КиБ Cache-as-RAM через MTRR и безопасный `.car_bypass`)
+- `src/init.asm` (проверка `FLAGS` для 16-битных ЦП / `boot_16bit_fallback`, `SCRATCH_CPU_BITS = 0x051E`, `o32 lgdt` и верхний алиас `0xFFFF0000`, дескрипторы GDT с `A=1`, точные семейства Intel PAM0 `0x59`/`0x80`/`0x90`, проверка COM1 и маркер `"IPORST\0\0"`)
+- `src/car.asm` (32 КиБ Cache-as-RAM, очистка всех переменных MTRR по `IA32_MTRRCAP.VCNT`, настройка фиксированных MTRR WB/UC/WP при снятии CAR и безопасный `.car_bypass`)
 - `src/lpc_early.asm` (раннее декодирование LPC/ISA и настройка Super I/O COM1)
-- `src/romstage.c` / `src/romstage_mrc.c` (32-битный XIP C-этап, определение `EDX[29]` LM и контроллер DRAM)
-- `src/payload_call.asm` (валидация сигнатуры прошивки 'IPO' и переход по Контракту 2)
+- `src/romstage.c` / `src/romstage_mrc.c` (32-битный XIP C-этап, определение `EDX[29]` LM, защита `rem_span` от переполнения и динамическое сканирование DRAM/SPD без жёстких лимитов)
+- `src/payload_call.asm` (трамплин `0x0600` в нижней памяти, проверка обратного чтения `PAM0 == PAM_RE`, валидация сигнатуры прошивки и переход по Контракту 2)
 
 Результат сборки: `build/boot_firmware.bin` (настраиваемый размер через `FLASH_SIZE`, по умолчанию 4 МБ / 4 194 304 байт) и промежуточные файлы в `build/.bin/`.
 

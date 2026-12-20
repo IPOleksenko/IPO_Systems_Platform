@@ -37,7 +37,7 @@ Das Repository `IPO_OS_Software` ist in funktionale Ebenen unterteilt:
    - **NASM:** 32-Bit-x86-Assembler.
    - **GNU Binutils (`gcc`, `g++`, `as`, `ld`, `ar`, `ranlib`, `objcopy`, `objdump`, `readelf`, `nm`, `strip`).**
 
-4. **Anwendungen, Treiber & Dienstprogramme (44 Apps, 9 Treiber + 15 Toolchain-ELFs) (`applications/`):**
+4. **Anwendungen, Treiber & Dienstprogramme (45 Apps, 6 Treiber + 15 Toolchain-ELFs) (`applications/`):**
    - **DOOM (`doom`):** Vollständiger Port von `linuxdoom-1.10` mit flexibler Desktop-/VGA-Auflösung ohne künstliches FPS-Limit und mit Audio-Unterstützung.
    - **Texteditor (`edit`):** Interaktiver Texteditor.
    - **3D-Demos (`gl_gears`, `gl_cube`, `gl_teapot`):** TinyGL-Demonstrationen.
@@ -46,9 +46,9 @@ Das Repository `IPO_OS_Software` ist in funktionale Ebenen unterteilt:
    - **Terminal-Tools:** `echo`, `hello`, `gpu_info`, `SENSE: The Game`, `git`, `setfont` und `term_ctl`.
    - **Ashen Realms (`ashen_realms`, `/drivers/ashen_sys`):** Top-Down Dark-Fantasy-Multiplayer-ASCII-Action-RPG (`ashen.mk`) mit integriertem Koop-Server, Dual-Stack IPv4/IPv6 UDP/TCP (`0x2200`–`0x220B`), 11 Regionen, 6 Klassen samt Multiclassing, Creative-Modus, 3-Phasen-Boss und `/drivers/ashen_sys`-Telemetrie (`0x2210`–`0x2211`).
    - **Slate Graphical Shell (`/drivers/slate`, `/autorun`):** Autostart `.kmd` desktop shell with dynamic `IPO_FS` File Explorer, Start menu global search, customizable `.lay` layouts (`/system/layouts/{slate_modern,slate_classic,compact_top}.lay`), `.thm` themes, zero-hardcode `/system/meta/*.meta` & `/system/icons/*.ico` discovery, and `slate.settings` ABI v1 (`0x2250`).
-   - **Creative & Media Studio:** **ChromaForge** (`paint` — RGBA+ editor with unbounded layers), **PrismPlay** (`player` — high-FPS universal photo/video/audio player with alpha support), **FrameCut** (`videoedit` — video editor), and **WaveCraft** (`audioedit` — audio & MIDI workstation with live mic/MIDI capture and `.mid` export), plus WM mode in **`edit`**.
+   - **Creative & Media Studio:** **ChromaForge** (`paint` — RGBA+ editor with unbounded layers), **PrismPlay** (`player` — high-FPS universal photo/video/audio player with alpha support), **FrameCut** (`videoedit` — video editor), and **WaveCraft** (`audioedit` — audio & MIDI workstation with live MIDI capture and `.mid` export), plus WM mode in **`edit`**.
    - **Arcade & Puzzle Collection:** **Pong** (`pong`, 1P/2P DICE circuit emulator port), **Snake** (`snake`, BSD `worm` port), **Minesweeper** (`minesweeper`, configurable board), and **Maze** (`maze`, randomized multi-algorithm generator), plus clean exit/input teardown in **`doom`** and **`SENSE: The Game`**.
-   - **Hardware & System Drivers (`/drivers/`, 9 KMD modules):** Added `microphone` (`<ipo/mic.h>`, `0x2230`–`0x2234`) and `midi` (`<ipo/midi.h>`, `0x2240`–`0x2244`) alongside `rtl8139`, `ashen_sys`, `slate`, `posix`, `touchpad`, `gamepad`, and `custom_proto`.
+   - **Hardware & System Drivers (`/drivers/`, 6 KMD modules):** Added `midi` (`<ipo/midi.h>`, `0x2240`–`0x2244`) alongside `rtl8139`, `ashen_sys`, `slate`, `posix`, and `custom_proto`.
 
 ---
 

@@ -3,6 +3,8 @@ name: Deploy Documentation to GitHub Pages
 on:
   push:
     branches: [main]
+  schedule:
+    - cron: '15 */6 * * *'
   workflow_dispatch:
 
 permissions:
@@ -34,6 +36,9 @@ jobs:
               url."https://x-access-token:${TOKEN}@github.com/IPOleksenko/SENSE-The-Game".insteadOf \
               "https://github.com/IPOleksenko/SENSE-The-Game"
           fi
+
+      - name: Sync submodules to latest remote commits
+        run: python3 scripts/sync-submodules.py
 
       - name: Setup Node.js
         uses: actions/setup-node@v4

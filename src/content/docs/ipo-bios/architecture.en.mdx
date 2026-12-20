@@ -65,11 +65,13 @@ pci_scan_devices:
 1. **ATA IDE:** Legacy parallel ATA controllers at primary ports `0x1F0` and secondary `0x170`.
 2. **AHCI SATA:** Serial ATA controllers (`pci_class == 0x01:0x06`) configured with ABAR registers.
 3. **NVMe Express:** PCIe Non-Volatile Memory controllers (`pci_class == 0x01:0x08`) initialized with Admin Submission/Completion queues.
-4. **USB mass storage:** The bios implements USB mass storage over EHCI using Bulk-Only Transport. The PCI scan also recognizes xHCI (USB 3.0), but the current bios only logs that xHCI was detected and skips it; xHCI mass-storage support is not implemented.
+4. **USB mass storage:** Supports USB mass storage over both **EHCI (USB 2.0)** Bulk-Only Transport and **xHCI (USB 3.0)** (`src/usb_xhci.asm`, integrated via `entry.asm` and `int13.asm`).
 
-Discovered drives are assigned sequential BIOS drive numbers starting from `0x80` (`0x80`, `0x81`, `0x82`).
+Discovered drives are dynamically registered via `INT 13h` starting from `0x80` up to the 8-bit `DL` architectural limit (128 drives), using 8086-compatible `in`/`stosw`/`loop` PIO transfers.
 
 
-### 16-bit Real Mode Boot Path (`fw_16bit_mode`) & Extended ATA Timeouts
+### 16-bit Real Mode Path, Big-Real Option ROM, Dynamic ACPI/x2APIC & Extended ATA Timeouts
 - `src/entry.asm` inspects `SCRATCH_CPU_BITS` (`0x051E`) and `FLAGS[12:15]`, branching into pure 16-bit `fw_16bit_mode` on `8086`/`80286` CPUs without emitting any 32-bit instructions.
+- `src/video_option_rom.asm` enables 4 GiB **big-real-mode** limits (`0x008F9300`, `A=1`) on `DS`/`ES`/`FS`/`GS` before invoking `C000:0003` while preserving caller selectors, `GDTR`, registers, and flags (preventing `#GP(0)` loops on strict CPUs).
+- `src/acpi.asm` dynamically sizes MADT/SMP tables, adds **x2APIC / MADT Type 9** support, uses **PIT channel 2** for AP stabilization delays, and sets `A=1` on protected-mode GDT descriptors; `src/ahci.asm` expands multi-controller AHCI/ATAPI initialization with `A=1` unreal-mode descriptors.
 - `ata_wait_not_busy` and `ata_wait_drq` in `src/int13.asm` use extended nested polling loops (`bx = 32` * `0xFFFF` iterations) to tolerate slow spin-up and hardware ATA status latency.
