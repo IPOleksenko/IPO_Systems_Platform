@@ -45,10 +45,11 @@ import Callout from '../../../components/Callout.astro';
 | `run` | `run <cmd> [&\|&&\|\|\|;]` | Запускає виконувані файли (ELF32, `.bin`, скрипти `#!`) із багатозадачними операторами. |
 | `startwm` | `startwm` | Запускає сеанс графічного віконного менеджера WM у режимі HDR RGBA64F із довільною роздільністю робочого столу. |
 | `stopwm` | `stopwm` | Завершує графічний сеанс WM та відновлює текстовий режим `80x25`. |
-| `gpu_info` (app) | `gpu_info [gpu|auto|cpu]` | Перевіряє можливості VirtIO-GPU / VirGL 3D і перемикає апаратний або програмний 3D-бекенд (налаштування мережі використовує `/drivers/rtl8139`). |
+| `gpu_info` (app) | `gpu_info [gpu|auto|cpu]` | Перевіряє можливості VirtIO-GPU / VirGL 3D і перемикає апаратний або програмний 3D-бекенд (налаштування мережі використовує `/kmods/rtl8139`). |
 | `df` | `df` | Повідомляє ємність сховища `IPO_FS`, зайняті/вільні блоки по 4 КБ та іноди. |
 | `free` | `free` | Повідомляє обсяг фізичної RAM, 64 МБ купи ядра (`kmalloc`) та статистику фреймів PMM. |
-| `drivers` | `drivers [list\|info\|load\|unload\|status\|symbols]` | Керує динамічними модулями ядра (`.kmd`, ABI 0x0100) та виводить список зареєстрованих драйверів. |
+| `drivers` | `drivers [list\|status\|info <pid\|name>\|unload <pid\|name>]` | Перегляд та зупинка активних драйверів (окремих процесів). |
+| `kernel_modules` | `kernel_modules [list\|status\|info <id\|name>\|unload <id\|name>\|symbols [фільтр]]` | Перегляд та вивантаження завантажених модулів ядра (`.kmd`). |
 | `hardware` | `hardware [overview\|list\|cpu\|memory\|pci\|storage\|network\|usb\|refresh\|info\|status]` | Перевіряє апаратні ресурси в реальному часі, виявлені через шини, ACPI, SMBIOS та Option ROM. |
 | `kernel_symbols` | `kernel_symbols [filter]` | Відображає таблицю експортованих символів ядра (`EXPORT_SYMBOL`). |
 | `resolution` | `resolution [show\|default\|set <w> <h>]` | Встановлює довільну піксельну роздільність робочого столу (за замовчуванням визначається автоматично за розміром апаратного термінала). |
@@ -153,6 +154,6 @@ void vga_show_overlay_cursor(void); // Відновити системний к�
 
 > **Ізоляція робочих столів та іконка згорнутої вкладки на панелі завдань:** Окремі пакетні команди `&` суворо ізолюють віртуальні робочі столи між VGA, WM, перехоплювачами PS/2 та `Ctrl+C` (відстежуючи затиснуті модифікатори на зразок `Right Ctrl + PgUp/PgDn`), а згорнуті вкладки на панелі завдань відображають чітку іконку `7x9` (`wm_draw_minimized_tab_icon`) замість `_`.
 
-## 🖥️ 5. Графічна оболонка Slate (`/drivers/slate`)
+## 🖥️ 5. Графічна оболонка Slate (`/kmods/slate`)
 
-Модуль `/drivers/slate` (автозапуск через `/autorun`) перетворює середовище WM на налаштовувану стільницю з динамічним провідником `IPO_FS`, меню «Пуск» із глобальним пошуком, профілями розкладки `/system/layouts/{slate_modern,slate_classic,compact_top}.lay`, темами `.thm`, автоматичним виявленням `.meta`/`.ico` (`/system/meta/`, `/system/icons/`) і розширюваним ABI налаштувань `slate.settings` (`0x2250`). Творчий пакет включає **ChromaForge** (`paint`), **PrismPlay** (`player`), **FrameCut** (`videoedit`), **WaveCraft** (`audioedit`) та WM-режим у **`edit`**.
+Модуль `/kmods/slate` (автозапуск через `/autorun`) перетворює середовище WM на налаштовувану стільницю з динамічним провідником `IPO_FS`, меню «Пуск» із глобальним пошуком, профілями розкладки `/system/layouts/{slate_modern,slate_classic,compact_top}.lay`, темами `.thm`, автоматичним виявленням `.meta`/`.ico` (`/system/meta/`, `/system/icons/`) і розширюваним ABI налаштувань `slate.settings` (`0x2250`). Творчий пакет включає **ChromaForge** (`paint`), **PrismPlay** (`player`), **FrameCut** (`videoedit`), **WaveCraft** (`audioedit`) та WM-режим у **`edit`**.

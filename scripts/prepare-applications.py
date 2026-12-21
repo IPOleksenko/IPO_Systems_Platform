@@ -57,6 +57,12 @@ def collect_files(repo: Path, require_compiled: bool = True) -> list[tuple[Path,
     for binary in app_binaries:
         files.append((binary, f"/applications/{binary.stem}"))
 
+    kmods_dir = repo / "build" / "kmods"
+    if kmods_dir.is_dir():
+        for mod in sorted(kmods_dir.iterdir()):
+            if mod.is_file() and "." not in mod.name:
+                files.append((mod, f"/kmods/{mod.name}"))
+
     drivers_dir = repo / "build" / "drivers"
     if drivers_dir.is_dir():
         for drv in sorted(drivers_dir.iterdir()):
@@ -171,13 +177,13 @@ def main() -> None:
         path.startswith("/applications/") and path not in expected_tools and path != "/applications/doom1.wad"
         for _, path in files
     )
-    has_drivers = any(path.startswith("/drivers/") for _, path in files)
+    has_kmods = any(path.startswith("/kmods/") for _, path in files)
     has_libs = all((repo / "build" / "lib" / lib).is_file() for lib in LIBRARY_FILES)
     icons_dir = repo / "build" / "system" / "icons"
     has_icons = icons_dir.is_dir() and any(icons_dir.glob("*.ico"))
 
-    if not has_apps or not has_drivers or not has_libs or installed_tools != expected_tools:
-        print("Building missing IPO_OS_Software applications, drivers, libraries, or toolchain outputs...")
+    if not has_apps or not has_kmods or not has_libs or installed_tools != expected_tools:
+        print("Building missing IPO_OS_Software applications, kernel modules, drivers, libraries, or toolchain outputs...")
         subprocess.run(["make", f"-j{os.cpu_count() or 4}", "all"], cwd=repo, check=True)
         files = collect_files(repo, require_compiled=True)
         installed_tools = {destination for _, destination in files} & expected_tools

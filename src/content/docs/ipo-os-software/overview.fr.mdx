@@ -42,13 +42,13 @@ Le dépôt `IPO_OS_Software` est organisé en couches fonctionnelles :
    - **Éditeur de texte (`edit`):** Éditeur interactif.
    - **Démos 3D (`gl_gears`, `gl_cube`, `gl_teapot`):** Démonstrations TinyGL.
    - **Outils réseau (`hosting_server.bin`, `hosting_client.bin`, `ping.bin`):** Serveur HTTP, client et ping.
-   - **Navigateur et runtime POSIX64 (`firefox`, `elf64_loader`, `/drivers/posix`) :** **Firefox 128.5.0esr** sur runtime 64-bit POSIX/Wayland.
+   - **Navigateur et runtime POSIX64 (`firefox`, `elf64_loader`, `/kmods/posix`) :** **Firefox 128.5.0esr** sur runtime 64-bit POSIX/Wayland.
    - **Utilitaires de console :** `echo`, `hello`, `gpu_info`, `SENSE: The Game`, `git`, `setfont` et `term_ctl`.
-   - **Ashen Realms (`ashen_realms`, `/drivers/ashen_sys`):** Action RPG multijoueur Dark Fantasy en ASCII (`ashen.mk`) avec serveur coop intégré, réseau IPv4/IPv6 UDP/TCP (`0x2200`–`0x220B`), 11 régions, 6 classes et multiclassage, mode Creative, boss en 3 phases et pilote `/drivers/ashen_sys` (`0x2210`–`0x2211`).
-   - **Slate Graphical Shell (`/drivers/slate`, `/autorun`):** Autostart `.kmd` desktop shell with dynamic `IPO_FS` File Explorer, Start menu global search, customizable `.lay` layouts (`/system/layouts/{slate_modern,slate_classic,compact_top}.lay`), `.thm` themes, zero-hardcode `/system/meta/*.meta` & `/system/icons/*.ico` discovery, and `slate.settings` ABI v1 (`0x2250`).
+   - **Ashen Realms (`ashen_realms`, `/kmods/ashen_sys`):** Action RPG multijoueur Dark Fantasy en ASCII (`ashen.mk`) avec serveur coop intégré, réseau IPv4/IPv6 UDP/TCP (`0x2200`–`0x220B`), 11 régions, 6 classes et multiclassage, mode Creative, boss en 3 phases et pilote `/kmods/ashen_sys` (`0x2210`–`0x2211`).
+   - **Slate Graphical Shell (`/kmods/slate`, `/autorun`):** Autostart `.kmd` desktop shell with dynamic `IPO_FS` File Explorer, Start menu global search, customizable `.lay` layouts (`/system/layouts/{slate_modern,slate_classic,compact_top}.lay`), `.thm` themes, zero-hardcode `/system/meta/*.meta` & `/system/icons/*.ico` discovery, and `slate.settings` ABI v1 (`0x2250`).
    - **Creative & Media Studio:** **ChromaForge** (`paint` — RGBA+ editor with unbounded layers), **PrismPlay** (`player` — high-FPS universal photo/video/audio player with alpha support), **FrameCut** (`videoedit` — video editor), and **WaveCraft** (`audioedit` — audio & MIDI workstation with live MIDI capture and `.mid` export), plus WM mode in **`edit`**.
    - **Arcade & Puzzle Collection:** **Pong** (`pong`, 1P/2P DICE circuit emulator port), **Snake** (`snake`, BSD `worm` port), **Minesweeper** (`minesweeper`, configurable board), and **Maze** (`maze`, randomized multi-algorithm generator), plus clean exit/input teardown in **`doom`** and **`SENSE: The Game`**.
-   - **Hardware & System Drivers (`/drivers/`, 6 KMD modules):** Added `midi` (`<ipo/midi.h>`, `0x2240`–`0x2244`) alongside `rtl8139`, `ashen_sys`, `slate`, `posix`, and `custom_proto`.
+   - **Kernel Modules (`/kmods/`, 5 modules) & Drivers (`/drivers/`, 1 driver):** `/kmods/` contains `rtl8139`, `ashen_sys` (auto-loaded/unloaded by `ashen_realms`), `slate`, `posix`, and `custom_proto`. `/drivers/midi` runs as a separate userland process driver over SHM `"ipo.midi.hub"` (auto-started/stopped by `audioedit`).
 
 ---
 

@@ -630,6 +630,12 @@ def build_software(repo_dir: Path, os_bin: Path | None = None) -> dict:
                         name = file.stem if file.suffix == ".bin" else file.name
                         add_file(file, f"applications/{name}")
 
+            kmods_build = build_dir / "kmods"
+            if kmods_build.is_dir():
+                for file in sorted(kmods_build.iterdir()):
+                    if file.is_file() and ("." not in file.name or file.suffix == ".kmd"):
+                        add_file(file, f"kmods/{file.name}")
+
             drivers_build = build_dir / "drivers"
             if drivers_build.is_dir():
                 for file in sorted(drivers_build.iterdir()):

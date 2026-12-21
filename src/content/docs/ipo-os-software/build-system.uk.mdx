@@ -18,7 +18,8 @@ import Callout from '../../../components/Callout.astro';
 - `mk/config.mk` — Визначення компіляторів, прапорців (`-m32`, `-ffreestanding`) та шляхів.
 - `mk/lib.mk` — Збирання стандартних бібліотек (`libc.a`, `libm.a`, `libstdc++.a`, `libapp.a`, `libapp_api.a`, `crt0.o`).
 - `mk/applications.mk` — Збирання всіх прикладних програм, зокрема `binfmt` (реєстр форматів виконуваних файлів) і `elf_loader` (завантажувач ELF32), а також DOOM, TinyCC, MicroPython, Lua, NASM, редактора, `ashen_realms` (`applications/ashen_realms/ashen.mk`) та 3D-демо.
-- `mk/drivers.mk` — збирання 6 модулів ядра `.kmd` (`/drivers/{rtl8139,ashen_sys,midi,slate,posix,custom_proto}`).
+- `mk/kmods.mk` — збирання 5 модулів ядра `.kmd` (`/kmods/{rtl8139,ashen_sys,slate,posix,custom_proto}`).
+- `mk/drivers.mk` — збирання окремих процесних драйверів (`/drivers/midi`).
 - `make icons` (`tools/generate_icons.py`, Pillow) — генерація іконок `.ico` у `build/system/icons/`.
 - `mk/toolchain.mk` — Підготовка вбудованих інструментів розробки.
 - `mk/disk.mk` — Операції з дисковими образами (створення, форматування, встановлення ПЗ).

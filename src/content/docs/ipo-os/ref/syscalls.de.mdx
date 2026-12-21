@@ -385,10 +385,9 @@ Kernel-Registrierung von Binärformaten und dynamische Ausführung:
 
 All 333 active calls are searchable in the interactive table above, covering:
 - **64-bit File Seek (`0x101E` `IPO_SYSCALL_FS_LSEEK64`):** Explicit 64-bit file offset positioning.
-- **Modular Dual-Stack Network KMD (`0x1090`–`0x109F`, `0x2200`–`0x220B`):** Dynamic IPv4/IPv6/ICMPv6 socket, TCP/UDP, DHCP, DNS, and sockopt/poll/fcntl syscalls via `/drivers/rtl8139`.
-- **Ashen Realms Telemetry & Timer KMD (`0x1209`–`0x120A`, `0x2210`–`0x2211`):** `ipo_nanos()`, `ipo_elapsed_ns()`, `ipo_ashen_sysinfo()`, and `ipo_ashen_net_nudge()` via `/drivers/ashen_sys`.
-- **Microphone KMD (`0x2230`–`0x2234`):** `/drivers/microphone` audio capture (`ipo_mic_get_info`, `set_config`, `open`, `read`, `close`).
-- **MIDI Hub KMD (`0x2240`–`0x2244`):** `/drivers/midi` MPU-401/COM2/OPL/UDP-MIDI/KBD/Pitch ring (`ipo_midi_get_info`, `read`, `write`, `inject`, `clear`).
-- **Slate Shell KMD (`0x2250` `IPO_SYSCALL_SLATE_SETTINGS_CALL`):** Extensible `slate.settings` ABI v1 Settings tabs from `/drivers/slate`.
-- **64-bit POSIX/ELF64 KMD (`0x2100` `IPO_SYSCALL_POSIX_ENTER64`):** Long Mode POSIX/Wayland execution trampoline via `/drivers/posix`.
+- **Modular Dual-Stack Network KMD (`0x1090`–`0x109F`, `0x2200`–`0x220B`):** Dynamic IPv4/IPv6/ICMPv6 socket, TCP/UDP, DHCP, DNS, and sockopt/poll/fcntl syscalls via `/kmods/rtl8139`.
+- **Ashen Realms Telemetry & Timer KMD (`0x1209`–`0x120A`, `0x2210`–`0x2211`):** `ipo_nanos()`, `ipo_elapsed_ns()`, `ipo_ashen_sysinfo()`, and `ipo_ashen_net_nudge()` via `/kmods/ashen_sys`.
+- **MIDI Instrument Hub Driver (`/drivers/midi` via SHM):** Migrated from Ring-0 `.kmd` syscalls (`0x2240`–`0x2244`) to a separate userland driver process communicating through lock-free shared memory `"ipo.midi.hub"` (`IPO_MIDI_ABI_VERSION 0x00020000u`).
+- **Slate Shell KMD (`0x2250` `IPO_SYSCALL_SLATE_SETTINGS_CALL`):** Extensible `slate.settings` ABI v1 Settings tabs from `/kmods/slate`.
+- **64-bit POSIX/ELF64 KMD (`0x2100` `IPO_SYSCALL_POSIX_ENTER64`):** Long Mode POSIX/Wayland execution trampoline via `/kmods/posix`.
 - **Capability IPC, POSIX Signals/Pthreads/Mmap, Input Hub, PCI/DMA, KMOD/SMP & Audio v2 / VirGL (`0x10F0`–`0x1208`):** Searchable directly by hex ID or C name in the table.

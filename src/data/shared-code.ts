@@ -342,7 +342,7 @@ sudo ./tools/setup-tap.sh tap0 192.168.7.1 24 192.168.7.2
 # 2. Launch IPO_OS with TAP network enabled
 make run NET_MODE=tap
 
-# 3. Inside IPO_OS shell: verify network configuration (requires /drivers/rtl8139 loaded)
+# 3. Inside IPO_OS shell: verify network configuration (requires /kmods/rtl8139 loaded)
 ifconfig
 
 # 4. From Linux host: ping guest OS or test TCP server

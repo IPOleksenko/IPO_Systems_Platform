@@ -405,7 +405,7 @@ export function generateDiagramSvg(id: string, labels: Record<string, string>): 
     return `<svg viewBox="0 0 840 500" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg">
       ${style}
       <rect x="70" y="20" width="700" height="48" class="box" />
-      <text x="420" y="48" text-anchor="middle" class="text-title">🔌 ${labels.nic_driver || 'Modular /drivers/rtl8139 KMD (RTL8139, E1000, VirtIO-Net)'}</text>
+      <text x="420" y="48" text-anchor="middle" class="text-title">🔌 ${labels.nic_driver || 'Modular /kmods/rtl8139 KMD (RTL8139, E1000, VirtIO-Net)'}</text>
 
       <path d="M420 68 L420 98" class="arrow" />
       <rect x="70" y="98" width="700" height="48" class="box" />
@@ -720,14 +720,14 @@ export function generateDiagramSvg(id: string, labels: Record<string, string>): 
         <rect x="190" y="195" width="170" height="110" class="box-warn" />
         <text x="275" y="225" text-anchor="middle" class="text-title">${labels.drv_input || 'Input Drivers'}</text>
         <text x="275" y="250" text-anchor="middle" class="text-desc">${labels.drv_input_1 || 'PS/2 Kbd & Mouse'}</text>
-        <text x="275" y="270" text-anchor="middle" class="text-desc">${labels.drv_input_2 || '/drivers/touchpad'}</text>
-        <text x="275" y="290" text-anchor="middle" class="text-desc">${labels.drv_input_3 || '/drivers/gamepad'}</text>
+        <text x="275" y="270" text-anchor="middle" class="text-desc">${labels.drv_input_2 || 'VirtIO-Input'}</text>
+        <text x="275" y="290" text-anchor="middle" class="text-desc">${labels.drv_input_3 || '/drivers/midi'}</text>
 
         <rect x="380" y="195" width="170" height="110" class="box-warn" />
         <text x="465" y="225" text-anchor="middle" class="text-title">${labels.drv_net || 'Network KMDs'}</text>
-        <text x="465" y="250" text-anchor="middle" class="text-desc">${labels.drv_net_1 || '/drivers/rtl8139'}</text>
+        <text x="465" y="250" text-anchor="middle" class="text-desc">${labels.drv_net_1 || '/kmods/rtl8139'}</text>
         <text x="465" y="270" text-anchor="middle" class="text-desc">${labels.drv_net_2 || 'E1000 & VirtIO-Net'}</text>
-        <text x="465" y="290" text-anchor="middle" class="text-desc">${labels.drv_net_3 || '/drivers/custom_proto'}</text>
+        <text x="465" y="290" text-anchor="middle" class="text-desc">${labels.drv_net_3 || '/kmods/custom_proto'}</text>
 
         <rect x="570" y="195" width="170" height="110" class="box-warn" />
         <text x="655" y="225" text-anchor="middle" class="text-title">${labels.drv_av || 'GPU & Audio'}</text>

@@ -18,7 +18,8 @@ The build pipeline is organized into modular files located in `mk/`:
 - `mk/config.mk` — Defines compilers, freestanding flags (`-m32`, `-ffreestanding`), and path definitions.
 - `mk/lib.mk` — Builds the userspace standard runtime (`libc.a`, `libm.a`, `libstdc++.a`, `libapp.a`, `libapp_api.a`, `crt0.o`).
 - `mk/applications.mk` — Builds all userland applications, including `binfmt` (dynamic executable-format registry) and `elf_loader` (ELF32 runner), alongside DOOM, TinyCC, MicroPython, Lua, NASM, the text editor, `ashen_realms` (`applications/ashen_realms/ashen.mk`), and 3D demos.
-- `mk/drivers.mk` — Builds 6 relocatable `.kmd` kernel drivers (`/drivers/{rtl8139,ashen_sys,midi,slate,posix,custom_proto}`).
+- `mk/kmods.mk` — Builds 5 relocatable `.kmd` kernel modules (`/kmods/{rtl8139,ashen_sys,slate,posix,custom_proto}`).
+- `mk/drivers.mk` — Builds separate userland process drivers (`/drivers/midi`).
 - `make icons` (`tools/generate_icons.py`, Pillow) — Generates multi-size `.ico` icon bundles into `build/system/icons/`.
 - `mk/toolchain.mk` — Prepares in-OS development toolchains.
 - `mk/disk.mk` — Virtual storage disk operations (creation, formatting, and application ingestion).

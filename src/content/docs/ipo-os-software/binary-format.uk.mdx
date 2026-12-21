@@ -82,7 +82,7 @@ import Callout from '../../../components/Callout.astro';
 ### 5. Динамічні модулі ядра (`.kmd`, Ring 0)
 Динамічно завантажуються функцією `kmod_load_file()` у `src/kernel/core/kmod.c`:
 - **Беззаголовковий PIC-формат (`build_kmd.py`):** Двопрохідний `build_kmd.py` формує чистий беззаголовковий bare-metal PIC-образ `.kmd` із вбудованою секцією `.kmd_self_relocs` (упаковується у вигляді виконуваних обгорток `/drivers/<name>` за допомогою `mk/drivers.mk`).
-- **Динамічне зв'язування символів:** `kmod_load_buffer_named()` передає `kmod_resolve_symbol` у `kmod_entry_fn_t(resolve_sym, &meta)`, розв'язуючи нерозв'язані символи бінарним пошуком у таблиці `s_kernel_syms` (3,667 експортованих символів ядра).
+- **Динамічне зв'язування символів:** `kmod_load_buffer_named()` передає `kmod_resolve_symbol` у `kmod_entry_fn_t(resolve_sym, &meta)`, розв'язуючи нерозв'язані символи бінарним пошуком у таблиці `s_kernel_syms` (3,692 експортованих символів ядра).
 - **Саморелокація та життєвий цикл:** Модуль застосовує релокації `KMOD_RELOC_ABS32` і `KMOD_RELOC_REL32` на місці та повертає `kmod_init_meta_t` (`name`, `author`, `description`, `cleanup()`, `abi_version`); власні завантажувачі контейнерів також можна реєструвати через `kmod_register_format()`.
 
 ### 6. Користувацькі розділювані бібліотеки та переміщувані об'єкти (`.so`, `.o`)
@@ -148,5 +148,5 @@ import Callout from '../../../components/Callout.astro';
 <SharedCode id="app-entry-s" />
 
 
-### Підтримка 64-бітних ELF64 та виконання POSIX/Wayland (`/applications/elf64_loader` + `/drivers/posix`)
-Реєстр `binfmt` зіставляє виконувані файли `ELF64` (`\x7FELF\x02`) із `/applications/elf64_loader`, переходячи в Long Mode через `IPO_SYSCALL_POSIX_ENTER64` (`0x2100`) у `/drivers/posix` зі сторінковим `memfd` та розв'язанням `LD_LIBRARY_PATH` (що забезпечує повторні запуски **Firefox 128.5.0esr**).
+### Підтримка 64-бітних ELF64 та виконання POSIX/Wayland (`/applications/elf64_loader` + `/kmods/posix`)
+Реєстр `binfmt` зіставляє виконувані файли `ELF64` (`\x7FELF\x02`) із `/applications/elf64_loader`, переходячи в Long Mode через `IPO_SYSCALL_POSIX_ENTER64` (`0x2100`) у `/kmods/posix` зі сторінковим `memfd` та розв'язанням `LD_LIBRARY_PATH` (що забезпечує повторні запуски **Firefox 128.5.0esr**).

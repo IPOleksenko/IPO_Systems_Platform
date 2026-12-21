@@ -27,9 +27,9 @@ Modern operating systems often hide hardware interactions behind millions of lin
 4. **Symmetric Multiprocessing (SMP):**
    Full multi-core x86 initialization via Local APIC (`0xFEE00000`), dynamic ACPI RSDP/RSDT/MADT and Intel MP table discovery, Application Processor (AP) boot via `INIT-SIPI-SIPI` at physical trampoline `0x8000` (mailbox `0x8180`–`0x81A7`), `spinlock_t` synchronization, and all-core scheduler broadcast IPIs (`0xE0`).
 5. **Relocatable Kernel Modules (KMOD) & Dynamic Buffers:**
-   Runtime loading of relocatable headerless PIC `.kmd` kernel modules linked against 3,667 exported kernel symbols (`generate_ksyms.py`), a Unified Hardware Device Registry (`device.c`), and kernel-wide elimination of fixed-size array limits in favor of self-expanding heap buffers (`krealloc`).
+   Runtime loading of relocatable headerless PIC `.kmd` kernel modules linked against 3,692 exported kernel symbols (`generate_ksyms.py`), a Unified Hardware Device Registry (`device.c`), and kernel-wide elimination of fixed-size array limits in favor of self-expanding heap buffers (`krealloc`).
 6. **Autonomous Bare-Metal Networking:**
-   Includes a native, self-contained **TCP/IP stack** with a full RFC 793/RFC 9293 state machine, modular network driver `/drivers/rtl8139` supporting RTL8139, Intel E1000, and VirtIO-Net over Ethernet/ARP/IPv4/IPv6/ICMP/ICMPv6/TCP/UDP/DHCP/DNS and 28 Net KMD syscalls (`0x1090`–`0x109F`, `0x2200`–`0x220B`) + `/drivers/ashen_sys`, `/drivers/midi`, and `/drivers/slate` (`0x1209`–`0x120A`, `0x2210`–`0x2250`).
+   Includes a native, self-contained **TCP/IP stack** with a full RFC 793/RFC 9293 state machine, modular network driver `/kmods/rtl8139` supporting RTL8139, Intel E1000, and VirtIO-Net over Ethernet/ARP/IPv4/IPv6/ICMP/ICMPv6/TCP/UDP/DHCP/DNS and 28 Net KMD syscalls (`0x1090`–`0x109F`, `0x2200`–`0x220B`) + `/kmods/ashen_sys` (`0x1209`–`0x120A`, `0x2210`–`0x2211`), `/kmods/slate` (`0x2250`), and separate process driver `/drivers/midi` (SHM `"ipo.midi.hub"`).
 7. **Integrated Graphical and Console Environment:**
    Provides an arbitrary-resolution CRTC console (`cols×rows` from hardware, unlimited glyph sizing via `malloc`) and an RGBA64F HDR Window Manager (WM) with VirtIO-GPU VirGL hardware 3D acceleration, Bochs BGA LFB, and Audio v2 (Intel HDA, AC97, Sound Blaster 16, VirtIO-Sound).
 
@@ -39,7 +39,7 @@ Modern operating systems often hide hardware interactions behind millions of lin
 
 To preserve architectural clarity and stability, IPO_OS intentionally avoids:
 - **Complex Multi-User Trees:** Focuses on single-operator workstation and embedded controller environments.
-- **Heavyweight Linux Compatibility Emulation:** Focuses on clean native/POSIX abstractions (334 syscalls across core IPC/SHM/pipes/signals/pthreads/futex/mmap plus `.kmd` drivers: Net `0x1090`–`0x109F`/`0x2200`–`0x220B`, POSIX64 `0x2100`, `ashen_sys` `0x1209`–`0x120A`/`0x2210`–`0x2211`, MIDI `0x2240`–`0x2244`, and Slate `0x2250`) without legacy Linux bloat.
+- **Heavyweight Linux Compatibility Emulation:** Focuses on clean native/POSIX abstractions (334 syscalls across core IPC/SHM/pipes/signals/pthreads/futex/mmap plus `.kmd` drivers: Net `0x1090`–`0x109F`/`0x2200`–`0x220B`, POSIX64 `0x2100`, `ashen_sys` `0x1209`–`0x120A`/`0x2210`–`0x2211`, and Slate `0x2250`) without legacy Linux bloat.
 
 ---
 

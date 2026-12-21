@@ -45,10 +45,11 @@ The kernel command line interpreter (`src/kernel/core/terminal.c`) provides inte
 | `run` | `run <cmd> [&\|&&\|\|\|;]` | Launches executables (ELF32, `.bin`, `#!` scripts) with multitasking operators. |
 | `startwm` | `startwm` | Launches graphical Window Manager desktop session in HDR RGBA64F & arbitrary desktop resolution. |
 | `stopwm` | `stopwm` | Terminates graphical WM session and restores `80x25` text mode. |
-| `gpu_info` (app) | `gpu_info [gpu|auto|cpu]` | Inspects VirtIO-GPU / VirGL 3D capabilities and toggles hardware vs software 3D backend (network setup uses `/drivers/rtl8139`). |
+| `gpu_info` (app) | `gpu_info [gpu|auto|cpu]` | Inspects VirtIO-GPU / VirGL 3D capabilities and toggles hardware vs software 3D backend (network setup uses `/kmods/rtl8139`). |
 | `df` | `df` | Reports `IPO_FS` storage capacity, used/free 4 KB blocks, and inodes. |
 | `free` | `free` | Reports physical RAM, 64 MB kernel heap (`kmalloc`), and PMM frame statistics. |
-| `drivers` | `drivers [list\|info\|load\|unload\|status\|symbols]` | Manages dynamic kernel modules (`.kmd`, ABI 0x0100) and lists registered drivers. |
+| `drivers` | `drivers [list\|status\|info <pid\|name>\|unload <pid\|name>]` | View and stop active drivers running as separate processes. |
+| `kernel_modules` | `kernel_modules [list\|status\|info <id\|name>\|unload <id\|name>\|symbols [filter]]` | View and unload loaded kernel modules (`.kmd`). |
 | `hardware` | `hardware [overview\|list\|cpu\|memory\|pci\|storage\|network\|usb\|refresh\|info\|status]` | Inspects live hardware resources probed from buses, ACPI, SMBIOS, and Option ROMs. |
 | `kernel_symbols` | `kernel_symbols [filter]` | Displays the kernel exported symbol table (`EXPORT_SYMBOL`). |
 | `resolution` | `resolution [show\|default\|set <w> <h>]` | Sets arbitrary desktop pixel resolution (default derived automatically from hardware terminal size). |
@@ -153,10 +154,10 @@ Integrated bare-metal software 3D rasterizer:
 
 > **Workspace Isolation & Taskbar Tabs:** Separate `&` batch commands strictly isolate virtual workspaces across VGA, WM, PS/2 hooks, and `Ctrl+C` (tracking held modifiers like `Right Ctrl + PgUp/PgDn`); taskbar tabs focus/restore or minimize the focused window on click (`[x]` or right-click closes), and minimized tabs display a crisp `7x9` icon (`wm_draw_minimized_tab_icon`).
 
-## 🖥️ 5. Slate Graphical Shell (`/drivers/slate`)
+## 🖥️ 5. Slate Graphical Shell (`/kmods/slate`)
 
-Loaded automatically at startup via `/autorun`, `/drivers/slate` transforms the kernel WM into a cohesive, fully customizable desktop shell without bypassing IPO_OS window management or hotkeys:
+Loaded automatically at startup via `/autorun`, `/kmods/slate` transforms the kernel WM into a cohesive, fully customizable desktop shell without bypassing IPO_OS window management or hotkeys:
 - **Dynamic `IPO_FS` Explorer & Start Menu (`slate_explorer.c`, `slate_start_panel.c`, `slate_fs_cache.c`):** Live filesystem navigation (`/home/user/*`, `/saves`, `/applications`, `/system`), global live search across apps/files/settings, file associations, pinned apps, notifications, volume/clock/layout tray controls, and confirmed ACPI power actions.
 - **Custom Layouts (`.lay`), Themes (`.thm`) & Dynamic `.meta`/`.ico` Discovery:** Switch or customize profiles in `/system/layouts/{slate_modern,slate_classic,compact_top}.lay`, theme files in `/system/themes/*.thm`, generated `.ico` icons in `/system/icons/*.ico` (`tools/generate_icons.py`), and descriptors in `/system/meta/*.meta` with zero hardcoded app lists.
-- **Extensible Settings ABI (`0x2250` `slate.settings`):** Kernel modules (`rtl8139`, `midi`) and userspace apps dynamically register live Settings tabs via `<slate_settings.h>`.
-- **Creative Media Studio & App Upgrades:** Built-in suite featuring **ChromaForge** (`paint`, RGBA+ layered editor), **PrismPlay** (`player`, photo/video/audio playback with alpha support), **FrameCut** (`videoedit`), **WaveCraft** (`audioedit`, live ``/drivers/midi` recording + `.mid` export), WM mode in **`edit`**, plus `life` (Conway's Game of Life with infinite/finite `W×H` boards and `/data/life/` text presets), `pong`, `snake`, `minesweeper`, and `maze`.
+- **Extensible Settings ABI (`0x2250` `slate.settings`):** Kernel modules (`rtl8139`), drivers (`/drivers/midi`) and userspace apps dynamically register live Settings tabs via `<slate_settings.h>`.
+- **Creative Media Studio & App Upgrades:** Built-in suite featuring **ChromaForge** (`paint`, RGBA+ layered editor), **PrismPlay** (`player`, photo/video/audio playback with alpha support), **FrameCut** (`videoedit`), **WaveCraft** (`audioedit`, live `/drivers/midi` recording + `.mid` export), WM mode in **`edit`**, plus `life` (Conway's Game of Life with infinite/finite `W×H` boards and `/data/life/` text presets), `pong`, `snake`, `minesweeper`, and `maze`.

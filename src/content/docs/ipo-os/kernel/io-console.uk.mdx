@@ -59,7 +59,7 @@ void vga_set_cursor(uint16_t x, uint16_t y) {
 | :--- | :--- |
 | **Файлова система та навігація (`IPO_FS`)** | `ls`, `cd`, `pwd`, `mkdir`, `touch`, `cat`, `echo`, `rm`, `mv`, `cp`, `stat`, `df`, `reinstall_fs` |
 | **Пул зберігання та WAL (`storage_pool`)** | `storage [list \| status \| usage \| check \| create [uuid] [dev] \| add &lt;dev&gt; \| recover \| save]` |
-| **Драйвери та модулі KMOD (`.kmd`)** | `drivers [list \| info \| load <path.kmd> \| unload \| status \| symbols]`, `kernel_symbols [filter]` |
+| **Драйвери та модулі KMOD (`.kmd`)** | `drivers [list \| status \| info <pid\|name> \| unload <pid\|name>]`, `kernel_modules [list \| status \| info <id\|name> \| unload <id\|name> \| symbols [filter]]`, `kernel_symbols [filter]` |
 | **Реєстр обладнання та SMP** | `hardware [overview \| list \| cpu \| memory \| pci \| storage \| network \| usb \| refresh \| info <id> \| status]` |
 | **Пам'ять, процеси та розкладки** | `free`, `ps`, `kill`, `killall`, `run`, `return`, `keymap` |
 | **Графіка, мережа та система** | `startwm`, `stopwm`, `resolution`, `cursor`, `rtc`, `cpuinfo`, `kernel_symbols`, `clear`, `help`, `reboot`, `shutdown` |

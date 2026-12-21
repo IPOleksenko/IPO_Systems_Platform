@@ -100,6 +100,6 @@ int ipo_syscall(uint32_t num, uint32_t argc, uint32_t *argv) {
 
 ---
 
-## 🚀 64-бітний ABI ELF64 / System V AMD64 (`/drivers/posix` + `0x2100`)
+## 🚀 64-бітний ABI ELF64 / System V AMD64 (`/kmods/posix` + `0x2100`)
 
-64-бітні бінарники ELF64, запущені через `/applications/elf64_loader`, дотримуються конвенції викликів System V AMD64 у режимі Long Mode та передають POSIX-запити до ядра через `IPO_SYSCALL_POSIX_ENTER64` (`0x2100`), який надає `/drivers/posix`.
+64-бітні бінарники ELF64, запущені через `/applications/elf64_loader`, дотримуються конвенції викликів System V AMD64 у режимі Long Mode та передають POSIX-запити до ядра через `IPO_SYSCALL_POSIX_ENTER64` (`0x2100`), який надає `/kmods/posix`.
