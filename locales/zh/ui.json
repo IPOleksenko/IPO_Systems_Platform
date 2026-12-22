@@ -76,7 +76,7 @@
       "virtual_machines": "QEMU、Bochs 与 VirtualBox 配置",
       "checklists": "Assembly & Diagnostic 工程检查清单",
       "boot_sequence": "冷启动流程与时间线",
-      "bootloader_contract": "引导加载程序移交契约",
+      "bootloader_contract": "引导加载程序移交",
       "cpu_modes": "处理器模式、GDT 与 IDT",
       "memory_management": "物理与虚拟内存管理",
       "scheduler": "进程与线程调度器",
@@ -115,7 +115,7 @@
       "getting_started": "构建命令与 QEMU",
       "architecture": "CAR、MRC 与 PAM Shadow 配置",
       "hardware_flashing": "物理 SPI 刷写 (CH341A)",
-      "reference": "契约 2 与端口 0x80 POST 代码",
+      "reference": "BIOS 移交与端口 0x80 POST 代码",
       "troubleshooting": "诊断与硬件故障"
     },
     "ipo_bios": {
@@ -123,7 +123,7 @@
       "getting_started": "构建与引导链加载",
       "architecture": "IVT 与多总线存储设备发现",
       "interrupt_reference": "BIOS Interrupts 技术参考手册 (INT 10h–1Ah)",
-      "reference": "契约 3、EBDA 与 POST 代码",
+      "reference": "MBR 移交、EBDA 与 POST 代码",
       "troubleshooting": "存储探测与恢复"
     },
     "ipo_os_software": {
@@ -197,13 +197,9 @@
     "custom_rom_description": "通过浏览器端 ELF32 重定位与 Web Crypto SHA-256 校验，直接在前端编译任意大小的 Flash-XIP Boot Firmware。",
     "custom_size_value": "容量数值",
     "custom_size_unit": "单位",
-    "bios_source": "固件载荷",
-    "fw_ipo_bios": "内置 IPO_BIOS",
+    "bios_source": "56 KiB 槽位模式",
     "fw_standalone": "独立 Boot Firmware 默认载荷",
     "fw_blank": "空白闪存槽位 (0xFF)",
-    "fw_custom_file": "自定义二进制 (.bin)",
-    "custom_file_pick": "选择 .bin 文件 (≤ 65,520 B)",
-    "custom_file_none": "未选择文件",
     "include_romstage": "包含 32 位 Flash-XIP romstage (需 ≥ 128 KiB)",
     "romstage_base_label": "ROMSTAGE_BASE",
     "romstage_disabled": "已跳过 (< 128 KiB 独立模式)",
@@ -214,9 +210,7 @@
     "status_kit_missing": "未找到前端编译套件 (boot-firmware-kit)。",
     "err_min_size": "闪存容量不得小于 {min} 字节（含 romstage 时 128 KiB，独立模式 64 KiB）。",
     "err_max_size": "浏览器端最大支持 128 MiB (134,217,728 字节)。",
-    "err_align_16": "闪存容量必须为 16 字节的整数倍。",
-    "err_fw_too_large": "固件载荷超过了 65,520 字节上限。",
-    "err_missing_file": "请先选择自定义 .bin 固件文件。"
+    "err_align_16": "闪存容量必须为 16 字节的整数倍。"
   },
   "home": {
     "hero_badge": "🚀 裸机 x86 系统架构",

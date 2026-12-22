@@ -76,7 +76,7 @@
       "virtual_machines": "Konfiguracja QEMU, Bochs i VirtualBox",
       "checklists": "Assembly & Diagnostic Listy kontrolne",
       "boot_sequence": "Sekwencja i oś czasu zimnego rozruchu",
-      "bootloader_contract": "Kontrakt przekazania sterowania przez bootloader",
+      "bootloader_contract": "Przekazanie sterowania przez bootloader",
       "cpu_modes": "Tryby procesora, GDT i IDT",
       "memory_management": "Zarządzanie pamięcią fizyczną i wirtualną",
       "scheduler": "Planista procesów i wątków",
@@ -115,7 +115,7 @@
       "getting_started": "Polecenia kompilacji i QEMU",
       "architecture": "Konfiguracja CAR, MRC i PAM Shadow",
       "hardware_flashing": "Fizyczne programowanie SPI (CH341A)",
-      "reference": "Kontrakt 2 i kody POST portu 0x80",
+      "reference": "Przekazanie do BIOS i kody POST portu 0x80",
       "troubleshooting": "Diagnostyka i awarie sprzętu"
     },
     "ipo_bios": {
@@ -123,7 +123,7 @@
       "getting_started": "Budowanie i łańcuchowanie rozruchu",
       "architecture": "IVT i Wielomagistralowe Wykrywanie Pamięci",
       "interrupt_reference": "BIOS Interrupts Dokumentacja referencyjna (INT 10h–1Ah)",
-      "reference": "Kontrakt 3, EBDA i kody POST",
+      "reference": "Przekazanie do MBR, EBDA i kody POST",
       "troubleshooting": "Wykrywanie nośników i odzyskiwanie"
     },
     "ipo_os_software": {
@@ -197,13 +197,9 @@
     "custom_rom_description": "Kompiluj własny obraz Boot Firmware Flash-XIP bezpośrednio w przeglądarce przez relokację ELF32 i Web Crypto SHA-256.",
     "custom_size_value": "Rozmiar",
     "custom_size_unit": "Jednostka",
-    "bios_source": "Ładunek BIOS",
-    "fw_ipo_bios": "Wbudowany IPO_BIOS",
+    "bios_source": "Tryb slotu 56 KiB",
     "fw_standalone": "Samodzielny payload Boot Firmware",
     "fw_blank": "Pusty slot flash (0xFF)",
-    "fw_custom_file": "Własny plik (.bin)",
-    "custom_file_pick": "Wybierz .bin (≤ 65 520 B)",
-    "custom_file_none": "Nie wybrano pliku",
     "include_romstage": "Dołącz 32-bitowy Flash-XIP romstage (≥ 128 KiB)",
     "romstage_base_label": "ROMSTAGE_BASE",
     "romstage_disabled": "Pominięty (< 128 KiB samodzielny)",
@@ -214,9 +210,7 @@
     "status_kit_missing": "Brak plików boot-firmware-kit.",
     "err_min_size": "Rozmiar musi wynosić co najmniej {min} bajtów (128 KiB z romstage, 64 KiB bez).",
     "err_max_size": "Maksymalny rozmiar w przeglądarce to 128 MiB (134 217 728 bajtów).",
-    "err_align_16": "Rozmiar pamięci flash musi być wielokrotnością 16 bajtów.",
-    "err_fw_too_large": "Rozmiar bios przekracza limit 65 520 bajtów.",
-    "err_missing_file": "Najpierw wybierz własny plik .bin."
+    "err_align_16": "Rozmiar pamięci flash musi być wielokrotnością 16 bajtów."
   },
   "home": {
     "hero_badge": "🚀 Niskopoziomowa Architektura x86 Bare-Metal",

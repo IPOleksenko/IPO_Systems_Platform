@@ -1,13 +1,13 @@
 ---
-title: "Contrat de transfert du chargeur de démarrage"
+title: "Transfert du chargeur de démarrage"
 description: "État matériel du processeur à l'entrée du noyau, transfert direct de la RAM via E820 (0x6000/0x8FE0) et point d'entrée entry32.asm."
 ---
 
 import SharedCode from '../../../../components/SharedCode.astro';
 
-# Contrat de transfert du chargeur de démarrage
+# Transfert du chargeur de démarrage
 
-When the primary MBR bootloader (`src/boot/boot.asm`) hands over control to the IPO_OS kernel entrypoint (`_start` in `src/kernel/linker.ld / _start`), the CPU and memory state strictly conform to the following hardware contract.
+When the primary MBR bootloader (`src/boot/boot.asm`) hands over control to the IPO_OS kernel entrypoint (`_start` in `src/kernel/linker.ld / _start`), the CPU and memory state strictly conform to the following hardware specification.
 
 ---
 

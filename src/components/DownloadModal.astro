@@ -1,7 +1,14 @@
 ---
 import { siteConfig } from '../../site.config';
 import { getTranslation } from '../utils/i18n';
-import { getArtifactFormat, getArtifactTranslationKey, getRealArtifacts, groupArtifacts } from '../utils/artifacts';
+import {
+  RELEASE_DOWNLOAD_BASE,
+  getArtifactDownloadUrl,
+  getArtifactFormat,
+  getArtifactTranslationKey,
+  getRealArtifacts,
+  groupArtifacts
+} from '../utils/artifacts';
 import ArchiveDownloadOptions from './ArchiveDownloadOptions.astro';
 
 interface Props {
@@ -12,9 +19,10 @@ const { lang } = Astro.props;
 
 const base = siteConfig.base;
 const cleanBase = base.endsWith('/') ? base : `${base}/`;
-const downloadsBase = `${cleanBase}downloads/`;
+const downloadsBase = RELEASE_DOWNLOAD_BASE;
+const kitBase = `${cleanBase}boot-firmware-kit/`;
 
-const { artifacts } = getRealArtifacts();
+const { artifacts } = await getRealArtifacts();
 const artifactGroups = groupArtifacts(artifacts);
 const featuredGroup = artifactGroups.find((group) => group.artifacts.some((artifact) => artifact.featured)) ?? artifactGroups[0];
 const featuredArtifact = featuredGroup?.artifacts.find((artifact) => artifact.featured) ?? featuredGroup?.artifacts[0];
@@ -76,6 +84,7 @@ const otherArtifactGroups = artifactGroups.filter((group) => group.id !== featur
                     artifacts={featuredGroup.artifacts}
                     lang={lang}
                     downloadsBase={downloadsBase}
+                    kitBase={kitBase}
                     actionText={getTranslation(lang, 'downloads.download_bundle')}
                   />
                 )}
@@ -124,20 +133,22 @@ const otherArtifactGroups = artifactGroups.filter((group) => group.id !== featur
                     artifacts={group.artifacts}
                     lang={lang}
                     downloadsBase={downloadsBase}
+                    kitBase={kitBase}
                     actionText={getTranslation(lang, 'downloads.download_btn')}
                   />
                 ) : (
-                  <div class="archive-options-action">
-                    <div class="archive-options-meta" title={`SHA256: ${art.sha256}`}>
-                      <span class="meta-size">💾 {art.size_formatted}</span>
-                      <span class="meta-hash" tabindex="0" title={`SHA256: ${art.sha256}`}>
-                        <span class="meta-hash-short">SHA256: {art.sha256.slice(0, 12)}...</span>
-                        <span class="meta-hash-full">{art.sha256}</span>
+                  <div class="archive-options-action" data-release-file={art.file}>
+                    <div class="archive-options-meta" data-release-meta title={art.sha256 ? `SHA256: ${art.sha256}` : 'SHA256: —'}>
+                      <span class="meta-size" data-release-size>💾 {art.size_formatted}</span>
+                      <span class="meta-hash" tabindex="0" title={art.sha256 ? `SHA256: ${art.sha256}` : 'SHA256: —'}>
+                        <span class="meta-hash-short">{art.sha256 ? `SHA256: ${art.sha256.slice(0, 12)}...` : 'SHA256: —'}</span>
+                        <span class="meta-hash-full">{art.sha256 || '—'}</span>
                       </span>
                     </div>
                     <a
-                      href={`${downloadsBase}${art.file}`}
-                      download={art.file}
+                      href={getArtifactDownloadUrl(art)}
+                      rel="noopener"
+                      data-release-link
                       class="archive-options-download btn-download-primary"
                     >
                       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -521,6 +532,7 @@ const otherArtifactGroups = artifactGroups.filter((group) => group.id !== featur
 
 <script>
   import { bindDialogBackdropClose } from '../utils/dialog';
+  import '../scripts/release-metadata';
 
   function setupDownloadModal() {
     const dialog = document.getElementById('downloads-dialog') as HTMLDialogElement | null;

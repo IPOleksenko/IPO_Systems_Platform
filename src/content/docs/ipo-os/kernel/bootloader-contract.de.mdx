@@ -1,13 +1,13 @@
 ---
-title: "Bootloader-Übergabevertrag"
+title: "Bootloader-Übergabe"
 description: "CPU-Hardwarestatus beim Kernel-Eintritt, direkte RAM-Übergabe über E820 (0x6000/0x8FE0) und der entry32.asm-Einstiegspunkt."
 ---
 
 import SharedCode from '../../../../components/SharedCode.astro';
 
-# Bootloader-Übergabevertrag
+# Bootloader-Übergabe
 
-When the primary MBR bootloader (`src/boot/boot.asm`) hands over control to the IPO_OS kernel entrypoint (`_start` in `src/kernel/linker.ld / _start`), the CPU and memory state strictly conform to the following hardware contract.
+When the primary MBR bootloader (`src/boot/boot.asm`) hands over control to the IPO_OS kernel entrypoint (`_start` in `src/kernel/linker.ld / _start`), the CPU and memory state strictly conform to the following hardware specification.
 
 ---
 

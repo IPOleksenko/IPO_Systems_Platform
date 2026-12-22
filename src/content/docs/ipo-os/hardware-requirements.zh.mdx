@@ -1,56 +1,46 @@
 ---
-title: "硬件配置要求 Matrix"
-description: "Minimum, recommended, and tested hardware configurations for running IPO_OS."
+title: "硬件配置要求矩阵"
+description: "在真实 PC 硬件上运行 IPO_OS、IPO_BIOS、IPO_Boot_Firmware 和 IPO_OS_Software 的最低与推荐配置要求。"
 ---
 
-# 硬件配置要求 Matrix
+# 硬件配置要求矩阵
 
-IPO_OS runs both on bare-metal physical hardware and in virtualization environments. The system requires standard PC-AT compatible components adhering to late-1990s through late-2000s architectural conventions.
-
----
-
-## 📊 Requirements Specifications
-
-| Subsystem | Minimum Specification | Recommended Specification | Virtual Machine Emulation |
-| :--- | :--- | :--- | :--- |
-| **Processor (CPU)** | Intel Pentium II / III or AMD K6-2 (300 MHz) | Intel Core 2 Duo / Quad (LGA 775) or Pentium 4 (1.8+ GHz) | QEMU `-cpu pentium3` or `-cpu qemu32` |
-| **System Memory (RAM)** | 32 MB Conventional SDRAM | 128 MB — 512 MB DDR / DDR2 / DDR3 | QEMU `-m 2048` (2 GB tested baseline) |
-| **Chipset / Host Bridge** | Intel i440FX + PIIX3/PIIX4 | Intel Q35 + ICH9 | QEMU `-machine pc` (i440FX default) or `-machine q35` |
-| **Storage Controller** | Legacy IDE / PATA Controller (Ports `0x1F0`–`0x1F7`) | Primary Master IDE or SATA running in IDE/Legacy Compatibility Mode | QEMU `-drive format=raw,if=ide,index=0` |
-| **Video Subsystem** | Standard VGA Adapter (Mode 03h, 80x25 16-color text) | VBE 2.0 / 3.0 / Bochs VBE Display Adapter (BGA) | QEMU `-vga std` |
-| **Network Interface** | None (Networking disabled) | Realtek RTL8139 PCI Fast Ethernet (10/100 Mbps) | QEMU `-device rtl8139,netdev=net0` |
-| **Audio Subsystem** | Standard PC Speaker | Creative Sound Blaster 16 (ISA/PCI emulation) | QEMU `-device sb16` |
-| **Input Devices** | Standard PS/2 Keyboard (8042 controller) | PS/2 Keyboard + 3-Button PS/2 Mouse | QEMU standard PS/2 controllers |
-
-IPO_Boot_Firmware reads and reports the host-bridge IDs at PCI bus 0, device 0, function 0; it does not use a hardcoded chipset whitelist to validate support. The i440FX and Q35 entries above are platform examples, not an exhaustive compatibility guarantee.
+**IPO_OS** 运行于真实的 x86 和 x86-64 PC 兼容计算机上。启动时，内核会自动检测处理器能力：若支持则进入 **64 位 x86-64 Long Mode**（4 级 PML4 或 5 级 LA57 分页），否则在较旧处理器（包括无 PSE 或 TSC 的 CPU）上进入 **32 位 Protected Paged Mode**。
 
 ---
 
-## ⚡ Verified Hardware Platforms
+## 📊 最低与推荐 PC 配置
 
-### Physical Systems Tested:
-1. **Intel Core 2 Duo E8400 (LGA 775) / Intel Q35 Motherboard:**
-   - 2 GB DDR2 RAM
-   - SATA HDD configured in BIOS IDE Legacy mode
-   - Onboard Realtek RTL8139 PCI card
-2. **Intel Pentium III Katmai (Slot 1) / i440BX Motherboard:**
-   - 256 MB PC100 SDRAM
-   - Primary 40-pin IDE ribbon cable with 4 GB Seagate HDD
-   - Sound Blaster 16 ISA audio card
-
-### Virtual Machine Environments Tested:
-- **QEMU:** `qemu-system-x86_64` (Primary development and automated testing platform).
-- **Bochs:** Highly accurate x86 CPU emulator with port logging.
-- **VirtualBox:** Standard PC configuration with IDE storage controller and Intel/Realtek NIC.
+| 子系统 | 最低配置 | 推荐配置 |
+| :--- | :--- | :--- |
+| **处理器 (CPU)** | **Intel 80386 (`i386`)** — 内核、`IPO_BIOS` 和 `IPO_Boot_Firmware`（`-march=i386`，不要求 MMX/SSE/TSC/PSE）<br/>**Intel 80486 (`i486`)** — `IPO_OS_Software` 标准应用、库和 `.kmd` 模块（`-march=i486`）<br/>**Pentium 4 (SSE2)** — 使用 `gfx3d`/`color` 的 3D 与色彩应用 | **x86-64 CPU**（Intel Core 2 Duo / Core i3–i9 / Xeon、AMD Athlon 64 / Ryzen / EPYC），支持 Long Mode、SMP 与 64 位 POSIX/ELF64 应用 |
+| **系统内存 (RAM)** | **32 MB**（内核根据硬件内存映射动态分配堆与页池） | **512 MB – 4 GB+** DDR / DDR2 / DDR3 / DDR4 / DDR5（通过 E820 highmem 支持 `>4 GB` 内存） |
+| **芯片组 / 主板** | 支持 Legacy BIOS / CSM 的 PC-AT 兼容主板（ISA 或 PCI）<br/>直接向 SPI 刷写 `IPO_Boot_Firmware`：**Intel `i440FX` / `i440BX`** 或 **`Q35` / `ICH9`** | 任意启用 Legacy BIOS / CSM 启动的 x86/x86-64 PC（或用于自定义复位向量刷写的 **`i440FX` / `Q35`**） |
+| **存储控制器** | ATA / IDE PATA（`0x1F0` / `0x170`，PIO 或 BM-DMA） | AHCI SATA（`512B` / `512e`）、NVMe（`512B` / `4Kn`）、USB 大容量存储（UHCI / OHCI / EHCI / xHCI，含 `4Kn`）或 VirtIO-Blk（PCI / MMIO） |
+| **显卡** | 传统 ISA VGA（端口 `0x03CC`，模式 `03h` 80×25 文本） | VBE 2.0 / 3.0 线性帧缓冲（虚拟化环境中亦支持 Cirrus / QXL / VMware SVGA / VirtIO-GPU 2D 与 VirGL 3D） |
+| **网卡 (NIC)** | 不要求（可选） | Realtek RTL8139、Intel PRO/1000 (E1000) 或 VirtIO-Net（通过 `/kmods/rtl8139`，IPv4/IPv6） |
+| **音频设备** | PC 扬声器（PIT 通道 2 PWM） | Intel HDA、Intel AC97、Ensoniq AudioPCI (ES1370)、Sound Blaster 16 或 VirtIO-Sound *（软件音频流无人工 Hz 上限；硬件后端使用编解码器支持的 PCM 采样率）* |
+| **输入设备** | PS/2 键盘（`8042`） | PS/2 或 USB HID（UHCI / OHCI / EHCI / xHCI，含集线器）键盘与鼠标 |
 
 ---
 
-## 💻 实体 PC 最低配置要求（按组件）
+## 💻 最低 CPU 要求（按组件）
 
-- **内核与引导栈 (`IPO_Boot_Firmware` + `IPO_BIOS` + `IPO_OS`)：** **Intel 80386 (`i386`)**（`-march=i386`，不要求 MMX/SSE/TSC/PSE）。
-- **标准应用与 `.kmd` 模块 (`IPO_OS_Software`)：** **Intel 80486 (`i486`)**（`-march=i486`）。
-- **3D / 色彩库 (`gfx3d` / `color`)：** **Pentium 4 (SSE2)**。
-- **64 位 Long Mode、LA57 与 POSIX64/ELF64：** **x86-64 处理器**。
-- **内存：** **32 MB** 起（根据硬件内存图动态分配），推荐 **512 MB – 4 GB+**。
-- **主板：** 直接向 SPI 芯片刷写 `IPO_Boot_Firmware` 适用于 **Intel `i440FX` / `i440BX`** 或 **`Q35` / `ICH9`** 主板。现代物理 Intel (Boot Guard / FSP) 和 AMD Zen (PSP) 主板会阻止未签名 SPI ROM；这些电脑上通过出厂 BIOS / Legacy CSM 启动 `IPO_OS`。
-- **存储与音频：** ATA/IDE、AHCI SATA (`512B`/`512e`)、NVMe (`512B`/`4Kn`)、USB (UHCI/OHCI/EHCI/xHCI，含 `4Kn`)、VirtIO-Blk (PCI/MMIO)；音频：Intel HDA、AC97、ES1370、SB16、VirtIO-Sound、PC Speaker（软件流无人工 Hz 上限）。
+由于平台各层采用不同的基础指令集编译，所需的最低 CPU 取决于实际运行的组件：
+
+1. **仅内核与引导栈 (`IPO_Boot_Firmware` + `IPO_BIOS` + `IPO_OS`)：** **Intel 80386 (`i386`)**
+   - 使用 `-m32 -march=i386 -mno-sse -mno-mmx` 编译。
+   - 原子操作在运行时动态选择，PSE/CPUID 为可选项，缺乏 TSC 时使用 PIT-0 备用定时器。
+2. **标准用户态软件与内核模块 (`IPO_OS_Software`)：** **Intel 80486 (`i486`)**
+   - 应用程序、`libc`/`libm`/`libstdc++` 与 `.kmd` 模块使用 `-m32 -march=i486 -mno-sse -mno-mmx` 编译。
+3. **3D 与 HDR 色彩渲染应用：** **Pentium 4 / 支持 SSE2 的 CPU**
+   - `gfx3d` 和 `color` 模块使用 `-march=pentium4 -msse2` 编译。
+4. **64 位 Long Mode、LA57 与 POSIX64 / ELF64 应用：** **x86-64 CPU**（处理器支持时启用 LA57）。
+
+---
+
+## 🧩 真实 PC 实用说明
+
+- **直接向 SPI 刷写 `IPO_Boot_Firmware`：** 需要没有加密固件校验的 PC-AT 主板（例如配有插座或可用夹具读写的 **Intel `i440FX` / `i440BX`** 或 **`Q35` / `ICH9`**）。现代物理 Intel（Boot Guard / FSP）和 AMD Zen（PSP）主板会在 x86 复位向量之前运行厂商固件并阻止未签名的 SPI ROM。
+- **通过出厂 BIOS / Legacy CSM 启动 `IPO_OS`：** 兼容经典 PC（`i386`/`i486`、Pentium、Pentium II–4、K6-2、Athlon）以及提供 Legacy BIOS / CSM 和受支持控制器的现代 x86-64 PC。
+- **存储模式：** 请使用 **AHCI**、**IDE / Legacy**、**NVMe** 或 **USB 启动**；不支持专有 `RAID` 控制器模式。

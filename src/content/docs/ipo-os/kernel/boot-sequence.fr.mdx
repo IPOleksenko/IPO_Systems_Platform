@@ -25,9 +25,9 @@ The transition of the system from cold hardware power-on to an interactive kerne
 3. In hardware real mode, the instruction pointer starts at the x86 reset vector:
    `CS:IP = 0xF000:0xFFF0` (Physical Address: `0xFFFFFFF0`)
 
-### 2. Boot Firmware & BIOS Initialization (Contracts 2 & 3)
-1. **IPO_Boot_Firmware** configures Cache-as-RAM (CAR), reads and reports the raw PCI host-bridge IDs (i440FX and Q35 IDs are examples, not a chipset-validation list), reads the memory size from CMOS with a 64 MiB fallback, configures DRAM controller registers without a DRAM pattern test, configures PAM shadowing, and hands over control to the bios at `0xF000:000C` (**Contract 2**).
-2. **IPO_BIOS** installs the real-mode Interrupt Vector Table (IVT: INT 10h–1Ah), enables the Fast A20 gate via port `0x92`, queries memory via E820, scans storage buses, and reads LBA 0 (MBR) into DRAM at `0x0000:7C00` (**Contract 3**).
+### 2. Boot Firmware & BIOS Initialization (BIOS & MBR handover)
+1. **IPO_Boot_Firmware** configures Cache-as-RAM (CAR), reads and reports the raw PCI host-bridge IDs (i440FX and Q35 IDs are examples, not a chipset-validation list), reads the memory size from CMOS with a 64 MiB fallback, configures DRAM controller registers without a DRAM pattern test, configures PAM shadowing, and hands over control to the bios at `0xF000:000C` (**BIOS Handover**).
+2. **IPO_BIOS** installs the real-mode Interrupt Vector Table (IVT: INT 10h–1Ah), enables the Fast A20 gate via port `0x92`, queries memory via E820, scans storage buses, and reads LBA 0 (MBR) into DRAM at `0x0000:7C00` (**MBR Handover**).
 
 ### 3. MBR Bootloader Execution (`src/boot/boot.asm` at `0x7C00`)
 1. The bios issues a far jump to `0x0000:7C00` with `DL` set to the boot drive ID (`0x80`).

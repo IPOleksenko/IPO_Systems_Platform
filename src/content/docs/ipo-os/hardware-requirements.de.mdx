@@ -1,56 +1,46 @@
 ---
 title: "Hardware-Anforderungen Matrix"
-description: "Minimum, recommended, and tested hardware configurations for running IPO_OS."
+description: "Minimale und empfohlene Anforderungen an reale PC-Hardware für IPO_OS, IPO_BIOS, IPO_Boot_Firmware und IPO_OS_Software."
 ---
 
 # Hardware-Anforderungen Matrix
 
-IPO_OS runs both on bare-metal physical hardware and in virtualization environments. The system requires standard PC-AT compatible components adhering to late-1990s through late-2000s architectural conventions.
+**IPO_OS** läuft auf realen x86- und x86-64-PC-kompatiblen Computern. Beim Start erkennt der Kernel die Fähigkeiten des Prozessors automatisch und wählt den **64-Bit-Modus x86-64 Long Mode** (4-stufiges PML4- oder 5-stufiges LA57-Paging) bei Unterstützung durch die CPU oder den **32-Bit Protected Paged Mode** auf älteren Prozessoren (einschließlich CPUs ohne PSE oder TSC).
 
 ---
 
-## 📊 Requirements Specifications
+## 📊 Minimale und empfohlene PC-Anforderungen
 
-| Subsystem | Minimum Specification | Recommended Specification | Virtual Machine Emulation |
-| :--- | :--- | :--- | :--- |
-| **Processor (CPU)** | Intel Pentium II / III or AMD K6-2 (300 MHz) | Intel Core 2 Duo / Quad (LGA 775) or Pentium 4 (1.8+ GHz) | QEMU `-cpu pentium3` or `-cpu qemu32` |
-| **System Memory (RAM)** | 32 MB Conventional SDRAM | 128 MB — 512 MB DDR / DDR2 / DDR3 | QEMU `-m 2048` (2 GB tested baseline) |
-| **Chipset / Host Bridge** | Intel i440FX + PIIX3/PIIX4 | Intel Q35 + ICH9 | QEMU `-machine pc` (i440FX default) or `-machine q35` |
-| **Storage Controller** | Legacy IDE / PATA Controller (Ports `0x1F0`–`0x1F7`) | Primary Master IDE or SATA running in IDE/Legacy Compatibility Mode | QEMU `-drive format=raw,if=ide,index=0` |
-| **Video Subsystem** | Standard VGA Adapter (Mode 03h, 80x25 16-color text) | VBE 2.0 / 3.0 / Bochs VBE Display Adapter (BGA) | QEMU `-vga std` |
-| **Network Interface** | None (Networking disabled) | Realtek RTL8139 PCI Fast Ethernet (10/100 Mbps) | QEMU `-device rtl8139,netdev=net0` |
-| **Audio Subsystem** | Standard PC Speaker | Creative Sound Blaster 16 (ISA/PCI emulation) | QEMU `-device sb16` |
-| **Input Devices** | Standard PS/2 Keyboard (8042 controller) | PS/2 Keyboard + 3-Button PS/2 Mouse | QEMU standard PS/2 controllers |
-
-IPO_Boot_Firmware reads and reports the host-bridge IDs at PCI bus 0, device 0, function 0; it does not use a hardcoded chipset whitelist to validate support. The i440FX and Q35 entries above are platform examples, not an exhaustive compatibility guarantee.
+| Subsystem | Minimum | Empfohlen |
+| :--- | :--- | :--- |
+| **Prozessor (CPU)** | **Intel 80386 (`i386`)** — Kernel, `IPO_BIOS` und `IPO_Boot_Firmware` (`-march=i386`, ohne MMX/SSE/TSC/PSE)<br/>**Intel 80486 (`i486`)** — Standardanwendungen, Bibliotheken und `.kmd`-Module von `IPO_OS_Software` (`-march=i486`)<br/>**Pentium 4 (SSE2)** — 3D-/Farbanwendungen mit `gfx3d`/`color` | **x86-64-CPU** (Intel Core 2 Duo / Core i3–i9 / Xeon, AMD Athlon 64 / Ryzen / EPYC) für Long Mode, SMP und 64-Bit-POSIX/ELF64-Programme |
+| **Arbeitsspeicher (RAM)** | **32 MB** (Heap und Seitenpool werden dynamisch aus der Speicherkarte dimensioniert) | **512 MB – 4 GB+** DDR / DDR2 / DDR3 / DDR4 / DDR5 (Unterstützung für `>4 GB` RAM über E820 Highmem) |
+| **Chipsatz / Mainboard** | PC-AT-kompatibles Mainboard mit Legacy BIOS / CSM (ISA oder PCI)<br/>Für direktes SPI-Flashen von `IPO_Boot_Firmware`: **Intel `i440FX` / `i440BX`** oder **`Q35` / `ICH9`** | Jeder x86/x86-64-PC mit aktiviertem Legacy BIOS / CSM (oder **`i440FX` / `Q35`** für eigene Reset-Vektor-Flash-Systeme) |
+| **Massenspeicher-Controller** | ATA / IDE PATA (`0x1F0` / `0x170`, PIO oder BM-DMA) | AHCI SATA (`512B` / `512e`), NVMe (`512B` / `4Kn`), USB Mass Storage (UHCI / OHCI / EHCI / xHCI, inkl. `4Kn`) oder VirtIO-Blk (PCI / MMIO) |
+| **Grafikkarte** | Legacy ISA VGA (Port `0x03CC`, Modus `03h` 80×25 Text) | Linearer VBE 2.0 / 3.0-Framebuffer (in virtualisierten Umgebungen auch Cirrus / QXL / VMware SVGA / VirtIO-GPU 2D & VirGL 3D) |
+| **Netzwerkkarte (NIC)** | Nicht erforderlich (optional) | Realtek RTL8139, Intel PRO/1000 (E1000) oder VirtIO-Net (über `/kmods/rtl8139`, IPv4/IPv6) |
+| **Audiogerät** | PC Speaker (PIT-Kanal 2 PWM) | Intel HDA, Intel AC97, Ensoniq AudioPCI (ES1370), Sound Blaster 16 oder VirtIO-Sound *(ohne künstliches Hz-Limit in Software-Streams; Hardware-Backends nutzen vom Codec unterstützte PCM-Raten)* |
+| **Eingabegeräte** | PS/2-Tastatur (`8042`) | PS/2- oder USB-HID-Tastatur und -Maus (UHCI / OHCI / EHCI / xHCI, inkl. Hubs) |
 
 ---
 
-## ⚡ Verified Hardware Platforms
+## 💻 Minimale CPU nach Komponente
 
-### Physical Systems Tested:
-1. **Intel Core 2 Duo E8400 (LGA 775) / Intel Q35 Motherboard:**
-   - 2 GB DDR2 RAM
-   - SATA HDD configured in BIOS IDE Legacy mode
-   - Onboard Realtek RTL8139 PCI card
-2. **Intel Pentium III Katmai (Slot 1) / i440BX Motherboard:**
-   - 256 MB PC100 SDRAM
-   - Primary 40-pin IDE ribbon cable with 4 GB Seagate HDD
-   - Sound Blaster 16 ISA audio card
+Da die einzelnen Schichten der Plattform mit unterschiedlichen Befehlssatz-Baselines kompiliert werden, hängt die genaue Mindest-CPU von den verwendeten Komponenten ab:
 
-### Virtual Machine Environments Tested:
-- **QEMU:** `qemu-system-x86_64` (Primary development and automated testing platform).
-- **Bochs:** Highly accurate x86 CPU emulator with port logging.
-- **VirtualBox:** Standard PC configuration with IDE storage controller and Intel/Realtek NIC.
+1. **Nur Kernel & Boot-Stack (`IPO_Boot_Firmware` + `IPO_BIOS` + `IPO_OS`):** **Intel 80386 (`i386`)**
+   - Kompiliert mit `-m32 -march=i386 -mno-sse -mno-mmx`.
+   - Atomare Operationen werden zur Laufzeit gewählt, PSE/CPUID sind optional, und ohne TSC dient PIT-0 als Zeitgeber.
+2. **Standardanwendungen & Kernelmodule (`IPO_OS_Software`):** **Intel 80486 (`i486`)**
+   - Anwendungen, `libc`/`libm`/`libstdc++` und `.kmd`-Module werden mit `-m32 -march=i486 -mno-sse -mno-mmx` kompiliert.
+3. **3D- & HDR-Farbprogramme:** **Pentium 4 / SSE2-fähige CPU**
+   - Die Module `gfx3d` und `color` werden mit `-march=pentium4 -msse2` kompiliert.
+4. **64-Bit Long Mode, LA57 & POSIX64 / ELF64-Anwendungen:** **x86-64-CPU** (LA57 bei Hardware-Unterstützung).
 
 ---
 
-## 💻 Mindestanforderungen für reale PCs (nach Komponente)
+## 🧩 Praktische Hinweise für reale PCs
 
-- **Kernel & Boot-Stack (`IPO_Boot_Firmware` + `IPO_BIOS` + `IPO_OS`):** **Intel 80386 (`i386`)** (`-march=i386`, ohne MMX/SSE/TSC/PSE).
-- **Standardprogramme & `.kmd`-Module (`IPO_OS_Software`):** **Intel 80486 (`i486`)** (`-march=i486`).
-- **3D- / Farb-Bibliotheken (`gfx3d` / `color`):** **Pentium 4 (SSE2)**.
-- **64-Bit Long Mode, LA57 & POSIX64/ELF64:** **x86-64-Prozessor**.
-- **Arbeitsspeicher:** ab **32 MB** (dynamisch aus der Speicherkarte), empfohlen **512 MB – 4 GB+**.
-- **Mainboards:** Für direktes SPI-Flashen von `IPO_Boot_Firmware` eignen sich **Intel `i440FX` / `i440BX`** oder **`Q35` / `ICH9`**. Auf modernen physischen Intel- (Boot Guard / FSP) und AMD-Zen-Plattformen (PSP) sind unsignierte SPI-ROMs gesperrt; dort startet `IPO_OS` über das Werk-BIOS / Legacy CSM.
-- **Speicher & Audio:** ATA/IDE, AHCI SATA (`512B`/`512e`), NVMe (`512B`/`4Kn`), USB (UHCI/OHCI/EHCI/xHCI, inkl. `4Kn`), VirtIO-Blk (PCI/MMIO); Audio: Intel HDA, AC97, ES1370, SB16, VirtIO-Sound, PC Speaker (ohne künstliches Hz-Limit in Software-Streams).
+- **Direktes SPI-Flashen von `IPO_Boot_Firmware`:** Erfordert ein PC-AT-Mainboard ohne kryptografische Firmware-Prüfung (etwa **Intel `i440FX` / `i440BX`** oder **`Q35` / `ICH9`** mit gesockeltem oder per Clip erreichbarem Flash-Chip). Moderne physische Intel- (Boot Guard / FSP) und AMD-Zen-Mainboards (PSP) führen vor dem x86-Reset-Vektor Hersteller-Firmware aus und blockieren unsignierte SPI-ROMs.
+- **Start von `IPO_OS` über das Werk-BIOS / Legacy CSM:** Funktioniert sowohl auf klassischen PCs (`i386`/`i486`, Pentium, Pentium II–4, K6-2, Athlon) als auch auf modernen x86-64-PCs mit Legacy BIOS / CSM und unterstützten Speicher- sowie Eingabecontrollern.
+- **Speichermodus:** Verwenden Sie **AHCI**, **IDE / Legacy**, **NVMe** oder **USB-Boot**; proprietäre `RAID`-Controller-Modi werden nicht unterstützt.

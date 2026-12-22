@@ -1,23 +1,25 @@
 ---
 import type { Artifact } from '../utils/artifacts';
-import { getArtifactFormat } from '../utils/artifacts';
+import { getArtifactDownloadUrl, getArtifactFormat } from '../utils/artifacts';
 import { getTranslation } from '../utils/i18n';
 
 interface Props {
   artifacts: Artifact[];
   lang: string;
   downloadsBase: string;
+  kitBase?: string;
   actionText?: string;
 }
 
-const { artifacts, lang, downloadsBase, actionText } = Astro.props;
+const { artifacts, lang, downloadsBase, kitBase, actionText } = Astro.props;
 const options = artifacts.map((artifact) => ({
   file: artifact.file,
   format: getArtifactFormat(artifact),
   romSize: artifact.rom_size,
   romSizeBytes: artifact.rom_size_bytes,
   size: artifact.size_formatted,
-  sha256: artifact.sha256
+  sha256: artifact.sha256,
+  downloadUrl: getArtifactDownloadUrl(artifact)
 }));
 const sizes = [...new Map(
   options
@@ -40,8 +42,6 @@ const customStrings = isBootFirmwareGroup
       customOptionValue: '__custom__',
       customSizeOption: getTranslation(lang, 'downloads.custom_rom_size_option'),
       compileDownloadBtn: getTranslation(lang, 'downloads.compile_download_btn'),
-      customFilePick: getTranslation(lang, 'downloads.custom_file_pick'),
-      customFileNone: getTranslation(lang, 'downloads.custom_file_none'),
       romstageBaseLabel: getTranslation(lang, 'downloads.romstage_base_label'),
       romstageDisabled: getTranslation(lang, 'downloads.romstage_disabled'),
       statusReady: getTranslation(lang, 'downloads.status_ready'),
@@ -51,8 +51,6 @@ const customStrings = isBootFirmwareGroup
       errMinSize: getTranslation(lang, 'downloads.err_min_size'),
       errMaxSize: getTranslation(lang, 'downloads.err_max_size'),
       errAlign16: getTranslation(lang, 'downloads.err_align_16'),
-      errFwTooLarge: getTranslation(lang, 'downloads.err_fw_too_large'),
-      errMissingFile: getTranslation(lang, 'downloads.err_missing_file'),
     }
   : null;
 ---
@@ -62,6 +60,7 @@ const customStrings = isBootFirmwareGroup
     class="archive-options"
     data-options={JSON.stringify(options)}
     data-downloads-base={downloadsBase}
+    data-kit-base={kitBase}
     data-boot_firmware={isBootFirmwareGroup ? 'true' : undefined}
     data-i18n={customStrings ? JSON.stringify(customStrings) : undefined}
   >
@@ -132,11 +131,9 @@ const customStrings = isBootFirmwareGroup
         <div class="boot_firmware-grid">
           <label class="archive-options-field">
             <span>{getTranslation(lang, 'downloads.bios_source')}</span>
-            <select data-custom-fw>
-              <option value="ipo-bios" selected>{getTranslation(lang, 'downloads.fw_ipo_bios')}</option>
+            <select data-custom-slot>
+              <option value="blank" selected>{getTranslation(lang, 'downloads.fw_blank')}</option>
               <option value="standalone">{getTranslation(lang, 'downloads.fw_standalone')}</option>
-              <option value="blank">{getTranslation(lang, 'downloads.fw_blank')}</option>
-              <option value="custom">{getTranslation(lang, 'downloads.fw_custom_file')}</option>
             </select>
           </label>
 
@@ -149,12 +146,6 @@ const customStrings = isBootFirmwareGroup
             </select>
           </label>
         </div>
-
-        <label class="boot_firmware-file-row" data-custom-file-row hidden>
-          <span class="boot_firmware-file-label">{getTranslation(lang, 'downloads.custom_file_pick')}</span>
-          <input type="file" accept=".bin,.rom,.img" data-custom-file />
-          <span class="boot_firmware-file-name" data-custom-file-name>{getTranslation(lang, 'downloads.custom_file_none')}</span>
-        </label>
 
         <label class="boot_firmware-check">
           <input type="checkbox" checked data-custom-romstage />
@@ -174,16 +165,16 @@ const customStrings = isBootFirmwareGroup
     )}
 
     <div class="archive-options-action">
-      <div class="archive-options-meta" data-option-meta title={`SHA256: ${initialOption.sha256}`}>
+      <div class="archive-options-meta" data-option-meta title={initialOption.sha256 ? `SHA256: ${initialOption.sha256}` : 'SHA256: —'}>
         <span class="meta-size">💾 {initialOption.size}</span>
-        <span class="meta-hash" tabindex="0" title={`SHA256: ${initialOption.sha256}`}>
-          <span class="meta-hash-short">SHA256: {initialOption.sha256.slice(0, 12)}...</span>
-          <span class="meta-hash-full">{initialOption.sha256}</span>
+        <span class="meta-hash" tabindex="0" title={initialOption.sha256 ? `SHA256: ${initialOption.sha256}` : 'SHA256: —'}>
+          <span class="meta-hash-short">{initialOption.sha256 ? `SHA256: ${initialOption.sha256.slice(0, 12)}...` : 'SHA256: —'}</span>
+          <span class="meta-hash-full">{initialOption.sha256 || '—'}</span>
         </span>
       </div>
       <a
-        href={`${downloadsBase}${encodeURIComponent(initialOption.file)}`}
-        download={initialOption.file}
+        href={initialOption.downloadUrl}
+        rel="noopener"
         class="archive-options-download btn-download-primary"
         data-option-download
       >
@@ -457,7 +448,6 @@ const customStrings = isBootFirmwareGroup
 <script>
   import {
     ALIGN_BYTES,
-    EXT_FW_MAX,
     MIN_STANDALONE,
     MIN_WITH_ROMSTAGE,
     compileCustomBootFirmware,
@@ -465,9 +455,9 @@ const customStrings = isBootFirmwareGroup
     loadBootFirmwareKit,
     parseCustomFlashSize,
     validateFlashSize,
-    type BootFirmwareBIOSSource,
     type BootFirmwareOutputFormat,
     type BootFirmwareSizeUnit,
+    type BootFirmwareSlotMode,
   } from '../utils/boot-firmware-builder';
 
   interface ArchiveOption {
@@ -476,6 +466,7 @@ const customStrings = isBootFirmwareGroup
     romSize?: string;
     size: string;
     sha256: string;
+    downloadUrl?: string;
   }
 
   interface CustomI18n {
@@ -488,11 +479,7 @@ const customStrings = isBootFirmwareGroup
     errMinSize: string;
     errMaxSize: string;
     errAlign16: string;
-    errFwTooLarge: string;
-    errMissingFile: string;
   }
-
-  const customBIOSBuffers = new WeakMap<HTMLElement, Uint8Array>();
 
   function formatDisplayBytes(bytes: number): string {
     if (!bytes || bytes <= 0 || Number.isNaN(bytes)) return '0 B';
@@ -512,29 +499,47 @@ const customStrings = isBootFirmwareGroup
   }
 
   function renderMeta(meta: HTMLElement, sizeLabel: string, sha: string): void {
-    meta.innerHTML = `<span class="meta-size">💾 ${sizeLabel}</span><span class="meta-hash" tabindex="0" title="SHA256: ${sha}"><span class="meta-hash-short">SHA256: ${sha.slice(0, 12)}...</span><span class="meta-hash-full">${sha}</span></span>`;
-    meta.title = `SHA256: ${sha}`;
+    const label = sha ? `SHA256: ${sha}` : 'SHA256: —';
+    const sizeSpan = document.createElement('span');
+    sizeSpan.className = 'meta-size';
+    sizeSpan.textContent = `💾 ${sizeLabel}`;
+
+    const hashWrap = document.createElement('span');
+    hashWrap.className = 'meta-hash';
+    hashWrap.tabIndex = 0;
+    hashWrap.title = label;
+
+    const shortSpan = document.createElement('span');
+    shortSpan.className = 'meta-hash-short';
+    shortSpan.textContent = sha ? `SHA256: ${sha.slice(0, 12)}...` : 'SHA256: —';
+
+    const fullSpan = document.createElement('span');
+    fullSpan.className = 'meta-hash-full';
+    fullSpan.textContent = sha || '—';
+
+    hashWrap.append(shortSpan, fullSpan);
+    meta.replaceChildren(sizeSpan, hashWrap);
+    meta.title = label;
   }
 
   function syncCustomState(container: HTMLElement): {
     valid: boolean;
     bytes: number;
     useRomstage: boolean;
-    fwSource: BootFirmwareBIOSSource;
+    slotMode: BootFirmwareSlotMode;
     format: BootFirmwareOutputFormat;
   } | null {
     const i18n = getI18n(container);
     const valInput = container.querySelector<HTMLInputElement>('[data-custom-value]');
     const unitSelect = container.querySelector<HTMLSelectElement>('[data-custom-unit]');
-    const fwSelect = container.querySelector<HTMLSelectElement>('[data-custom-fw]');
+    const slotSelect = container.querySelector<HTMLSelectElement>('[data-custom-slot]');
     const formatSelect = container.querySelector<HTMLSelectElement>('[data-custom-format]');
-    const fileRow = container.querySelector<HTMLElement>('[data-custom-file-row]');
     const romstageCheck = container.querySelector<HTMLInputElement>('[data-custom-romstage]');
     const baseEl = container.querySelector<HTMLElement>('[data-custom-base]');
     const statusEl = container.querySelector<HTMLElement>('[data-custom-status]');
     const compileBtn = container.querySelector<HTMLButtonElement>('[data-custom-compile]');
     const meta = container.querySelector<HTMLElement>('[data-option-meta]');
-    if (!i18n || !valInput || !unitSelect || !fwSelect || !formatSelect || !romstageCheck || !baseEl || !statusEl || !compileBtn || !meta) {
+    if (!i18n || !valInput || !unitSelect || !slotSelect || !formatSelect || !romstageCheck || !baseEl || !statusEl || !compileBtn || !meta) {
       return null;
     }
 
@@ -543,8 +548,7 @@ const customStrings = isBootFirmwareGroup
     valInput.min = unit === 'B' ? String(MIN_STANDALONE) : unit === 'KiB' ? '64' : '1';
 
     const bytes = parseCustomFlashSize(Number(valInput.value), unit);
-    const fwSource = fwSelect.value as BootFirmwareBIOSSource;
-    if (fileRow) fileRow.hidden = fwSource !== 'custom';
+    const slotMode = slotSelect.value as BootFirmwareSlotMode;
 
     const includeRequested = romstageCheck.checked;
     const useRomstage = includeRequested && bytes >= MIN_WITH_ROMSTAGE;
@@ -567,13 +571,6 @@ const customStrings = isBootFirmwareGroup
       } else {
         errorMsg = i18n.errAlign16;
       }
-    } else if (fwSource === 'custom') {
-      const uploaded = customBIOSBuffers.get(container);
-      if (!uploaded || uploaded.length === 0) {
-        errorMsg = i18n.errMissingFile;
-      } else if (uploaded.length > EXT_FW_MAX) {
-        errorMsg = i18n.errFwTooLarge;
-      }
     }
 
     if (errorMsg) {
@@ -586,7 +583,7 @@ const customStrings = isBootFirmwareGroup
         valid: false,
         bytes,
         useRomstage,
-        fwSource,
+        slotMode,
         format: formatSelect.value as BootFirmwareOutputFormat,
       };
     }
@@ -603,7 +600,7 @@ const customStrings = isBootFirmwareGroup
       valid: true,
       bytes,
       useRomstage,
-      fwSource,
+      slotMode,
       format: formatSelect.value as BootFirmwareOutputFormat,
     };
   }
@@ -651,9 +648,10 @@ const customStrings = isBootFirmwareGroup
       return;
     }
 
-    const downloadsBase = container.dataset.downloadsBase || '/downloads/';
-    download.href = `${downloadsBase}${encodeURIComponent(selected.file)}`;
-    download.download = selected.file;
+    const downloadsBase = container.dataset.downloadsBase || '';
+    download.href = selected.downloadUrl || `${downloadsBase}${encodeURIComponent(selected.file)}`;
+    download.removeAttribute('download');
+    download.setAttribute('rel', 'noopener');
     download.removeAttribute('aria-disabled');
     renderMeta(meta, selected.size, selected.sha256);
   }
@@ -678,32 +676,12 @@ const customStrings = isBootFirmwareGroup
     const container = target.closest<HTMLElement>('.archive-options');
     if (!container) return;
 
-    if (target instanceof HTMLInputElement && target.matches('[data-custom-file]')) {
-      const file = target.files?.[0];
-      const nameEl = container.querySelector<HTMLElement>('[data-custom-file-name]');
-      const i18n = getI18n(container);
-      if (!file) {
-        customBIOSBuffers.delete(container);
-        if (nameEl && i18n) nameEl.textContent = i18n.customFileNone;
-        syncCustomState(container);
-        return;
-      }
-      if (nameEl) nameEl.textContent = `${file.name} (${file.size.toLocaleString()} B)`;
-      void file.arrayBuffer().then((buf) => {
-        customBIOSBuffers.set(container, new Uint8Array(buf));
-        const statusEl = container.querySelector<HTMLElement>('[data-custom-status]');
-        if (statusEl) statusEl.dataset.state = 'idle';
-        syncCustomState(container);
-      });
-      return;
-    }
-
     if (target.matches('[data-rom-size], [data-archive-format]')) {
       updateStandardSelection(container);
       return;
     }
 
-    if (target.matches('[data-custom-value], [data-custom-unit], [data-custom-fw], [data-custom-format], [data-custom-romstage]')) {
+    if (target.matches('[data-custom-value], [data-custom-unit], [data-custom-slot], [data-custom-format], [data-custom-romstage]')) {
       const statusEl = container.querySelector<HTMLElement>('[data-custom-status]');
       if (statusEl) statusEl.dataset.state = 'idle';
       syncCustomState(container);
@@ -751,19 +729,18 @@ const customStrings = isBootFirmwareGroup
     const meta = container.querySelector<HTMLElement>('[data-option-meta]');
     if (!state || !state.valid || !i18n || !statusEl || !meta) return;
 
-    const downloadsBase = container.dataset.downloadsBase || '/downloads/';
+    const kitBase = container.dataset.kitBase || '/boot-firmware-kit/';
     compileBtn.disabled = true;
     statusEl.textContent = i18n.statusCompiling;
     statusEl.dataset.state = 'idle';
 
     void (async () => {
       try {
-        const assets = await loadBootFirmwareKit(downloadsBase, state.fwSource === 'ipo-bios');
+        const assets = await loadBootFirmwareKit(kitBase);
         const result = await compileCustomBootFirmware(assets, {
           flashSizeBytes: state.bytes,
           includeRomstage: state.useRomstage,
-          biosSource: state.fwSource,
-          customBIOSBytes: customBIOSBuffers.get(container) ?? null,
+          slotMode: state.slotMode,
           outputFormat: state.format,
         });
 

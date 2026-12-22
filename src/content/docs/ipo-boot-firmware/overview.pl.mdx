@@ -47,4 +47,4 @@ Top of 4 GB Memory Space
 3. **Dynamic CPU and Host Bridge Identification:** Report the CPU brand from CPUID and read the Host Bridge vendor, device, and revision from PCI Bus 0, Device 0, Function 0 (`0xCF8`/`0xCFC`). Detection uses runtime values rather than a hardcoded ID list; i440FX (`0x8086:0x1237`) and Q35 (`0x8086:0x29C0`) are examples.
 4. **Memory Dokumentacja referencyjna Code (MRC):** Read the memory size from CMOS extended-memory registers (falling back to 64 MB when unavailable) and configure the host bridge's DRAM registers. The current implementation does not perform memory pattern training.
 5. **Pamięć cieniowa Configuration:** Unlock Programmable Attribute Map (PAM) registers, copy bios payload to `0xF0000`..`0xFDFFF`, lock as read-only.
-6. **Contract 2 Handover:** Verify bios magic signature `'IPO_BIOS'` (12-byte signature, `0x5F4F5049` `'IPO_'` prefix) and jump to `0xF000:000C`.
+6. **BIOS Handover:** Verify bios magic signature `'IPO_BIOS'` (12-byte signature, `0x5F4F5049` `'IPO_'` prefix) and jump to `0xF000:000C`.

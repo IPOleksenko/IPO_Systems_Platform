@@ -7,7 +7,7 @@
  */
 
 export type BootFirmwareSizeUnit = 'B' | 'KiB' | 'MiB';
-export type BootFirmwareBIOSSource = 'ipo-bios' | 'standalone' | 'blank' | 'custom';
+export type BootFirmwareSlotMode = 'blank' | 'standalone';
 export type BootFirmwareOutputFormat = 'bin' | 'zip' | 'tar.gz';
 
 export interface BootFirmwareKitManifest {
@@ -15,14 +15,12 @@ export interface BootFirmwareKitManifest {
   romstage_base: number;
   romstage_base_hex: string;
   romstage_bin_size: number;
-  default_bios: string;
   limits: {
     min_with_romstage: number;
     min_standalone: number;
     max_browser_bytes: number;
     align_bytes: number;
-    bank_fw_max: number;
-    ext_fw_max: number;
+    standalone_payload_max: number;
   };
   files: Record<string, { size: number; sha256: string }>;
 }
@@ -33,7 +31,6 @@ export interface BootFirmwareKitAssets {
   initBin: Uint8Array;
   resetBin: Uint8Array;
   payloadBin: Uint8Array;
-  defaultBIOSBin?: Uint8Array;
 }
 
 export interface RelocatedRomstage {
@@ -47,8 +44,7 @@ export interface RelocatedRomstage {
 export interface BuildBootFirmwareOptions {
   flashSizeBytes: number;
   includeRomstage: boolean;
-  biosSource: BootFirmwareBIOSSource;
-  customBIOSBytes?: Uint8Array | null;
+  slotMode: BootFirmwareSlotMode;
   outputFormat: BootFirmwareOutputFormat;
 }
 
@@ -63,7 +59,7 @@ export interface BuiltBootFirmwareResult {
   romstageBase: number | null;
   relocCount: number;
   romstageBytes: number;
-  biosBytes: number;
+  payloadBytes: number;
   compileMs: number;
 }
 
@@ -71,11 +67,9 @@ export const MIN_WITH_ROMSTAGE = 128 * 1024;
 export const MIN_STANDALONE = 64 * 1024;
 export const MAX_BROWSER_FLASH_BYTES = 128 * 1024 * 1024;
 export const ALIGN_BYTES = 16;
-export const BANK_FW_MAX = 57344; // 56 KiB (0xF0000..0xFDFFF)
-export const EXT_FW_MAX = 65520;  // Max below reset vector (-16 B)
+export const STANDALONE_PAYLOAD_MAX = 57344; // 56 KiB (0xF0000..0xFDFFF)
 
-const MAGIC_IPO_BIOS = asciiBytes('IPO_BIOS\0\0\0\0');
-const MAGIC_IPO_BOOT_FIRMWARE = asciiBytes('IPO_BOOT_FW\0');
+const MAGIC_IPO_BOOT_FIRMWARE = asciiBytes('IPO_Boot_Firmware\0');
 const MAGIC_IPORST = new Uint8Array([0x49, 0x50, 0x4f, 0x52, 0x53, 0x54, 0x00, 0x00]); // "IPORST\0\0"
 
 function asciiBytes(text: string): Uint8Array {
@@ -135,24 +129,6 @@ export function validateFlashSize(
     return { ok: false, code: 'align', minBytes };
   }
   return { ok: true };
-}
-
-/**
- * Mirrors `tools/build_rom.py`: if the input bios is a padded >= 64 KiB ROM image
- * whose 64 KiB tail starts with `IPO_BIOS` or `IPO_Boot_Firmware`, extract the 56 KiB
- * BIOS bank slice `[len - 65536 : len - 8192]`.
- */
-export function extractBIOSPayload(rawBIOS: Uint8Array): Uint8Array {
-  if (rawBIOS.length >= 65536) {
-    const start = rawBIOS.length - 65536;
-    if (
-      bytesEqualAt(rawBIOS, start, MAGIC_IPO_BIOS) ||
-      bytesEqualAt(rawBIOS, start, MAGIC_IPO_BOOT_FIRMWARE)
-    ) {
-      return rawBIOS.subarray(start, rawBIOS.length - 8192);
-    }
-  }
-  return rawBIOS;
 }
 
 /**
@@ -308,16 +284,16 @@ export function relocateElf32Romstage(
 }
 
 /**
- * Assemble complete SPI flash ROM binary mirroring `IPO_Boot_Firmware/tools/build_rom.py`.
+ * Assemble an IPO_Boot_Firmware flash image mirroring `IPO_Boot_Firmware/tools/build_rom.py`.
  */
 export function assembleFlashRom(params: {
   flashSizeBytes: number;
   initBin: Uint8Array;
   resetBin: Uint8Array;
-  biosPayload: Uint8Array;
+  standalonePayload: Uint8Array;
   relocatedRomstage: Uint8Array | null;
 }): Uint8Array {
-  const { flashSizeBytes, initBin, resetBin, biosPayload, relocatedRomstage } = params;
+  const { flashSizeBytes, initBin, resetBin, standalonePayload, relocatedRomstage } = params;
   const romstageLen = relocatedRomstage ? relocatedRomstage.length : 0;
 
   if (initBin.length > 8176) {
@@ -326,8 +302,13 @@ export function assembleFlashRom(params: {
   if (resetBin.length !== 16) {
     throw new Error(`reset.bin (${resetBin.length} B) must be exactly 16 bytes.`);
   }
-  if (biosPayload.length > EXT_FW_MAX) {
-    throw new Error(`BIOS payload (${biosPayload.length} B) exceeds 65,520-byte limit.`);
+  if (standalonePayload.length > 0) {
+    if (!bytesEqualAt(standalonePayload, 0, MAGIC_IPO_BOOT_FIRMWARE)) {
+      throw new Error('Payload missing IPO_Boot_Firmware signature.');
+    }
+    if (standalonePayload.length > STANDALONE_PAYLOAD_MAX) {
+      throw new Error(`Standalone payload (${standalonePayload.length} B) exceeds 56 KiB limit.`);
+    }
   }
 
   const fwOffset = flashSizeBytes - 65536;
@@ -337,7 +318,7 @@ export function assembleFlashRom(params: {
 
   if (relocatedRomstage && relocatedRomstage.length > fwOffset) {
     throw new Error(
-      `romstage (${relocatedRomstage.length} B) overflows flash bank before bios slot.`
+      `romstage (${relocatedRomstage.length} B) overflows flash bank before top 64 KiB block.`
     );
   }
 
@@ -350,24 +331,8 @@ export function assembleFlashRom(params: {
     romstagePaddr = flashPhysBase;
   }
 
-  let fwExtPaddr = 0;
-  let fwExtSize = 0;
-  if (biosPayload.length > 0) {
-    if (biosPayload.length <= BANK_FW_MAX) {
-      out.set(biosPayload, fwOffset);
-    } else {
-      const romstageEnd = (romstageLen + 15) & ~15;
-      if (romstageEnd + biosPayload.length > fwOffset) {
-        throw new Error(
-          `Extended bios (${biosPayload.length} B) exceeds free flash before 0xF0000.`
-        );
-      }
-      out.set(biosPayload, romstageEnd);
-      // Mirror first 12 bytes (signature) to fwOffset so Contract 2 / header probes see it
-      out.set(biosPayload.subarray(0, Math.min(12, biosPayload.length)), fwOffset);
-      fwExtPaddr = (flashPhysBase + romstageEnd) >>> 0;
-      fwExtSize = biosPayload.length;
-    }
+  if (standalonePayload.length > 0) {
+    out.set(standalonePayload, fwOffset);
   }
 
   const initCopy = new Uint8Array(initBin);
@@ -378,8 +343,8 @@ export function assembleFlashRom(params: {
   const initView = new DataView(initCopy.buffer, initCopy.byteOffset, initCopy.byteLength);
   initView.setUint32(hdrIdx + 8, romstagePaddr >>> 0, true);
   initView.setUint32(hdrIdx + 12, romstageLen >>> 0, true);
-  initView.setUint32(hdrIdx + 16, fwExtPaddr >>> 0, true);
-  initView.setUint32(hdrIdx + 20, fwExtSize >>> 0, true);
+  initView.setUint32(hdrIdx + 16, 0, true);
+  initView.setUint32(hdrIdx + 20, 0, true);
 
   out.set(initCopy, initOffset);
   out.set(resetBin, resetOffset);
@@ -629,41 +594,31 @@ async function fetchBinary(url: string): Promise<Uint8Array> {
 }
 
 export async function loadBootFirmwareKit(
-  downloadsBase: string,
-  withBIOS = true
+  kitBase: string
 ): Promise<BootFirmwareKitAssets> {
-  const normalizedBase = downloadsBase.endsWith('/') ? downloadsBase : `${downloadsBase}/`;
-  const kitBase = `${normalizedBase}boot-firmware-kit/`;
-  let promise = kitCache.get(kitBase);
+  const normalizedBase = kitBase.endsWith('/') ? kitBase : `${kitBase}/`;
+  let promise = kitCache.get(normalizedBase);
   if (!promise) {
     promise = (async () => {
-      const manifestRes = await fetch(`${kitBase}manifest.json`);
+      const manifestRes = await fetch(`${normalizedBase}manifest.json`);
       if (!manifestRes.ok) {
         throw new Error(`HTTP ${manifestRes.status} loading boot-firmware-kit manifest`);
       }
       const manifest = (await manifestRes.json()) as BootFirmwareKitManifest;
       const [romstageElf, initBin, resetBin, payloadBin] = await Promise.all([
-        fetchBinary(`${kitBase}${manifest.files['romstage-reloc.elf'] ? 'romstage-reloc.elf' : ''}`),
-        fetchBinary(`${kitBase}init.bin`),
-        fetchBinary(`${kitBase}reset.bin`),
-        fetchBinary(`${kitBase}payload.bin`),
+        fetchBinary(`${normalizedBase}${manifest.files['romstage-reloc.elf'] ? 'romstage-reloc.elf' : ''}`),
+        fetchBinary(`${normalizedBase}init.bin`),
+        fetchBinary(`${normalizedBase}reset.bin`),
+        fetchBinary(`${normalizedBase}payload.bin`),
       ]);
       return { manifest, romstageElf, initBin, resetBin, payloadBin };
     })().catch((err) => {
-      kitCache.delete(kitBase);
+      kitCache.delete(normalizedBase);
       throw err;
     });
-    kitCache.set(kitBase, promise);
+    kitCache.set(normalizedBase, promise);
   }
-  const assets = await promise;
-  if (withBIOS && !assets.defaultBIOSBin) {
-    try {
-      assets.defaultBIOSBin = await fetchBinary(`${normalizedBase}bios.bin`);
-    } catch {
-      // Caller handles missing bios fallback cleanly
-    }
-  }
-  return assets;
+  return promise;
 }
 
 export async function compileCustomBootFirmware(
@@ -677,26 +632,9 @@ export async function compileCustomBootFirmware(
     throw new Error(`Invalid flash size (${options.flashSizeBytes} B): ${check.code}`);
   }
 
-  let rawFw: Uint8Array;
-  if (options.biosSource === 'blank') {
-    rawFw = new Uint8Array(0);
-  } else if (options.biosSource === 'standalone') {
-    rawFw = assets.payloadBin;
-  } else if (options.biosSource === 'custom') {
-    if (!options.customBIOSBytes || options.customBIOSBytes.length === 0) {
-      throw new Error('Missing custom bios binary.');
-    }
-    rawFw = options.customBIOSBytes;
-  } else {
-    if (!assets.defaultBIOSBin || assets.defaultBIOSBin.length === 0) {
-      throw new Error('IPO_BIOS binary could not be loaded.');
-    }
-    rawFw = assets.defaultBIOSBin;
-  }
-
-  const biosPayload = rawFw.length > 0 ? extractBIOSPayload(rawFw) : rawFw;
-  if (biosPayload.length > EXT_FW_MAX) {
-    throw new Error(`BIOS payload (${biosPayload.length} B) exceeds ${EXT_FW_MAX} bytes.`);
+  const standalonePayload = options.slotMode === 'standalone' ? assets.payloadBin : new Uint8Array(0);
+  if (standalonePayload.length > STANDALONE_PAYLOAD_MAX) {
+    throw new Error(`Standalone payload (${standalonePayload.length} B) exceeds ${STANDALONE_PAYLOAD_MAX} bytes.`);
   }
 
   let relocatedRomstage: Uint8Array | null = null;
@@ -715,7 +653,7 @@ export async function compileCustomBootFirmware(
     flashSizeBytes: options.flashSizeBytes,
     initBin: assets.initBin,
     resetBin: assets.resetBin,
-    biosPayload,
+    standalonePayload,
     relocatedRomstage,
   });
 
@@ -756,7 +694,7 @@ export async function compileCustomBootFirmware(
     romstageBase,
     relocCount,
     romstageBytes: relocatedRomstage ? relocatedRomstage.length : 0,
-    biosBytes: biosPayload.length,
+    payloadBytes: standalonePayload.length,
     compileMs,
   };
 }

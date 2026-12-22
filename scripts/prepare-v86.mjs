@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const output = path.join(root, 'public', 'emulator');
-const downloads = path.join(root, 'public', 'downloads');
+const downloads = path.join(root, '.release-artifacts');
 const v86PatchPath = path.join(root, 'patches', 'v86-mtrr.patch');
 const v86Package = JSON.parse(
   await readFile(path.join(root, 'node_modules', 'v86', 'package.json'), 'utf8')
@@ -220,8 +220,11 @@ for (const [filename, expectedSize] of [
     throw new Error(`${imagePath} has ${data.length} bytes; expected the complete ${expectedSize}-byte ROM image.`);
   }
   if (filename === 'ipo-boot-firmware-1m.bin') {
-    if (!data.subarray(0xF0000, 0xFE000).every((byte) => byte === 0xFF)) {
-      throw new Error(`${imagePath} contains a bios payload; Boot Firmware and bios must remain separate.`);
+    if (!data.subarray(0xF0000, 0xF0012).equals(Buffer.from('IPO_Boot_Firmware\0')) && !data.subarray(0xF0000, 0xFE000).every((byte) => byte === 0xFF)) {
+      throw new Error(`${imagePath} contains an unexpected payload in 0xF0000..0xFDFFF.`);
+    }
+    if (data.subarray(0, data.length - 8192).includes(Buffer.from('IPO_BIOS\0\0\0\0'))) {
+      throw new Error(`${imagePath} unexpectedly contains IPO_BIOS outside init.bin.`);
     }
     if (!data.subarray(0xFFFF0, 0xFFFF5).equals(Buffer.from([0xEA, 0x00, 0xE0, 0x00, 0xF0]))) {
       throw new Error(`${imagePath} has an unexpected IPO_Boot_Firmware reset vector.`);

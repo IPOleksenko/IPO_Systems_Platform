@@ -57,14 +57,14 @@ export function generateDiagramSvg(id: string, labels: Record<string, string>): 
       <text x="400" y="118" text-anchor="middle" class="text-title">⚡ ${labels.boot_firmware || 'IPO_Boot_Firmware'}</text>
 
       <path d="M400 138 L400 165" class="arrow" />
-      <text x="410" y="155" class="text-desc">${labels.contract_2 || 'Contract 2'}</text>
+      <text x="410" y="155" class="text-desc">${labels.contract_2 || 'Boot Firmware → BIOS Handover'}</text>
 
       <!-- Layer 3: BIOS -->
       <rect x="50" y="165" width="700" height="48" class="box-success" />
       <text x="400" y="193" text-anchor="middle" class="text-title">📟 ${labels.bios || 'IPO_BIOS'}</text>
 
       <path d="M400 213 L400 240" class="arrow" />
-      <text x="410" y="230" class="text-desc">${labels.contract_3 || 'Contract 3'}</text>
+      <text x="410" y="230" class="text-desc">${labels.contract_3 || 'BIOS → MBR Handover'}</text>
 
       <!-- Layer 4: Kernel -->
       <rect x="50" y="240" width="700" height="52" class="box-accent" />
@@ -116,7 +116,7 @@ export function generateDiagramSvg(id: string, labels: Record<string, string>): 
 
       <path d="M420 555 L420 580" class="arrow" />
       <rect x="70" y="580" width="700" height="50" class="box-success" />
-      <text x="420" y="611" text-anchor="middle" class="text-title">➡️ ${labels.handover || 'Handover Contract 2 (jmp 0xF000:000C)'}</text>
+      <text x="420" y="611" text-anchor="middle" class="text-title">➡️ ${labels.handover || 'BIOS Handover (jmp 0xF000:000C)'}</text>
     </svg>`;
   }
 
@@ -152,7 +152,7 @@ export function generateDiagramSvg(id: string, labels: Record<string, string>): 
 
       <path d="M420 485 L420 510" class="arrow" />
       <rect x="70" y="510" width="700" height="50" class="box-success" />
-      <text x="420" y="541" text-anchor="middle" class="text-title">🚀 ${labels.os_handover || 'OS Handover (Contract 3)'}</text>
+      <text x="420" y="541" text-anchor="middle" class="text-title">🚀 ${labels.os_handover || 'OS Handover (0x0000:7C00)'}</text>
     </svg>`;
   }
 

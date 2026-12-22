@@ -74,7 +74,7 @@ pci_scan_devices:
 - Коли `SCRATCH_CPU_BITS == 16` (`0x051E`) або спрацьовує перевірка `FLAGS[12:15]`, виконується перехід у `fw_16bit_mode` (чистий 16-бітний стек, вивід COM1/`INT 10h` і читання MBR з ATA).
 - Процедури `ata_wait_not_busy` та `ata_wait_drq` у `src/int13.asm` використовують збільшений зовнішній цикл опитування (`bx = 32` * `0xFFFF` ітерацій) для надійної ініціалізації реальних дисків.
 
-### Latest Storage & Video Drivers (Round 8+)
+### Storage & Video Drivers
 - Recursive PCI-to-PCI bridge enumeration up to **256 buses** (`EBDA_PCI_ROOT_MAP_OFF`), payload **`44,059` B** in the 56 KiB bank (`256 KiB` ROM).
 - Full boot storage support: ATA PIO, AHCI (`512B`/`512e`), NVMe (`512B`/`4Kn`), **USB UHCI / OHCI / EHCI / xHCI** BOT (`4Kn`), **VirtIO-Blk PCI** (`1AF4:1001` legacy/transitional & `1AF4:1042` modern, `4Kn`), and **VirtIO-MMIO** (v1/v2).
 - Legacy ISA VGA fallback (`src/entry.asm`): probes port `0x03CC != 0xFF` when no PCI display is present and invokes `INT 10h AX=0003h`.

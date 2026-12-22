@@ -4,7 +4,14 @@ import Header from '../../components/Header.astro';
 import ArchiveDownloadOptions from '../../components/ArchiveDownloadOptions.astro';
 import { siteConfig } from '../../../site.config';
 import { getTranslation } from '../../utils/i18n';
-import { getArtifactFormat, getArtifactTranslationKey, getRealArtifacts, groupArtifacts } from '../../utils/artifacts';
+import {
+  RELEASE_DOWNLOAD_BASE,
+  getArtifactDownloadUrl,
+  getArtifactFormat,
+  getArtifactTranslationKey,
+  getRealArtifacts,
+  groupArtifacts
+} from '../../utils/artifacts';
 
 export function getStaticPaths() {
   return Object.keys(siteConfig.languages).map((lang) => ({
@@ -17,9 +24,10 @@ const currentLang = lang || 'en';
 
 const base = siteConfig.base;
 const cleanBase = base.endsWith('/') ? base : `${base}/`;
-const downloadsBase = `${cleanBase}downloads/`;
+const downloadsBase = RELEASE_DOWNLOAD_BASE;
+const kitBase = `${cleanBase}boot-firmware-kit/`;
 
-const { artifacts, buildDate } = getRealArtifacts();
+const { artifacts, buildDate } = await getRealArtifacts();
 
 const artifactGroups = groupArtifacts(artifacts);
 const featuredGroup = artifactGroups.find((group) => group.artifacts.some((artifact) => artifact.featured)) ?? artifactGroups[0];
@@ -59,7 +67,7 @@ const pageTitle = getTranslation(currentLang, 'downloads.page_title');
                 {getTranslation(currentLang, 'downloads.featured_desc')}
               </p>
               <div class="meta-row">
-                {buildDate && <span class="meta-badge date">📅 {buildDate}</span>}
+                <span class="meta-badge date" data-release-date hidden={!buildDate}>📅 {buildDate}</span>
               </div>
             </div>
             <div class="featured-cta">
@@ -68,6 +76,7 @@ const pageTitle = getTranslation(currentLang, 'downloads.page_title');
                   artifacts={featuredGroup.artifacts}
                   lang={currentLang}
                   downloadsBase={downloadsBase}
+                  kitBase={kitBase}
                   actionText={getTranslation(currentLang, 'downloads.download_bundle')}
                 />
               )}
@@ -99,7 +108,7 @@ const pageTitle = getTranslation(currentLang, 'downloads.page_title');
               ? getTranslation(currentLang, `${artifactKey}.description`)
               : art.description;
           return (
-          <div class="artifact-card">
+          <div class="artifact-card" data-release-file={group.artifacts.length === 1 && !art.archive_group ? art.file : undefined}>
             <div class="card-header">
               <span class="card-icon">
                 {art.category === 'os' ? '🖥️' : (art.category === 'boot_firmware' ? '⚡' : (art.category === 'software' ? '📦' : '💾'))}
@@ -113,11 +122,11 @@ const pageTitle = getTranslation(currentLang, 'downloads.page_title');
               {artifactDescription}
             </p>
             {group.artifacts.length === 1 && !art.archive_group && (
-              <div class="card-meta">
-                <span class="card-size">💾 {art.size_formatted}</span>
-                <span class="meta-hash" tabindex="0" title={`SHA256: ${art.sha256}`}>
-                  <span class="meta-hash-short">SHA256: {art.sha256.substring(0, 12)}...</span>
-                  <span class="meta-hash-full">{art.sha256}</span>
+              <div class="card-meta" data-release-meta title={art.sha256 ? `SHA256: ${art.sha256}` : 'SHA256: —'}>
+                <span class="card-size" data-release-size>💾 {art.size_formatted}</span>
+                <span class="meta-hash" tabindex="0" title={art.sha256 ? `SHA256: ${art.sha256}` : 'SHA256: —'}>
+                  <span class="meta-hash-short">{art.sha256 ? `SHA256: ${art.sha256.substring(0, 12)}...` : 'SHA256: —'}</span>
+                  <span class="meta-hash-full">{art.sha256 || '—'}</span>
                 </span>
               </div>
             )}
@@ -127,10 +136,11 @@ const pageTitle = getTranslation(currentLang, 'downloads.page_title');
                   artifacts={group.artifacts}
                   lang={currentLang}
                   downloadsBase={downloadsBase}
+                  kitBase={kitBase}
                   actionText={getTranslation(currentLang, 'downloads.download_btn')}
                 />
               ) : (
-                <a href={`${downloadsBase}${art.file}`} download={art.file} class="btn-download-primary">
+                <a href={getArtifactDownloadUrl(art)} rel="noopener" data-release-link class="btn-download-primary">
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
                     <polyline points="7 10 12 15 17 10"></polyline>
@@ -147,6 +157,10 @@ const pageTitle = getTranslation(currentLang, 'downloads.page_title');
     </section>
   </main>
 </BaseLayout>
+
+<script>
+  import '../../scripts/release-metadata';
+</script>
 
 <style>
   .downloads-page-main {

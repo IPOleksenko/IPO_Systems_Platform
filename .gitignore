@@ -13,8 +13,10 @@ __pycache__/
 *.log
 .DS_Store
 
-# Generated search indexes and downloads
+# Generated search indexes, release staging, and emulator assets
 public/pagefind/
 public/downloads/
+public/boot-firmware-kit/
 public/emulator-engine/
 public/emulator/
+.release-artifacts/

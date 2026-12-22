@@ -1,56 +1,46 @@
 ---
-title: "ハードウェア要件 Matrix"
-description: "Minimum, recommended, and tested hardware configurations for running IPO_OS."
+title: "ハードウェア要件マトリックス"
+description: "IPO_OS、IPO_BIOS、IPO_Boot_Firmware、IPO_OS_Software を実機 PC で実行するための最小および推奨要件。"
 ---
 
-# ハードウェア要件 Matrix
+# ハードウェア要件マトリックス
 
-IPO_OS runs both on bare-metal physical hardware and in virtualization environments. The system requires standard PC-AT compatible components adhering to late-1990s through late-2000s architectural conventions.
-
----
-
-## 📊 Requirements Specifications
-
-| Subsystem | Minimum Specification | Recommended Specification | Virtual Machine Emulation |
-| :--- | :--- | :--- | :--- |
-| **Processor (CPU)** | Intel Pentium II / III or AMD K6-2 (300 MHz) | Intel Core 2 Duo / Quad (LGA 775) or Pentium 4 (1.8+ GHz) | QEMU `-cpu pentium3` or `-cpu qemu32` |
-| **System Memory (RAM)** | 32 MB Conventional SDRAM | 128 MB — 512 MB DDR / DDR2 / DDR3 | QEMU `-m 2048` (2 GB tested baseline) |
-| **Chipset / Host Bridge** | Intel i440FX + PIIX3/PIIX4 | Intel Q35 + ICH9 | QEMU `-machine pc` (i440FX default) or `-machine q35` |
-| **Storage Controller** | Legacy IDE / PATA Controller (Ports `0x1F0`–`0x1F7`) | Primary Master IDE or SATA running in IDE/Legacy Compatibility Mode | QEMU `-drive format=raw,if=ide,index=0` |
-| **Video Subsystem** | Standard VGA Adapter (Mode 03h, 80x25 16-color text) | VBE 2.0 / 3.0 / Bochs VBE Display Adapter (BGA) | QEMU `-vga std` |
-| **Network Interface** | None (Networking disabled) | Realtek RTL8139 PCI Fast Ethernet (10/100 Mbps) | QEMU `-device rtl8139,netdev=net0` |
-| **Audio Subsystem** | Standard PC Speaker | Creative Sound Blaster 16 (ISA/PCI emulation) | QEMU `-device sb16` |
-| **Input Devices** | Standard PS/2 Keyboard (8042 controller) | PS/2 Keyboard + 3-Button PS/2 Mouse | QEMU standard PS/2 controllers |
-
-IPO_Boot_Firmware reads and reports the host-bridge IDs at PCI bus 0, device 0, function 0; it does not use a hardcoded chipset whitelist to validate support. The i440FX and Q35 entries above are platform examples, not an exhaustive compatibility guarantee.
+**IPO_OS** は実機の x86 および x86-64 PC 互換コンピュータで動作します。起動時にカーネルがプロセッサ機能を自動検出し、対応している場合は **64 ビット x86-64 Long Mode**（4 段階 PML4 または 5 段階 LA57 ページング）を、古いプロセッサ（PSE や TSC 非対応 CPU を含む）では **32 ビット Protected Paged Mode** を選択します。
 
 ---
 
-## ⚡ Verified Hardware Platforms
+## 📊 最小および推奨 PC 要件
 
-### Physical Systems Tested:
-1. **Intel Core 2 Duo E8400 (LGA 775) / Intel Q35 Motherboard:**
-   - 2 GB DDR2 RAM
-   - SATA HDD configured in BIOS IDE Legacy mode
-   - Onboard Realtek RTL8139 PCI card
-2. **Intel Pentium III Katmai (Slot 1) / i440BX Motherboard:**
-   - 256 MB PC100 SDRAM
-   - Primary 40-pin IDE ribbon cable with 4 GB Seagate HDD
-   - Sound Blaster 16 ISA audio card
-
-### Virtual Machine Environments Tested:
-- **QEMU:** `qemu-system-x86_64` (Primary development and automated testing platform).
-- **Bochs:** Highly accurate x86 CPU emulator with port logging.
-- **VirtualBox:** Standard PC configuration with IDE storage controller and Intel/Realtek NIC.
+| サブシステム | 最小要件 | 推奨要件 |
+| :--- | :--- | :--- |
+| **プロセッサ (CPU)** | **Intel 80386 (`i386`)** — カーネル、`IPO_BIOS`、`IPO_Boot_Firmware`（`-march=i386`、MMX/SSE/TSC/PSE 不要）<br/>**Intel 80486 (`i486`)** — `IPO_OS_Software` の標準アプリ・ライブラリ・`.kmd` モジュール（`-march=i486`）<br/>**Pentium 4 (SSE2)** — `gfx3d`/`color` を使用する 3D・カラーアプリ | **x86-64 CPU**（Intel Core 2 Duo / Core i3–i9 / Xeon、AMD Athlon 64 / Ryzen / EPYC）— Long Mode、SMP、64 ビット POSIX/ELF64 アプリ向け |
+| **メモリ (RAM)** | **32 MB**（ハードウェアのメモリマップからヒープとページプールを動的に確保） | **512 MB – 4 GB+** DDR / DDR2 / DDR3 / DDR4 / DDR5（E820 highmem により `>4 GB` RAM に対応） |
+| **チップセット / マザーボード** | Legacy BIOS / CSM 対応の PC-AT 互換マザーボード（ISA または PCI）<br/>`IPO_Boot_Firmware` の SPI 直接書き込み：**Intel `i440FX` / `i440BX`** または **`Q35` / `ICH9`** | Legacy BIOS / CSM ブートが有効な x86/x86-64 PC（カスタムリセットベクタ書き込み時は **`i440FX` / `Q35`**） |
+| **ストレージコントローラ** | ATA / IDE PATA（`0x1F0` / `0x170`、PIO または BM-DMA） | AHCI SATA（`512B` / `512e`）、NVMe（`512B` / `4Kn`）、USB マスストレージ（UHCI / OHCI / EHCI / xHCI、`4Kn` 対応）、または VirtIO-Blk（PCI / MMIO） |
+| **ビデオアダプタ** | レガシー ISA VGA（ポート `0x03CC`、モード `03h` 80×25 テキスト） | VBE 2.0 / 3.0 リニアフレームバッファ（仮想環境では Cirrus / QXL / VMware SVGA / VirtIO-GPU 2D & VirGL 3D も対応） |
+| **ネットワークカード (NIC)** | 不要（任意） | Realtek RTL8139、Intel PRO/1000 (E1000)、または VirtIO-Net（`/kmods/rtl8139` 経由、IPv4/IPv6） |
+| **オーディオデバイス** | PC スピーカー（PIT チャネル 2 PWM） | Intel HDA、Intel AC97、Ensoniq AudioPCI (ES1370)、Sound Blaster 16、または VirtIO-Sound *（ソフトウェアストリームに任意の Hz 上限なし。ハードウェアはコーデック対応 PCM レートを使用）* |
+| **入力デバイス** | PS/2 キーボード（`8042`） | PS/2 または USB HID（UHCI / OHCI / EHCI / xHCI、ハブ対応）キーボード・マウス |
 
 ---
 
-## 💻 実機 PC の最小要件（コンポーネント別）
+## 💻 コンポーネント別の最小 CPU 要件
 
-- **カーネル・ブートスタック (`IPO_Boot_Firmware` + `IPO_BIOS` + `IPO_OS`):** **Intel 80386 (`i386`)** (`-march=i386`、MMX/SSE/TSC/PSE 不要)。
-- **標準アプリ・`.kmd` モジュール (`IPO_OS_Software`):** **Intel 80486 (`i486`)** (`-march=i486`)。
-- **3D / カラー処理 (`gfx3d` / `color`):** **Pentium 4 (SSE2)**。
-- **64 ビット Long Mode / LA57 / POSIX64 / ELF64:** **x86-64 CPU**。
-- **メモリ:** **32 MB** 以上（メモリマップから動的確保）、推奨 **512 MB – 4 GB+**。
-- **マザーボード:** `IPO_Boot_Firmware` の SPI 直接書き込みには **Intel `i440FX` / `i440BX`** または **`Q35` / `ICH9`** を使用してください。最新の Intel (Boot Guard / FSP)・AMD Zen (PSP) 実機では未署名 SPI ROM がブロックされるため、`IPO_OS` は標準 BIOS / Legacy CSM から起動します。
-- **ストレージ・オーディオ:** ATA/IDE、AHCI SATA (`512B`/`512e`)、NVMe (`512B`/`4Kn`)、USB (UHCI/OHCI/EHCI/xHCI、`4Kn` 含む)、VirtIO-Blk (PCI/MMIO)。オーディオ: Intel HDA、AC97、ES1370、SB16、VirtIO-Sound、PC Speaker (ソフトウェアストリームの Hz 上限なし)。
+プラットフォームの各層は異なる命令セットベースラインでコンパイルされているため、実行する内容によって必要な最小 CPU が変わります。
+
+1. **カーネルとブートスタックのみ (`IPO_Boot_Firmware` + `IPO_BIOS` + `IPO_OS`):** **Intel 80386 (`i386`)**
+   - `-m32 -march=i386 -mno-sse -mno-mmx` でコンパイル。
+   - アトミック演算は実行時に判定し、PSE/CPUID は任意、TSC 非搭載時は PIT-0 タイマーにフォールバックします。
+2. **標準ユーザーランドとカーネルモジュール (`IPO_OS_Software`):** **Intel 80486 (`i486`)**
+   - アプリケーション、`libc`/`libm`/`libstdc++`、`.kmd` モジュールは `-m32 -march=i486 -mno-sse -mno-mmx` でコンパイル。
+3. **3D・HDR カラー描画アプリ:** **Pentium 4 / SSE2 対応 CPU**
+   - `gfx3d` と `color` モジュールは `-march=pentium4 -msse2` でコンパイル。
+4. **64 ビット Long Mode、LA57、POSIX64 / ELF64 アプリ:** **x86-64 CPU**（LA57 はプロセッサ対応時）。
+
+---
+
+## 🧩 実機 PC に関する実用上の注意
+
+- **`IPO_Boot_Firmware` の SPI 直接書き込み:** 暗号署名によるファームウェア検証を持たない PC-AT マザーボード（ソケットまたはクリップでアクセス可能なフラッシュを持つ **Intel `i440FX` / `i440BX`** や **`Q35` / `ICH9`** など）が必要です。最新の Intel（Boot Guard / FSP）や AMD Zen（PSP）の実機マザーボードは x86 リセットベクタより前にベンダーファームウェアを実行するため、未署名 SPI ROM はブロックされます。
+- **標準 BIOS / Legacy CSM からの `IPO_OS` 起動:** クラシック PC（`i386`/`i486`、Pentium、Pentium II–4、K6-2、Athlon）から Legacy BIOS / CSM と対応コントローラを備えた最新 x86-64 PC まで幅広く動作します。
+- **ストレージモード:** **AHCI**、**IDE / Legacy**、**NVMe**、または **USB ブート**を使用してください。独自の `RAID` モードには対応していません。

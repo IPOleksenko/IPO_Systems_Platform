@@ -18,14 +18,14 @@ A 256-byte data structure located at physical address `0x00000400`..`0x000004FF`
 ### CAR (Cache-as-RAM)
 A boot technique where the CPU's internal L1/L2 caches are configured as temporary read-write RAM via MTRRs before physical DRAM has been initialized. Enables executing C code and maintaining a stack before DRAM initialization.
 
-### Contract 1
-The inter-layer interface contract defining handover from hardware reset (`0xFFFFFFF0`) to the Boot Firmware entry point.
+### Reset Vector Entry
+The inter-layer interface defining handover from hardware reset (`0xFFFFFFF0`) to the Boot Firmware entry point.
 
-### Contract 2
-The binary handover contract where **IPO_Boot_Firmware** transfers control to **IPO_BIOS** at physical address `0xF000:000C` after DRAM initialization and PAM shadowing. The bios header uses the magic signature `'IPO_BIOS'` (`0x4F504920 ('IPO_BIOS' 12B)`).
+### Boot Firmware → BIOS Handover
+The binary handover interface where **IPO_Boot_Firmware** transfers control to **IPO_BIOS** at physical address `0xF000:000C` after DRAM initialization and PAM shadowing. The bios header uses the magic signature `'IPO_BIOS'` (`0x4F504920 ('IPO_BIOS' 12B)`).
 
-### Contract 3
-The classic PC BIOS boot contract where **IPO_BIOS** transfers control to the operating system bootloader by loading sector 0 (MBR) to `0x0000:7C00` with register `DL` set to the boot drive ID and verifying magic `0x55AA`.
+### BIOS → MBR Handover
+The classic PC BIOS boot interface where **IPO_BIOS** transfers control to the operating system bootloader by loading sector 0 (MBR) to `0x0000:7C00` with register `DL` set to the boot drive ID and verifying magic `0x55AA`.
 
 ### E820 Memory Map
 The standard BIOS system service (`INT 0x15, AX=0xE820`) used by operating systems to discover physical RAM ranges, reserved ACPI regions, and unusable address windows.

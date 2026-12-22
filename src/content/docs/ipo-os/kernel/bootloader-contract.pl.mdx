@@ -1,13 +1,13 @@
 ---
-title: "Kontrakt przekazania sterowania przez bootloader"
+title: "Przekazanie sterowania przez bootloader"
 description: "Stan sprzętowy CPU przy wejściu do jądra, bezpośrednie przekazanie pamięci RAM przez E820 (0x6000/0x8FE0) i punkt wejścia entry32.asm."
 ---
 
 import SharedCode from '../../../../components/SharedCode.astro';
 
-# Kontrakt przekazania sterowania przez bootloader
+# Przekazanie sterowania przez bootloader
 
-When the primary MBR bootloader (`src/boot/boot.asm`) hands over control to the IPO_OS kernel entrypoint (`_start` in `src/kernel/linker.ld / _start`), the CPU and memory state strictly conform to the following hardware contract.
+When the primary MBR bootloader (`src/boot/boot.asm`) hands over control to the IPO_OS kernel entrypoint (`_start` in `src/kernel/linker.ld / _start`), the CPU and memory state strictly conform to the following hardware specification.
 
 ---
 

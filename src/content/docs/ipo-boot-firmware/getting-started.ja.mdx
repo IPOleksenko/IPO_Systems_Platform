@@ -8,7 +8,7 @@ import Callout from '../../../components/Callout.astro';
 
 # Build Commands & QEMU
 
-This guide covers building the **IPO_Boot_Firmware** payload from source code, creating composite SPI Flash images, and testing ROM initialization inside QEMU.
+This guide covers building the **IPO_Boot_Firmware** payload from source code, building SPI Flash images, and running in QEMU.
 
 ---
 
@@ -41,7 +41,7 @@ This compiles:
 - `src/init.asm` (16-bit Real Mode `FLAGS` probe / `boot_16bit_fallback`, `SCRATCH_CPU_BITS = 0x051E`, PCI/Super I/O init)
 - `src/lpc_early.asm` (Dynamic LPC/ISA bridge decode and Super I/O COM1 setup)
 - `src/romstage.c` / `src/romstage_mrc.c` (32-bit Flash-XIP C CPU bitness detection via `EDX[29]` LM and MRC DRAM config)
-- `src/payload_call.asm` (BIOS magic validation & Contract 2 handover)
+- `src/payload_call.asm` (BIOS magic validation & BIOS handover handover)
 
 Outputs: `build/boot_firmware.bin` (configurable via `FLASH_SIZE`, default 4 MB / 4,194,304 bytes) and intermediate binaries in `build/.bin/`.
 
@@ -49,11 +49,14 @@ Outputs: `build/boot_firmware.bin` (configurable via `FLASH_SIZE`, default 4 MB 
 
 ## 🧩 統合SPIフラッシュイメージの作成
 
-By default, `make` builds `build/boot_firmware.bin` with a 4 MiB flash size. With 32-bit XIP `romstage`, `FLASH_SIZE` must be at least 128 KiB (IEC suffix: `128KiB`..`16MiB`); the bank bios slot holds 56 KiB (extended mode up to 65,520 B). To embed an external bios payload, pass `BIOS=path/to/bios.bin`:
+By default, `make` builds `build/boot_firmware.bin` (4 MiB). Pass `EMPTY_SLOT=1` to leave the 56 KiB slot blank (`0xFF`):
 
 ```bash
-# ファームウェアペイロードを組み込んだ 4 MB Boot Firmware をビルド
-make BIOS=../IPO_BIOS/build/.bin/bios.bin FLASH_SIZE=4MiB
+# Build 4 MiB IPO_Boot_Firmware
+make FLASH_SIZE=4MiB
+
+# Leave the 56 KiB slot blank (0xFF)
+make FLASH_SIZE=4MiB EMPTY_SLOT=1
 ```
 
 ```
@@ -61,7 +64,7 @@ make BIOS=../IPO_BIOS/build/.bin/bios.bin FLASH_SIZE=4MiB
 0x00000000 +---------------------------------------------------+
            | 32-bit XIP romstage (phys 4 GiB - FLASH_SIZE) & Free Flash           |
 0x003F0000 +---------------------------------------------------+
-           | IPO_BIOS Bank Slot (56 KiB, offset -64 KiB)   |
+           | 56 KiB Bank Slot (0xFF blank or own diagnostic payload)   |
 0x003FE000 +---------------------------------------------------+
            | IPO_Boot_Firmware Init Code (8 KiB, offset -8 KiB)     |
 0x003FFFF0 | Reset Vector JMP (16 bytes, offset -16 B)         |
@@ -89,4 +92,4 @@ qemu-system-x86_64 -bios build/boot_firmware.bin -serial stdio
 標準外の SPI Flash 容量（`384 KiB`、`32 MiB`、あるいは `64 KiB`〜`128 MiB` の 16 バイト境界サイズ）が必要な場合は、[ダウンロードページ](/IPO_Systems_Platform/ja/downloads) の **IPO_Boot_Firmware** セレクタから **カスタムサイズ（ブラウザでコンパイル）…** を選択してください。
 
 - フロントエンドが静的ファイル群 `boot-firmware-kit`（`romstage-reloc.elf`、`init.bin`、`reset.bin`、`payload.bin`）を取得し、**ブラウザ側だけで ELF32 `R_386_32` リロケーション**を実行して `ROMSTAGE_BASE = 0x100000000 - FLASH_SIZE` を設定します。
-- `IPO_BIOS` の組み込み、スタンドアロン既定値、空白スロット（`0xFF`）、または独自 `.bin`（最大 `65,520` B）を選択し、Web Crypto SHA-256 付きで `.bin` / `.zip` / `.tar.gz` を生成できます。
+- 空白スロット（`0xFF`）または診断ペイロードを選択し、SHA-256 付きで `.bin` / `.zip` / `.tar.gz` を生成できます。

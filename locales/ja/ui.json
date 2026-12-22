@@ -76,7 +76,7 @@
       "virtual_machines": "QEMU、Bochs、VirtualBoxの設定",
       "checklists": "Assembly & Diagnostic チェックリスト",
       "boot_sequence": "コールドブートの手順とタイムライン",
-      "bootloader_contract": "ブートローダー引き渡し規約",
+      "bootloader_contract": "ブートローダー引継ぎ",
       "cpu_modes": "プロセッサモード、GDT、IDT",
       "memory_management": "物理および仮想メモリ管理",
       "scheduler": "プロセスとスレッドのスケジューラ",
@@ -115,7 +115,7 @@
       "getting_started": "ビルドコマンドと QEMU",
       "architecture": "CAR、MRC、PAM Shadow の設定",
       "hardware_flashing": "物理 SPI フラッシュ (CH341A)",
-      "reference": "契約 2 とポート 0x80 の POST コード",
+      "reference": "BIOS 引継ぎとポート 0x80 POST コード",
       "troubleshooting": "診断とハードウェア障害"
     },
     "ipo_bios": {
@@ -123,7 +123,7 @@
       "getting_started": "ビルドとチェーンロード",
       "architecture": "IVTとマルチバスストレージ検出",
       "interrupt_reference": "BIOS Interrupts 技術リファレンス (INT 10h–1Ah)",
-      "reference": "契約 3、EBDA、POST コード",
+      "reference": "MBR 引継ぎ、EBDA、POST コード",
       "troubleshooting": "ストレージ検出と復旧"
     },
     "ipo_os_software": {
@@ -197,13 +197,9 @@
     "custom_rom_description": "ELF32 リロケーションと Web Crypto SHA-256 を用いて、ブラウザ上で任意のフラッシュサイズの Boot Firmware を生成します。",
     "custom_size_value": "サイズ",
     "custom_size_unit": "単位",
-    "bios_source": "ファームウェア",
-    "fw_ipo_bios": "組み込み IPO_BIOS",
+    "bios_source": "56 KiB スロット設定",
     "fw_standalone": "スタンドアロン Boot Firmware 既定値",
     "fw_blank": "空のフラッシュスロット (0xFF)",
-    "fw_custom_file": "カスタムバイナリ (.bin)",
-    "custom_file_pick": ".bin を選択 (≤ 65,520 B)",
-    "custom_file_none": "未選択",
     "include_romstage": "32ビット Flash-XIP romstage を含める (≥ 128 KiB)",
     "romstage_base_label": "ROMSTAGE_BASE",
     "romstage_disabled": "無効 (< 128 KiB スタンドアロン)",
@@ -214,9 +210,7 @@
     "status_kit_missing": "ブラウザビルド用データ (boot-firmware-kit) が見つかりません。",
     "err_min_size": "最小サイズは {min} バイトです（romstage 有効時 128 KiB、無効時 64 KiB）。",
     "err_max_size": "ブラウザ上の上限は 128 MiB (134,217,728 バイト) です。",
-    "err_align_16": "フラッシュサイズは 16 バイト境界に揃えてください。",
-    "err_fw_too_large": "ファームウェアが上限 65,520 バイトを超えています。",
-    "err_missing_file": "先に .bin ファイルを選択してください。"
+    "err_align_16": "フラッシュサイズは 16 バイト境界に揃えてください。"
   },
   "home": {
     "hero_badge": "🚀 ベアメタル x86 システムアーキテクチャ",
@@ -225,7 +219,7 @@
     "explore_boot_firmware": "リセットアーキテクチャ →",
     "explore_bios": "ファームウェアを探索 →",
     "stack_title": "垂直スタックアーキテクチャ",
-    "stack_desc": "3 つのプロジェクトすべてが、明確に定義された契約を持つ単一のプラットフォームとして連携します。",
+    "stack_desc": "3 つのプロジェクトすべてが、明確に定義された引継ぎインターフェースを持つ単一のプラットフォームとして連携します。",
     "projects_title": "プラットフォームプロジェクト",
     "projects_desc": "各コンポーネントは自己完結型であり、厳密に文書化されています。",
     "os_desc": "ベアメタル x86-64 / x86 OS：64-bit Long Mode (PML4 / LA57) と 32-bit ページングフォールバック、全コア SMP スケジューラ (IPI 0xE0)、64-bit 動的 IPO_FS + WAL ジャーナル＆即時外部同期（sb.reserved）、.kmd / /drivers/* モジュール（TCP/IPv4/IPv6/ICMPv6、MIDI、ashen_sys、Slate シェル）、VirtIO-GPU VirGL 3D・RGBA64F HDR WM、VirtIO-Sound/HDA/AC97/ES1370/SB16 オーディオ、334 システムコール、pthreads/futex/mmap 搭載。",

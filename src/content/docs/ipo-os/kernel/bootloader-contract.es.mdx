@@ -1,13 +1,13 @@
 ---
-title: "Contrato de transferencia del cargador de arranque"
+title: "Transferencia del cargador de arranque"
 description: "Estado de hardware de la CPU en la entrada del kernel, transferencia directa de RAM a través de 0x8FF0 y punto de entrada entry32.asm."
 ---
 
 import SharedCode from '../../../../components/SharedCode.astro';
 
-# Contrato de transferencia del cargador de arranque
+# Transferencia del cargador de arranque
 
-When the primary MBR bootloader (`src/boot/boot.asm`) hands over control to the IPO_OS kernel entrypoint (`_start` in `src/kernel/linker.ld / _start`), the CPU and memory state strictly conform to the following hardware contract.
+When the primary MBR bootloader (`src/boot/boot.asm`) hands over control to the IPO_OS kernel entrypoint (`_start` in `src/kernel/linker.ld / _start`), the CPU and memory state strictly conform to the following hardware specification.
 
 ---
 

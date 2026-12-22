@@ -1,13 +1,13 @@
 ---
-title: "引导加载程序移交契约"
+title: "引导加载程序移交接口"
 description: "内核入口处的 CPU 硬件状态、通过 E820 (0x6000/0x8FE0) 直接传递 RAM 容量以及 entry32.asm 入口点。"
 ---
 
 import SharedCode from '../../../../components/SharedCode.astro';
 
-# 引导加载程序移交契约
+# 引导加载程序移交接口
 
-When the primary MBR bootloader (`src/boot/boot.asm`) hands over control to the IPO_OS kernel entrypoint (`_start` in `src/kernel/linker.ld / _start`), the CPU and memory state strictly conform to the following hardware contract.
+When the primary MBR bootloader (`src/boot/boot.asm`) hands over control to the IPO_OS kernel entrypoint (`_start` in `src/kernel/linker.ld / _start`), the CPU and memory state strictly conform to the following hardware specification.
 
 ---
 

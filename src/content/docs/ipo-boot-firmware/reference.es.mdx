@@ -1,14 +1,14 @@
 ---
-title: "Contract 2 & Port 0x80 Codes"
-description: "Contract 2 handover state and defined IPO_Boot_Firmware POST code constants for port 0x80."
+title: "BIOS Handover & Port 0x80 Codes"
+description: "BIOS handover handover state and defined IPO_Boot_Firmware POST code constants for port 0x80."
 ---
 
 import SharedStruct from '../../../components/SharedStruct.astro';
 import Callout from '../../../components/Callout.astro';
 
-# Contract 2 & Port 0x80 Codes
+# BIOS Handover & Port 0x80 Codes
 
-This reference specifies the binary handover contract between **IPO_Boot_Firmware** and **IPO_BIOS** (Contract 2), alongside the hardware diagnostic codes emitted to I/O port `0x80`.
+This reference specifies the binary handover interface between **IPO_Boot_Firmware** and **IPO_BIOS** (BIOS handover), alongside the hardware diagnostic codes emitted to I/O port `0x80`.
 
 ---
 
@@ -20,9 +20,9 @@ This reference specifies the binary handover contract between **IPO_Boot_Firmwar
 
 ---
 
-## 🤝 Contract 2 Specification (Boot Firmware $\to$ BIOS Handover)
+## 🤝 BIOS Handover Specification (Boot Firmware $\to$ BIOS Handover)
 
-Contract 2 defines the binary interface when IPO_Boot_Firmware transfers control to IPO_BIOS in Shadow RAM.
+BIOS handover defines the binary interface when IPO_Boot_Firmware transfers control to IPO_BIOS in Shadow RAM.
 
 ### 1. Memory Location & Header
 The bios payload must reside at segment `0xF000` with this exact 16-byte header:
@@ -38,13 +38,13 @@ Address         Offset   Field          Value
 | Register | Expected State at Entry |
 | :--- | :--- |
 | **`CS:IP`** | `0xF000:0x000C` (Modo real segment addressing) |
-| **`EAX`** | Unspecified by the Contract 2 handover. |
-| **`EBX`** | Unspecified by the Contract 2 handover. |
+| **`EAX`** | Unspecified by the BIOS handover handover. |
+| **`EBX`** | Unspecified by the BIOS handover handover. |
 | **`SS:SP`** | `0x0000:0x7C00` |
 | **`SS`** | `0x0000` |
 | **`DS`, `ES`** | `0x0000` |
 | **`EFLAGS`** | `IF` is cleared; other flag bits are not specified by the handover. |
-| **PAM State** | PAM0 is configured with `WE = 0`, `RE = 1`; the register is not read back for verification. |
+| **PAM State** | PAM0 is configured with `WE = 0`, `RE = 1` and verified by read-back. |
 
 ### 3. CPU Bitness Handoff (`SCRATCH_CPU_BITS` & `romstage_handoff_t`)
 

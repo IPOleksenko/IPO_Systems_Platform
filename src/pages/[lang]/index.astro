@@ -5,7 +5,12 @@ import LocalizedDiagram from '../../components/LocalizedDiagram.astro';
 import ArchiveDownloadOptions from '../../components/ArchiveDownloadOptions.astro';
 import { siteConfig } from '../../../site.config';
 import { getTranslation } from '../../utils/i18n';
-import { getRealArtifacts, groupArtifacts } from '../../utils/artifacts';
+import {
+  RELEASE_DOWNLOAD_BASE,
+  getArtifactDownloadUrl,
+  getRealArtifacts,
+  groupArtifacts
+} from '../../utils/artifacts';
 
 export function getStaticPaths() {
   return Object.keys(siteConfig.languages).map((lang) => ({
@@ -18,8 +23,9 @@ const currentLang = lang || 'en';
 
 const base = siteConfig.base;
 const cleanBase = base.endsWith('/') ? base : `${base}/`;
-const downloadsBase = `${cleanBase}downloads/`;
-const { artifacts } = getRealArtifacts();
+const downloadsBase = RELEASE_DOWNLOAD_BASE;
+const kitBase = `${cleanBase}boot-firmware-kit/`;
+const { artifacts } = await getRealArtifacts();
 const osArtifact = artifacts.find((a) => a.id === 'ipo-os-raw') ?? artifacts.find((a) => a.file === 'IPO_OS.bin');
 const fwArtifact = artifacts.find((a) => a.id === 'ipo-bios') ?? artifacts.find((a) => a.file === 'bios.bin');
 const archiveGroups = new Map(
@@ -136,17 +142,17 @@ const archiveGroups = new Map(
               {getTranslation(currentLang, 'home.os_docs_link')}
             </a>
             <div class="archive-options">
-              <div class="archive-options-action">
+              <div class="archive-options-action" data-release-file={osArtifact?.file ?? 'IPO_OS.bin'}>
                 {osArtifact && (
-                  <div class="archive-options-meta" title={`SHA256: ${osArtifact.sha256}`}>
-                    <span class="meta-size">💾 {osArtifact.size_formatted}</span>
-                    <span class="meta-hash" tabindex="0" title={`SHA256: ${osArtifact.sha256}`}>
-                      <span class="meta-hash-short">SHA256: {osArtifact.sha256.slice(0, 12)}...</span>
-                      <span class="meta-hash-full">{osArtifact.sha256}</span>
+                  <div class="archive-options-meta" data-release-meta title={osArtifact.sha256 ? `SHA256: ${osArtifact.sha256}` : 'SHA256: —'}>
+                    <span class="meta-size" data-release-size>💾 {osArtifact.size_formatted}</span>
+                    <span class="meta-hash" tabindex="0" title={osArtifact.sha256 ? `SHA256: ${osArtifact.sha256}` : 'SHA256: —'}>
+                      <span class="meta-hash-short">{osArtifact.sha256 ? `SHA256: ${osArtifact.sha256.slice(0, 12)}...` : 'SHA256: —'}</span>
+                      <span class="meta-hash-full">{osArtifact.sha256 || '—'}</span>
                     </span>
                   </div>
                 )}
-                <a href={`${cleanBase}downloads/IPO_OS.bin`} download="IPO_OS.bin" class="archive-options-download btn-download-primary" title={getTranslation(currentLang, 'interface.download_image')}>
+                <a href={osArtifact ? getArtifactDownloadUrl(osArtifact) : `${downloadsBase}IPO_OS.bin`} rel="noopener" data-release-link class="archive-options-download btn-download-primary" title={getTranslation(currentLang, 'interface.download_image')}>
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
                     <polyline points="7 10 12 15 17 10"></polyline>
@@ -177,6 +183,7 @@ const archiveGroups = new Map(
               artifacts={archiveGroups.get('ipo-boot-firmware') ?? []}
               lang={currentLang}
               downloadsBase={downloadsBase}
+              kitBase={kitBase}
               actionText={getTranslation(currentLang, 'downloads.download_btn')}
             />
           </div>
@@ -197,17 +204,17 @@ const archiveGroups = new Map(
               {getTranslation(currentLang, 'home.bios_docs_link')}
             </a>
             <div class="archive-options">
-              <div class="archive-options-action">
+              <div class="archive-options-action" data-release-file={fwArtifact?.file ?? 'bios.bin'}>
                 {fwArtifact && (
-                  <div class="archive-options-meta" title={`SHA256: ${fwArtifact.sha256}`}>
-                    <span class="meta-size">💾 {fwArtifact.size_formatted}</span>
-                    <span class="meta-hash" tabindex="0" title={`SHA256: ${fwArtifact.sha256}`}>
-                      <span class="meta-hash-short">SHA256: {fwArtifact.sha256.slice(0, 12)}...</span>
-                      <span class="meta-hash-full">{fwArtifact.sha256}</span>
+                  <div class="archive-options-meta" data-release-meta title={fwArtifact.sha256 ? `SHA256: ${fwArtifact.sha256}` : 'SHA256: —'}>
+                    <span class="meta-size" data-release-size>💾 {fwArtifact.size_formatted}</span>
+                    <span class="meta-hash" tabindex="0" title={fwArtifact.sha256 ? `SHA256: ${fwArtifact.sha256}` : 'SHA256: —'}>
+                      <span class="meta-hash-short">{fwArtifact.sha256 ? `SHA256: ${fwArtifact.sha256.slice(0, 12)}...` : 'SHA256: —'}</span>
+                      <span class="meta-hash-full">{fwArtifact.sha256 || '—'}</span>
                     </span>
                   </div>
                 )}
-                <a href={`${downloadsBase}bios.bin`} download="bios.bin" class="archive-options-download btn-download-primary">
+                <a href={fwArtifact ? getArtifactDownloadUrl(fwArtifact) : `${downloadsBase}bios.bin`} rel="noopener" data-release-link class="archive-options-download btn-download-primary">
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
                     <polyline points="7 10 12 15 17 10"></polyline>
@@ -238,6 +245,7 @@ const archiveGroups = new Map(
               artifacts={archiveGroups.get('ipo-applications') ?? []}
               lang={currentLang}
               downloadsBase={downloadsBase}
+              kitBase={kitBase}
               actionText={getTranslation(currentLang, 'downloads.download_btn')}
             />
           </div>

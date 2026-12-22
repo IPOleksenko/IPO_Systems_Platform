@@ -354,11 +354,12 @@ curl http://192.168.7.2:8000/
   'qemu-full-stack-run': {
     id: 'qemu-full-stack-run',
     lang: 'bash',
-    title: 'Running Complete Vertical Stack in QEMU',
-    code: `# Execute unified Boot Firmware + BIOS + IPO_OS disk (default x86_64 SMP + VirGL + Audio):
+    title: 'Running in QEMU',
+    code: `# Boot IPO_Boot_Firmware, IPO_BIOS, and IPO_OS as separate files:
 qemu-system-x86_64 \\
-    -M pc -cpu qemu64,+rdrand -smp 4 -m 2048 \  # (Makefile MEM auto-sizes up to 8192 MiB)\
+    -M pc -cpu qemu64,+rdrand -smp 4 -m 2048 \\
     -bios ../IPO_Boot_Firmware/build/boot_firmware.bin \\
+    -device loader,file=../IPO_BIOS/build/.bin/bios.bin,addr=0xFFFF0000,force-raw=on \\
     -drive format=raw,file=build/disks/disk.img,if=ide,index=0 \\
     -device virtio-vga-gl -display gtk,gl=on \\
     -device rtl8139,netdev=net0 \\
@@ -381,10 +382,10 @@ flashrom -p ch341a_spi -r backup2.bin
 # 3. Verify identical checksums before proceeding
 cmp backup1.bin backup2.bin || echo "CRITICAL: Clamp contact unstable! Re-attach clip!"
 
-# 4. Build unified ROM image (default 4MiB IEC suffix, with XIP romstage & bios)
-make BIOS=../IPO_BIOS/build/bios.bin FLASH_SIZE=4MiB
+# 4. Build IPO_Boot_Firmware image
+make FLASH_SIZE=4MiB EMPTY_SLOT=1
 
-# 5. Flash physical chip with verification
+# 5. Flash IPO_Boot_Firmware with verification
 flashrom -p ch341a_spi -w build/boot_firmware.bin
 `
   },

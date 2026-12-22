@@ -57,7 +57,7 @@ index 828797f1..14a614ad 100644
  };
  
 diff --git a/src/cpu.js b/src/cpu.js
-index 61cec324..424c27a5 100644
+index 61cec324..7d1e1307 100644
 --- a/src/cpu.js
 +++ b/src/cpu.js
 @@ -162,11 +162,12 @@ export function CPU(bus, wm, stop_idling)
@@ -132,29 +132,34 @@ index 61cec324..424c27a5 100644
  
      if(vga_bios)
      {
-@@ -1749,18 +1767,38 @@ CPU.prototype.load_bios = function()
+@@ -1749,18 +1767,45 @@ CPU.prototype.load_bios = function()
          dbg_log("Warning: No VGA BIOS");
      }
  
 -    // seabios expects the bios to be mapped to 0xFFF00000 also
 -    this.io.mmap_register(0xFFF00000, 0x100000,
 -        function(addr)
--        {
--            addr &= 0xFFFFF;
--            return this.mem8[addr];
--        }.bind(this),
--        function(addr, value)
--        {
--            addr &= 0xFFFFF;
--            this.mem8[addr] = value;
--        }.bind(this));
 +    if(boot_firmware)
 +    {
 +        dbg_assert(boot_firmware instanceof ArrayBuffer && boot_firmware.byteLength === 0x100000,
 +            "Expected a complete 1 MB IPO_Boot_Firmware image");
 +
 +        var boot_firmware8 = new Uint8Array(boot_firmware);
-+        this.write_blob(boot_firmware8.subarray(0xFE000), 0xFE000);
++        if(bios)
+         {
+-            addr &= 0xFFFFF;
+-            return this.mem8[addr];
+-        }.bind(this),
+-        function(addr, value)
++            this.write_blob(boot_firmware8.subarray(0xFE000), 0xFE000);
++        }
++        else
+         {
+-            addr &= 0xFFFFF;
+-            this.mem8[addr] = value;
+-        }.bind(this));
++            this.write_blob(boot_firmware8.subarray(0xF0000), 0xF0000);
++        }
 +        this.io.mmap_register(0xFFF00000, 0x100000,
 +            function(addr)
 +            {
@@ -578,3 +583,16 @@ index 574a78ac..8d4cde1c 100644
          return;
      }
  
+diff --git a/src/vga.js b/src/vga.js
+index 9b90f645..f0acf68c 100644
+--- a/src/vga.js
++++ b/src/vga.js
+@@ -298,7 +298,7 @@ export function VGAScreen(cpu, bus, screen, vga_memory_size)
+ 
+     this.max_scan_line = 0;
+ 
+-    this.miscellaneous_output_register = 0xff;
++    this.miscellaneous_output_register = 0x67;
+     this.port_3DA_value = 0xFF;
+ 
+     this.font_page_ab_enabled = false;

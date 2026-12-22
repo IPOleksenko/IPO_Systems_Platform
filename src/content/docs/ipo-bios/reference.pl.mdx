@@ -1,14 +1,14 @@
 ---
-title: "Contract 3, EBDA & POST Codes"
-description: "Specification of Contract 3 MBR OS handover, EBDA data layout, and diagnostic POST codes for IPO_BIOS."
+title: "MBR Handover, EBDA & POST Codes"
+description: "Specification of MBR handover MBR OS handover, EBDA data layout, and diagnostic POST codes for IPO_BIOS."
 ---
 
 import SharedStruct from '../../../components/SharedStruct.astro';
 import Callout from '../../../components/Callout.astro';
 
-# Contract 3, EBDA & POST Codes
+# MBR Handover, EBDA & POST Codes
 
-This reference documents the diagnostic POST progress codes of **IPO_BIOS** and the formal OS bootloader handover contract (**Contract 3**).
+This reference documents the diagnostic POST progress codes of **IPO_BIOS** and the formal OS bootloader handover interface (**MBR Handover**).
 
 ---
 
@@ -20,9 +20,9 @@ IPO_BIOS writes status progress codes to I/O port `0x80` throughout its executio
 
 ---
 
-## 🤝 Contract 3 Specification (BIOS $\to$ OS Bootloader Handover)
+## 🤝 MBR Handover Specification (BIOS $\to$ OS Bootloader Handover)
 
-Contract 3 represents the classic, universally recognized PC BIOS MBR boot handover interface.
+MBR handover represents the classic, universally recognized PC BIOS MBR boot handover interface.
 
 ### 1. Boot Sector Loading
 - **Memory Destination:** Exactly physical address `0x0000:7C00` (512 bytes).

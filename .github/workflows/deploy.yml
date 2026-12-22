@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
   pages: write
   id-token: write
 
@@ -66,8 +66,19 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-ipo-cache-
 
+      - name: Build Platform Artifacts
+        run: npm run build:artifacts
+
+      - name: Publish Latest GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/publish-release.py
+
+      - name: Prepare Browser Emulator Runtime
+        run: npm run build:emulator
+
       - name: Build Astro Site & Search Index
-        run: npm run build
+        run: npm run build:site
         env:
           BASE_URL: '/${{ github.event.repository.name }}/'
 

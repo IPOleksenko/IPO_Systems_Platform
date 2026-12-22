@@ -36,12 +36,12 @@ make all
 ```
 
 This compiles:
-- `src/entry.asm` (Contract 2 entrypoint at `0xF000:000C`)
+- `src/entry.asm` (BIOS handover entrypoint at `0xF000:000C`)
 - `src/ivt.asm` (Real-mode interrupt vector table handlers)
 - `src/pci_scan.asm`, `src/ahci.asm`, `src/nvme.asm` (Multi-bus storage discovery)
-- `src/chainload.asm` (Sector 0 reading and Contract 3 handover)
+- `src/chainload.asm` (Sector 0 reading and MBR handover handover)
 
-The default `make` target (`all`) assembles the temporary Contract 2 payload at `build/.bin/bios.bin` (~44 KB / 44,059 B) and packages it as `build/bios.bin`. The payload is embedded into an external IPO_Boot_Firmware image only when `ROM_BIN` is set (for example, with `make run BOOT_FIRMWARE=path/to/boot_firmware.bin`); otherwise it is only an intermediate input to the standalone BIOS (`build/bios.bin`) image. The standalone `build/bios.bin` image packages into `256 KiB` (with the 16-bit code under `56 KiB` (currently `44,059` B) and Bank payload max `56 KiB`; or patches the 56 KiB bank in an existing Boot Firmware when `ROM_BIN` is supplied). IPO_BIOS's image size is not configured by IPO_Boot_Firmware's `FLASH_SIZE` option.
+Run `make` to assemble `build/.bin/bios.bin` (~44 KB / 44,059 B) and package `build/bios.bin` (`256 KiB`, `4x 64 KiB` mirrored banks). To run with a separate `IPO_Boot_Firmware` image, pass `BOOT_FIRMWARE=path/to/boot_firmware.bin` to `make run`.
 
 ---
 

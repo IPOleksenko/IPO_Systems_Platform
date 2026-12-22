@@ -49,13 +49,18 @@ npm run build:emulator
 npm run preview
 ```
 
-## 📥 Download Formats
+## 📥 Downloads
 
-The downloads page offers ZIP, TAR.GZ, TAR.BZ2, and TAR.XZ archives from a format
-picker. Prebuilt IPO_Boot_Firmware binaries are available for 128 KiB, 256 KiB,
+Compiled binaries, disk images, and archives (ZIP, TAR.GZ, TAR.BZ2, and TAR.XZ)
+are published to the rolling `latest` GitHub Release in this repository,
+keeping a single latest build and tag. The documentation site links directly to
+those release assets and reads sizes and SHA-256 digests automatically from the
+build manifest and the GitHub Releases API (`SHA256SUMS.txt` is also included).
+
+Prebuilt `IPO_Boot_Firmware` binaries are available for 128 KiB, 256 KiB,
 512 KiB, 1 MiB, 2 MiB, 4 MiB, 8 MiB, and 16 MiB flash sizes, and the
-browser-based custom compiler supports 64 KiB–128 MiB;
-choose the image size and archive format before downloading.
+browser-based custom compiler supports 64 KiB–128 MiB using static kit assets
+in `public/boot-firmware-kit/`.
 
 ---
 

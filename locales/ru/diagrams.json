@@ -5,9 +5,9 @@
     "labels": {
       "hardware": "Аппаратная платформа (CPU x86-64/x86, RAM, чипсет, PCI, накопители)",
       "boot_firmware": "IPO_Boot_Firmware (Bootblock 0xFE000 / F000:E000, 32 КиБ CAR, XIP romstage, PAM)",
-      "contract_2": "Контракт 2 (CS:IP 0xF000:000C, 56 КиБ Shadow RAM + буфер 0x2000:0000)",
+      "contract_2": "Boot Firmware → BIOS (CS:IP 0xF000:000C, 56 КиБ Shadow RAM + буфер 0x2000:0000)",
       "bios": "IPO_BIOS (Динамический AP SMP, IVT, ACPI, PCI 0..255, шины хранения)",
-      "contract_3": "Контракт 3 (CS:IP 0x0000:7C00, DL=ID загрузочного диска)",
+      "contract_3": "BIOS → MBR (CS:IP 0x0000:7C00, DL=ID загрузочного диска)",
       "kernel": "Ядро IPO_OS (Long Mode + 32-bit fallback, SMP, VFS/IPO_FS, VirGL/HDR)",
       "syscall_gate": "Шлюз системных вызовов (int 0x80, 334 вызовов ОС и сети)",
       "userland": "Пользователи (0x800000 ELF, кучи 0x10000000+, /drivers/*, WM)"
@@ -152,9 +152,9 @@
     "labels": {
       "hardware": "Аппаратная платформа (CPU x86-64/x86, RAM, чипсет, PCI, накопители)",
       "boot_firmware": "IPO_Boot_Firmware (Bootblock 0xFE000 / F000:E000, 32 КиБ CAR, XIP romstage, PAM)",
-      "contract_2": "Контракт 2 (CS:IP 0xF000:000C, 56 КиБ Shadow RAM + буфер 0x2000:0000)",
+      "contract_2": "Boot Firmware → BIOS (CS:IP 0xF000:000C, 56 КиБ Shadow RAM + буфер 0x2000:0000)",
       "bios": "IPO_BIOS (Динамический AP SMP, IVT, ACPI, PCI 0..255, шины хранения)",
-      "contract_3": "Контракт 3 (CS:IP 0x0000:7C00, DL=ID загрузочного диска)",
+      "contract_3": "BIOS → MBR (CS:IP 0x0000:7C00, DL=ID загрузочного диска)",
       "kernel": "Ядро IPO_OS (Long Mode + 32-bit fallback, SMP, VFS/IPO_FS, VirGL/HDR)",
       "syscall_gate": "Шлюз системных вызовов (int 0x80, 334 вызовов ОС и сети)",
       "userland": "Пользователи (0x800000 ELF, кучи 0x10000000+, /drivers/*, WM)"

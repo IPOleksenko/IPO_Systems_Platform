@@ -629,7 +629,7 @@ if (root) {
         v86Options.vga_bios = { url: `${base}emulator/vgabios.bin` };
         log('Loaded IPO_BIOS ROM image (256 KiB).');
       } else if (layers.bootFirmware && !layers.bios) {
-        log('IPO_BIOS disabled: BIOS bank left blank (0xFF); no fallback BIOS loaded.');
+        log('IPO_BIOS disabled: running IPO_Boot_Firmware without IPO_BIOS.');
       } else if (!layers.bootFirmware && !layers.bios && layers.os && assetCache.fallbackBios) {
         v86Options.bios = { buffer: assetCache.fallbackBios.slice().buffer };
         v86Options.vga_bios = { url: `${base}emulator/vgabios.bin` };

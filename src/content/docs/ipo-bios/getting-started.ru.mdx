@@ -36,12 +36,12 @@ make all
 ```
 
 Компилируются следующие модули:
-- `src/entry.asm` (точка входа по Контракту 2 по адресу `0xF000:000C`)
+- `src/entry.asm` (точка входа при передаче управления BIOS по адресу `0xF000:000C`)
 - `src/ivt.asm` (обработчики таблицы векторов прерываний реального режима)
 - `src/pci_scan.asm`, `src/ahci.asm`, `src/nvme.asm` (многошинный поиск накопителей)
-- `src/chainload.asm` (чтение сектора 0 и передача управления по Контракту 3)
+- `src/chainload.asm` (чтение сектора 0 и передача управления при передаче управления MBR)
 
-Цель `make` по умолчанию (`all`) создает временный payload Contract 2 размером ~44 КБ / 44 059 Б в `build/.bin/bios.bin` и упаковывает его в `build/bios.bin`. Payload встраивается во внешний образ IPO_Boot_Firmware только если задан `ROM_BIN` (например, через `make run BOOT_FIRMWARE=path/to/boot_firmware.bin`); иначе он служит только промежуточным входным файлом для самостоятельного образа BIOS. Размер самостоятельного образа — 256 КБ, а упакованный образ сохраняет размер переданного Boot Firmware. Размер образа IPO_BIOS не задается параметром `FLASH_SIZE` из IPO_Boot_Firmware.
+Команда `make` собирает `build/.bin/bios.bin` (~44 КБ / 44 059 Б) и упаковывает `build/bios.bin` (`256 KiB`, `4x 64 KiB` зеркалируемых банка). Для запуска с отдельным образом `IPO_Boot_Firmware` передайте `BOOT_FIRMWARE=path/to/boot_firmware.bin` в `make run`.
 
 ---
 

@@ -45,7 +45,7 @@ With an operational stack in CAR, IPO_Boot_Firmware reports the CPU identity, di
 
 ---
 
-## 🛡️ Phase 3: PAM Shadowing & Contract 2 Handover
+## 🛡️ Phase 3: PAM Shadowing & BIOS Handover
 
 After DRAM initialization:
 
@@ -57,5 +57,5 @@ After DRAM initialization:
 5. **Configure PAM for read-only shadow access:** Set `WE = 0` and `RE = 1`; the current code does not read back the register to verify this state.
 6. **Handover Jump:** Validate header magic `'IPO_BIOS'` (`12-byte `"IPO_BIOS"` (`0x5F4F5049` `"IPO_"` prefix)`) at `0xF000:0000` and execute far jump to entry point:
 ```asm
-jmp 0xF000:000C       ; Enter IPO_BIOS (Contract 2)
+jmp 0xF000:000C       ; Enter IPO_BIOS (BIOS handover)
 ```

@@ -1,56 +1,46 @@
 ---
-title: "Requisitos de hardware Matrix"
-description: "Minimum, recommended, and tested hardware configurations for running IPO_OS."
+title: "Matriz de requisitos de hardware"
+description: "Requisitos mínimos y recomendados de hardware real de PC para ejecutar IPO_OS, IPO_BIOS, IPO_Boot_Firmware e IPO_OS_Software."
 ---
 
-# Requisitos de hardware Matrix
+# Matriz de requisitos de hardware
 
-IPO_OS runs both on bare-metal physical hardware and in virtualization environments. The system requires standard PC-AT compatible components adhering to late-1990s through late-2000s architectural conventions.
-
----
-
-## 📊 Requirements Specifications
-
-| Subsystem | Minimum Specification | Recommended Specification | Virtual Machine Emulation |
-| :--- | :--- | :--- | :--- |
-| **Processor (CPU)** | Intel Pentium II / III or AMD K6-2 (300 MHz) | Intel Core 2 Duo / Quad (LGA 775) or Pentium 4 (1.8+ GHz) | QEMU `-cpu pentium3` or `-cpu qemu32` |
-| **System Memory (RAM)** | 32 MB Conventional SDRAM | 128 MB — 512 MB DDR / DDR2 / DDR3 | QEMU `-m 2048` (2 GB tested baseline) |
-| **Chipset / Host Bridge** | Intel i440FX + PIIX3/PIIX4 | Intel Q35 + ICH9 | QEMU `-machine pc` (i440FX default) or `-machine q35` |
-| **Storage Controller** | Legacy IDE / PATA Controller (Ports `0x1F0`–`0x1F7`) | Primary Master IDE or SATA running in IDE/Legacy Compatibility Mode | QEMU `-drive format=raw,if=ide,index=0` |
-| **Video Subsystem** | Standard VGA Adapter (Mode 03h, 80x25 16-color text) | VBE 2.0 / 3.0 / Bochs VBE Display Adapter (BGA) | QEMU `-vga std` |
-| **Network Interface** | None (Networking disabled) | Realtek RTL8139 PCI Fast Ethernet (10/100 Mbps) | QEMU `-device rtl8139,netdev=net0` |
-| **Audio Subsystem** | Standard PC Speaker | Creative Sound Blaster 16 (ISA/PCI emulation) | QEMU `-device sb16` |
-| **Input Devices** | Standard PS/2 Keyboard (8042 controller) | PS/2 Keyboard + 3-Button PS/2 Mouse | QEMU standard PS/2 controllers |
-
-IPO_Boot_Firmware reads and reports the host-bridge IDs at PCI bus 0, device 0, function 0; it does not use a hardcoded chipset whitelist to validate support. The i440FX and Q35 entries above are platform examples, not an exhaustive compatibility guarantee.
+**IPO_OS** se ejecuta en computadoras reales compatibles con x86 y x86-64 PC. Al arrancar, el kernel detecta automáticamente las capacidades del procesador y selecciona **x86-64 Long Mode de 64 bits** (paginación PML4 de 4 niveles o LA57 de 5 niveles) cuando el procesador lo soporta, o **Protected Paged Mode de 32 bits** en procesadores más antiguos (incluidas CPUs sin PSE ni TSC).
 
 ---
 
-## ⚡ Verified Hardware Platforms
+## 📊 Requisitos mínimos y recomendados del PC
 
-### Physical Systems Tested:
-1. **Intel Core 2 Duo E8400 (LGA 775) / Intel Q35 Motherboard:**
-   - 2 GB DDR2 RAM
-   - SATA HDD configured in BIOS IDE Legacy mode
-   - Onboard Realtek RTL8139 PCI card
-2. **Intel Pentium III Katmai (Slot 1) / i440BX Motherboard:**
-   - 256 MB PC100 SDRAM
-   - Primary 40-pin IDE ribbon cable with 4 GB Seagate HDD
-   - Sound Blaster 16 ISA audio card
-
-### Virtual Machine Environments Tested:
-- **QEMU:** `qemu-system-x86_64` (Primary development and automated testing platform).
-- **Bochs:** Highly accurate x86 CPU emulator with port logging.
-- **VirtualBox:** Standard PC configuration with IDE storage controller and Intel/Realtek NIC.
+| Subsistema | Mínimo | Recomendado |
+| :--- | :--- | :--- |
+| **Procesador (CPU)** | **Intel 80386 (`i386`)** — kernel del SO, `IPO_BIOS` e `IPO_Boot_Firmware` (`-march=i386`, sin MMX/SSE/TSC/PSE)<br/>**Intel 80486 (`i486`)** — aplicaciones estándar, bibliotecas y módulos `.kmd` de `IPO_OS_Software` (`-march=i486`)<br/>**Pentium 4 (SSE2)** — aplicaciones 3D/color con `gfx3d`/`color` | **CPU x86-64** (Intel Core 2 Duo / Core i3–i9 / Xeon, AMD Athlon 64 / Ryzen / EPYC) para Long Mode, SMP y aplicaciones POSIX/ELF64 de 64 bits |
+| **Memoria del sistema (RAM)** | **32 MB** (el kernel dimensiona dinámicamente el heap y el pool de páginas desde el mapa de memoria) | **512 MB – 4 GB+** DDR / DDR2 / DDR3 / DDR4 / DDR5 (soporte para `>4 GB` RAM mediante E820 highmem) |
+| **Chipset / Placa base** | Placa base compatible con PC-AT y Legacy BIOS / CSM (ISA o PCI)<br/>Para grabación directa SPI de `IPO_Boot_Firmware`: **Intel `i440FX` / `i440BX`** o **`Q35` / `ICH9`** | Cualquier PC x86/x86-64 con arranque Legacy BIOS / CSM habilitado (o **`i440FX` / `Q35`** para experimentos de flash en el vector de reset) |
+| **Controlador de almacenamiento** | ATA / IDE PATA (`0x1F0` / `0x170`, PIO o BM-DMA) | AHCI SATA (`512B` / `512e`), NVMe (`512B` / `4Kn`), almacenamiento masivo USB (UHCI / OHCI / EHCI / xHCI, incl. `4Kn`) o VirtIO-Blk (PCI / MMIO) |
+| **Adaptador de video** | VGA ISA heredado (puerto `0x03CC`, Modo `03h` texto 80×25) | Framebuffer lineal VBE 2.0 / 3.0 (o Cirrus / QXL / VMware SVGA / VirtIO-GPU 2D y VirGL 3D en entornos virtualizados) |
+| **Tarjeta de red (NIC)** | No requerida (opcional) | Realtek RTL8139, Intel PRO/1000 (E1000) o VirtIO-Net (mediante `/kmods/rtl8139`, IPv4/IPv6) |
+| **Dispositivo de audio** | Altavoz del PC (PWM del canal 2 del PIT) | Intel HDA, Intel AC97, Ensoniq AudioPCI (ES1370), Sound Blaster 16 o VirtIO-Sound *(sin límite artificial de Hz en flujos de software; los backends de hardware usan las frecuencias PCM del códec)* |
+| **Dispositivos de entrada** | Teclado PS/2 (`8042`) | Teclado y ratón PS/2 o USB HID (UHCI / OHCI / EHCI / xHCI, incl. hubs) |
 
 ---
 
-## 💻 Requisitos mínimos para PC reales (por componente)
+## 💻 Desglose mínimo de CPU (por componente)
 
-- **Kernel y arranque (`IPO_Boot_Firmware` + `IPO_BIOS` + `IPO_OS`):** **Intel 80386 (`i386`)** (`-march=i386`, sin MMX/SSE/TSC/PSE).
-- **Programas estándar y módulos `.kmd` (`IPO_OS_Software`):** **Intel 80486 (`i486`)** (`-march=i486`).
-- **Bibliotecas 3D / color (`gfx3d` / `color`):** **Pentium 4 (SSE2)**.
-- **Long Mode de 64 bits, LA57 y POSIX64/ELF64:** **procesador x86-64**.
-- **Memoria:** desde **32 MB** (asignación dinámica desde el mapa de memoria), recomendado **512 MB – 4 GB+**.
-- **Placas base:** Para grabar `IPO_Boot_Firmware` directamente en SPI se recomiendan **Intel `i440FX` / `i440BX`** o **`Q35` / `ICH9`**. En placas físicas modernas Intel (Boot Guard / FSP) y AMD Zen (PSP), las ROMs SPI sin firmar están bloqueadas; `IPO_OS` arranca allí mediante BIOS de fábrica / Legacy CSM.
-- **Almacenamiento y audio:** ATA/IDE, AHCI SATA (`512B`/`512e`), NVMe (`512B`/`4Kn`), USB (UHCI/OHCI/EHCI/xHCI, incl. `4Kn`), VirtIO-Blk (PCI/MMIO); Audio: Intel HDA, AC97, ES1370, SB16, VirtIO-Sound, PC Speaker (sin límite artificial de Hz en flujos de software).
+Debido a que las distintas capas de la plataforma se compilan con diferentes conjuntos de instrucciones base, la CPU mínima exacta depende de lo que ejecutes:
+
+1. **Solo kernel y pila de arranque (`IPO_Boot_Firmware` + `IPO_BIOS` + `IPO_OS`):** **Intel 80386 (`i386`)**
+   - Compilado con `-m32 -march=i386 -mno-sse -mno-mmx`.
+   - Operaciones atómicas seleccionadas en tiempo de ejecución, manejo opcional de PSE/CPUID y temporizador PIT-0 de respaldo sin TSC.
+2. **Software de usuario estándar y módulos del kernel (`IPO_OS_Software`):** **Intel 80486 (`i486`)**
+   - Las aplicaciones, `libc`/`libm`/`libstdc++` y los módulos `.kmd` se compilan con `-m32 -march=i486 -mno-sse -mno-mmx`.
+3. **Aplicaciones de renderizado 3D y color HDR:** **Pentium 4 / CPU con SSE2**
+   - Los módulos `gfx3d` y `color` se compilan con `-march=pentium4 -msse2`.
+4. **Long Mode de 64 bits, LA57 y aplicaciones POSIX64 / ELF64:** **CPU x86-64** (con LA57 cuando el procesador lo soporta).
+
+---
+
+## 🧩 Notas prácticas para PC reales
+
+- **Grabación directa SPI de `IPO_Boot_Firmware`:** requiere una placa base PC-AT sin verificación criptográfica de firmware (por ejemplo **Intel `i440FX` / `i440BX`** o **`Q35` / `ICH9`** con memoria flash en zócalo o accesible por pinza). Las placas físicas modernas Intel (Boot Guard / FSP) y AMD Zen (PSP) ejecutan firmware del fabricante antes del vector de reset x86 y bloquean ROMs SPI sin firmar.
+- **Arranque de `IPO_OS` mediante BIOS de fábrica / Legacy CSM:** funciona tanto en PCs clásicos (`i386`/`i486`, Pentium, Pentium II–4, K6-2, Athlon) como en PCs x86-64 modernos que ofrecen Legacy BIOS / CSM y controladores compatibles.
+- **Modo de almacenamiento:** usa **AHCI**, **IDE / Legacy**, **NVMe** o **arranque USB**; los modos propietarios `RAID` no son compatibles.

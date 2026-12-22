@@ -1,13 +1,13 @@
 ---
-title: "Bootloader Handover Contract"
+title: "Bootloader Handover"
 description: "CPU hardware state at kernel entry, direct RAM handover via E820 (0x6000/0x8FE0), and the entry32.asm entrypoint."
 ---
 
 import SharedCode from '../../../../components/SharedCode.astro';
 
-# Bootloader Handover Contract
+# Bootloader Handover
 
-When the primary MBR bootloader (`src/boot/boot.asm`) hands over control to the IPO_OS kernel entrypoint (`_start` in `src/kernel/linker.ld / _start`), the CPU and memory state strictly conform to the following hardware contract.
+When the primary MBR bootloader (`src/boot/boot.asm`) hands over control to the IPO_OS kernel entrypoint (`_start` in `src/kernel/linker.ld / _start`), the CPU and memory state strictly conform to the following hardware specification.
 
 ---
 
