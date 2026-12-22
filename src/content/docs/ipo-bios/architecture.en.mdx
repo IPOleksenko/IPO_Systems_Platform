@@ -50,22 +50,27 @@ Reserved 1 KB memory segment containing:
 
 ## 🔍 Multi-Bus Storage Discovery (`src/pci_scan.asm`)
 
-Written 100% in NASM assembly, IPO_BIOS scans PCI buses 0..7 via I/O ports `0x0CF8` (Address) and `0x0CFC` (Data):
+Written 100% in NASM assembly, IPO_BIOS performs recursive PCI-to-PCI bridge enumeration across **up to 256 PCI buses** (pre-probing root buses `1..255` into `EBDA_PCI_ROOT_MAP_OFF`) via I/O ports `0x0CF8` (Address) and `0x0CFC` (Data):
 
 ```asm
 pci_scan_devices:
-    ; Scans PCI buses 0..7 for boot-critical hardware
+    ; Scans PCI buses recursively up to 256 buses, slots 0..31 (multi-function aware)
     ; Stores discovered hardware flags into Scratch RAM (0x0000:0x0540..0x056F)
     mov     byte [es:SCRATCH_AHCI_FOUND], 0
     mov     byte [es:SCRATCH_USB_FOUND], 0
     mov     byte [es:SCRATCH_VGA_FOUND], 0
 ```
 
-### Probed Storage Subsystems:
+### Probed Storage & Video Subsystems:
 1. **ATA IDE:** Legacy parallel ATA controllers at primary ports `0x1F0` and secondary `0x170`.
-2. **AHCI SATA:** Serial ATA controllers (`pci_class == 0x01:0x06`) configured with ABAR registers.
-3. **NVMe Express:** PCIe Non-Volatile Memory controllers (`pci_class == 0x01:0x08`) initialized with Admin Submission/Completion queues.
-4. **USB mass storage:** Supports USB mass storage over both **EHCI (USB 2.0)** Bulk-Only Transport and **xHCI (USB 3.0)** (`src/usb_xhci.asm`, integrated via `entry.asm` and `int13.asm`).
+2. **AHCI SATA:** Serial ATA controllers (`pci_class == 0x01:0x06`) configured with ABAR registers (`512B`/`512e`).
+3. **NVMe Express:** PCIe Non-Volatile Memory controllers (`pci_class == 0x01:0x08`) initialized with Admin Submission/Completion queues (`512B`/`4Kn`).
+4. **USB Mass Storage (BOT):** Full coverage across **UHCI (USB 1.1, `src/usb_uhci.asm`)**, **OHCI (USB 1.1, `src/usb_ohci.asm`)**, **EHCI (USB 2.0, `src/usb_ehci.asm`)**, and **xHCI (USB 3.0, `src/usb_xhci.asm`, incl. NEC `uPD720201`/`uPD720202` and `4Kn`)**.
+5. **VirtIO-Blk PCI (`src/virtio_blk.asm`):** Supports VirtIO 1.0 modern (`1AF4:1042` / transitional `1AF4:1001` PCI caps) and legacy I/O BAR0 (`1AF4:1001`) with `512`/`1024`/`2048`/`4096`-byte logical sectors.
+6. **VirtIO-MMIO Block (`src/virtio_mmio.asm`):** Scans `0xFEB00000` (32 slots, stride `0x200`) for legacy v1 and modern v2 block transports.
+7. **Legacy ISA VGA Fallback (`src/entry.asm`):** When no PCI display controller is found (`SCRATCH_VGA_FOUND == 0`), probes legacy VGA port `0x03CC != 0xFF` and invokes native `INT 10h AX=0003h` (fixing blank display on PCI-free `isapc` platforms).
+
+Current compiled payload (`build/.bin/bios.bin`) is **`44,059` bytes** (~43 KiB), fitting inside the 56 KiB BIOS bank (`0xF0000..0xFDFFF`) and packaged as a `256 KiB` ROM (`4×64 KiB` banks, checksum `0x8B`).
 
 Discovered drives are dynamically registered via `INT 13h` starting from `0x80` up to the 8-bit `DL` architectural limit (128 drives), using 8086-compatible `in`/`stosw`/`loop` PIO transfers.
 

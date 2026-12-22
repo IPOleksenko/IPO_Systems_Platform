@@ -42,3 +42,15 @@ IPO_Boot_Firmware reads and reports the host-bridge IDs at PCI bus 0, device 0, 
 - **QEMU:** `qemu-system-x86_64` (Primary development and automated testing platform).
 - **Bochs:** Highly accurate x86 CPU emulator with port logging.
 - **VirtualBox:** Standard PC configuration with IDE storage controller and Intel/Realtek NIC.
+
+---
+
+## 💻 实体 PC 最低配置要求（按组件）
+
+- **内核与引导栈 (`IPO_Boot_Firmware` + `IPO_BIOS` + `IPO_OS`)：** **Intel 80386 (`i386`)**（`-march=i386`，不要求 MMX/SSE/TSC/PSE）。
+- **标准应用与 `.kmd` 模块 (`IPO_OS_Software`)：** **Intel 80486 (`i486`)**（`-march=i486`）。
+- **3D / 色彩库 (`gfx3d` / `color`)：** **Pentium 4 (SSE2)**。
+- **64 位 Long Mode、LA57 与 POSIX64/ELF64：** **x86-64 处理器**。
+- **内存：** **32 MB** 起（根据硬件内存图动态分配），推荐 **512 MB – 4 GB+**。
+- **主板：** 直接向 SPI 芯片刷写 `IPO_Boot_Firmware` 适用于 **Intel `i440FX` / `i440BX`** 或 **`Q35` / `ICH9`** 主板。现代物理 Intel (Boot Guard / FSP) 和 AMD Zen (PSP) 主板会阻止未签名 SPI ROM；这些电脑上通过出厂 BIOS / Legacy CSM 启动 `IPO_OS`。
+- **存储与音频：** ATA/IDE、AHCI SATA (`512B`/`512e`)、NVMe (`512B`/`4Kn`)、USB (UHCI/OHCI/EHCI/xHCI，含 `4Kn`)、VirtIO-Blk (PCI/MMIO)；音频：Intel HDA、AC97、ES1370、SB16、VirtIO-Sound、PC Speaker（软件流无人工 Hz 上限）。

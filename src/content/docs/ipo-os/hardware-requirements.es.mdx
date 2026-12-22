@@ -42,3 +42,15 @@ IPO_Boot_Firmware reads and reports the host-bridge IDs at PCI bus 0, device 0, 
 - **QEMU:** `qemu-system-x86_64` (Primary development and automated testing platform).
 - **Bochs:** Highly accurate x86 CPU emulator with port logging.
 - **VirtualBox:** Standard PC configuration with IDE storage controller and Intel/Realtek NIC.
+
+---
+
+## 💻 Requisitos mínimos para PC reales (por componente)
+
+- **Kernel y arranque (`IPO_Boot_Firmware` + `IPO_BIOS` + `IPO_OS`):** **Intel 80386 (`i386`)** (`-march=i386`, sin MMX/SSE/TSC/PSE).
+- **Programas estándar y módulos `.kmd` (`IPO_OS_Software`):** **Intel 80486 (`i486`)** (`-march=i486`).
+- **Bibliotecas 3D / color (`gfx3d` / `color`):** **Pentium 4 (SSE2)**.
+- **Long Mode de 64 bits, LA57 y POSIX64/ELF64:** **procesador x86-64**.
+- **Memoria:** desde **32 MB** (asignación dinámica desde el mapa de memoria), recomendado **512 MB – 4 GB+**.
+- **Placas base:** Para grabar `IPO_Boot_Firmware` directamente en SPI se recomiendan **Intel `i440FX` / `i440BX`** o **`Q35` / `ICH9`**. En placas físicas modernas Intel (Boot Guard / FSP) y AMD Zen (PSP), las ROMs SPI sin firmar están bloqueadas; `IPO_OS` arranca allí mediante BIOS de fábrica / Legacy CSM.
+- **Almacenamiento y audio:** ATA/IDE, AHCI SATA (`512B`/`512e`), NVMe (`512B`/`4Kn`), USB (UHCI/OHCI/EHCI/xHCI, incl. `4Kn`), VirtIO-Blk (PCI/MMIO); Audio: Intel HDA, AC97, ES1370, SB16, VirtIO-Sound, PC Speaker (sin límite artificial de Hz en flujos de software).

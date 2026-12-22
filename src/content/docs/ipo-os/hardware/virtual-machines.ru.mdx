@@ -1,6 +1,6 @@
 ---
 title: "Настройка QEMU, Bochs и VirtualBox"
-description: "Конфигурация, запуск и отладка IPO_OS на основных виртуальных машинах и эмуляторах x86."
+description: "Практическое руководство по запуску IPO_Boot_Firmware, IPO_BIOS и IPO_OS в QEMU, Bochs, VirtualBox и браузерном эмуляторе."
 ---
 
 import SharedCode from '../../../../components/SharedCode.astro';
@@ -8,59 +8,58 @@ import Callout from '../../../../components/Callout.astro';
 
 # Настройка QEMU, Bochs и VirtualBox
 
-Эмуляторы обеспечивают мгновенный цикл разработки и потактовую интроспекцию оборудования без риска повреждения физических компонентов.
+Если под рукой нет отдельного ПК, платформу можно запустить в виртуальной машине или прямо во встроенном браузерном эмуляторе.
 
 ---
 
-## 🚀 Запуск в QEMU (основная платформа разработки)
-
-QEMU (`qemu-system-x86_64`) является эталонным эмулятором, используемым во время активной разработки.
+## 🚀 Запуск в QEMU
 
 ### Полная конфигурация командной строки:
 <SharedCode id="qemu-full-stack-run" />
 
-### Архитектура накопителей в QEMU:
-- **Диск 0 (`build/disks/disk.img`):** содержит MBR-загрузчик и объединённый бинарный образ ядра.
-- **Диск 1 (`build/disks/disk.img`):** Необязательный сырой образ вспомогательного диска размером 512 МБ. При создании он пустой; IPO_OS не устанавливает на него приложения.
-
-### Сетевые конфигурации: TAP против User Mode (NAT)
-- **Режим TAP (`NET_MODE=tap`):** прямой интерфейс 2-го уровня (L2) хоста (`tap0`). Все 65 535 портов напрямую доступны для маршрутизации между хостом (`192.168.7.1`) и гостевой ОС (`192.168.7.2`).
-- **Режим User Mode (`NET_MODE=user`):** стек QEMU SLIRP NAT с пробросом портов (`8080`, `8000`).
+### Поддерживаемые опции устройств в QEMU:
+- **Накопители:** ATA/IDE, AHCI SATA (`512B`/`512e`), NVMe (`512B`/`4Kn`), VirtIO-Blk PCI (`1AF4:1001` legacy/transitional и `1AF4:1042` modern, `4Kn`), VirtIO-MMIO (v1/v2) и USB Mass Storage (UHCI, OHCI, EHCI, xHCI).
+- **Видео:** `-vga std` (Bochs VBE), `-vga cirrus`, `-vga qxl`, `-vga vmware`, `-device virtio-gpu-pci` / `virtio-vga-gl`, legacy ISA VGA (`-M isapc`) и `-vga none` (headless).
+- **Аудио:** `virtio-sound-pci`, `intel-hda` (`hda-micro`), `AC97`, `ES1370`, `sb16` и PC Speaker.
+- **Сеть:** `rtl8139`, `e1000` или `virtio-net-pci` через `/kmods/rtl8139` (`NET_MODE=tap` или SLIRP NAT `NET_MODE=user`).
 
 ---
 
-## 📦 Запуск в эмуляторе Bochs x86 PC
+## 📦 Запуск в Bochs
 
-Bochs предоставляет точную потактовую эмуляцию инструкций и подробный лог обращений к портам ввода-вывода.
-
-### Конфигурационный файл `bochsrc.txt`:
+### Пример `bochsrc.txt`:
 ```ini
-megs: 2048
-romimage: file=/usr/share/bochs/BIOS-bochs-latest
-vgaromimage: file=/usr/share/bochs/VGABIOS-lgpl-latest
+megs: 512
+romimage: file=build/bios.bin
+vgaromimage: file=/path/to/VGABIOS-lgpl-latest
 ata0: enabled=1, ioaddr1=0x1f0, ioaddr2=0x3f0, irq=14
-ata0-master: type=disk, path="build/disks/disk.img", mode=flat, cylinders=1024, heads=16, spt=63
-ata0-slave:  type=disk, path="build/disks/disk.img", mode=flat
+ata0-master: type=disk, path="build/disks/disk.img", mode=flat
 pci: enabled=1, chipset=i440fx
-pnic: enabled=1, mac=52:54:00:12:34:56, ethmod=tuntap, ethdev=tap0
 sb16: enabled=1, midimode=0, wavemode=1, dmatimer=250000
 boot: disk
+com1: enabled=1, mode=file, dev=serial.log
 log: bochsout.txt
 mouse: enabled=1, type=ps2
 ```
 
 ---
 
+## 🌐 Браузерный эмулятор WebAssembly (v86)
+
+Встроенный [Онлайн-эмулятор](/IPO_Systems_Platform/ru/emulator) позволяет запускать платформу прямо в браузере и отключать отдельные компоненты `IPO_*`:
+- Полный стек: `IPO_Boot_Firmware → IPO_BIOS → IPO_OS`
+- `IPO_Boot_Firmware + IPO_BIOS` (без диска и ОС)
+- Только `IPO_Boot_Firmware`
+- `IPO_BIOS + IPO_OS` или только `IPO_BIOS`
+- Только `IPO_OS` (через встроенный Bochs BIOS)
+
+---
+
 ## 🖥️ Запуск в Oracle VirtualBox
 
-1. **Создание виртуальной машины:**
-   - Тип: `Other`, Версия: `Other/Unknown (32-bit)`, Оперативная память: `2048 MB`.
-2. **Контроллер накопителей:**
-   - Добавьте **IDE Controller** (PIIX4).
-   - Сконвертируйте сырой образ диска в формат VDI:
-     ```bash
-     VBoxManage convertfromraw build/disks/disk.img build/IPO_OS.vdi --format VDI
-     ```
-   - Подключите `IPO_OS.vdi` как Primary Master.
-3. **Сетевой адаптер:**
-   - Тип адаптера: **Realtek RTL8139** (`0x10EC:0x8139`), **Intel E1000 / PRO/1000** или **VirtIO-Net** (поддерживаются через `/kmods/rtl8139`). Примечание: AMD PCnet ядром не поддерживается.
+1. **Создание ВМ:** тип `Other`, версия `Other/Unknown (32-bit)` или `(64-bit)`, ОЗУ `512–2048 MB`.
+2. **Контроллер накопителей:** **IDE** (PIIX4), **AHCI** или **NVMe**; конвертация образа:
+   ```bash
+   VBoxManage convertfromraw build/disks/disk.img build/IPO_OS.vdi --format VDI
+   ```
+3. **Сетевой адаптер:** **Realtek RTL8139** (`0x10EC:0x8139`), **Intel E1000 / PRO/1000** или **VirtIO-Net** (через `/kmods/rtl8139`). AMD PCnet не поддерживается.

@@ -55,6 +55,15 @@ const emulatorLabels = {
   screenLabel: getTranslation(currentLang, 'home.emulator_screen_label'),
   sendEnter: getTranslation(currentLang, 'home.emulator_send_enter'),
   vgaBiosLicense: getTranslation(currentLang, 'home.emulator_vga_bios_license'),
+  layersTitle: getTranslation(currentLang, 'home.emulator_layers_title'),
+  layerBootFirmware: getTranslation(currentLang, 'home.emulator_layer_boot_firmware'),
+  layerBios: getTranslation(currentLang, 'home.emulator_layer_bios'),
+  layerOs: getTranslation(currentLang, 'home.emulator_layer_os'),
+  layerErrNeedBios: getTranslation(currentLang, 'home.emulator_layer_err_need_bios'),
+  layerErrEmpty: getTranslation(currentLang, 'home.emulator_layer_err_empty'),
+  layerApplyHint: getTranslation(currentLang, 'home.emulator_layer_apply_hint'),
+  layerRunningStandalone: getTranslation(currentLang, 'home.emulator_layer_running_standalone'),
+  layerFallbackBios: getTranslation(currentLang, 'home.emulator_layer_fallback_bios'),
 };
 ---
 
@@ -74,7 +83,7 @@ const emulatorLabels = {
       <div class="specs-ribbon">
         <div class="spec-item">
           <span class="spec-label">{getTranslation(currentLang, 'home.emulator_spec_bios')}</span>
-          <span class="spec-value">IPO_Boot_Firmware → IPO_BIOS → IPO_OS</span>
+          <span class="spec-value" data-active-chain>IPO_Boot_Firmware → IPO_BIOS → IPO_OS</span>
         </div>
         <div class="spec-item">
           <span class="spec-label">{getTranslation(currentLang, 'home.emulator_spec_cpu_ram')}</span>

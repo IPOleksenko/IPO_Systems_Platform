@@ -41,6 +41,15 @@ interface Props {
     screenLabel: string;
     sendEnter: string;
     vgaBiosLicense: string;
+    layersTitle?: string;
+    layerBootFirmware?: string;
+    layerBios?: string;
+    layerOs?: string;
+    layerErrNeedBios?: string;
+    layerErrEmpty?: string;
+    layerApplyHint?: string;
+    layerRunningStandalone?: string;
+    layerFallbackBios?: string;
   };
 }
 
@@ -61,6 +70,15 @@ const logsLineCount = labels.logsLineCount.replace('{count}', '0');
 const viewSplit = labels.viewSplit ?? getTranslation(lang, 'home.emulator_view_split');
 const viewScreen = labels.viewScreen ?? getTranslation(lang, 'home.emulator_view_screen');
 const viewLogs = labels.viewLogs ?? getTranslation(lang, 'home.emulator_view_logs');
+const layersTitle = labels.layersTitle ?? getTranslation(lang, 'home.emulator_layers_title');
+const layerBootFirmware = labels.layerBootFirmware ?? getTranslation(lang, 'home.emulator_layer_boot_firmware');
+const layerBios = labels.layerBios ?? getTranslation(lang, 'home.emulator_layer_bios');
+const layerOs = labels.layerOs ?? getTranslation(lang, 'home.emulator_layer_os');
+const layerErrNeedBios = labels.layerErrNeedBios ?? getTranslation(lang, 'home.emulator_layer_err_need_bios');
+const layerErrEmpty = labels.layerErrEmpty ?? getTranslation(lang, 'home.emulator_layer_err_empty');
+const layerApplyHint = labels.layerApplyHint ?? getTranslation(lang, 'home.emulator_layer_apply_hint');
+const layerRunningStandalone = labels.layerRunningStandalone ?? getTranslation(lang, 'home.emulator_layer_running_standalone');
+const layerFallbackBios = labels.layerFallbackBios ?? getTranslation(lang, 'home.emulator_layer_fallback_bios');
 ---
 
 <section
@@ -76,6 +94,11 @@ const viewLogs = labels.viewLogs ?? getTranslation(lang, 'home.emulator_view_log
     booted: labels.booted,
     error: labels.error,
     restarting: labels.booting,
+    layerErrNeedBios,
+    layerErrEmpty,
+    layerApplyHint,
+    layerRunningStandalone,
+    layerFallbackBios,
   })}
   data-prepare={labels.prepare}
   data-unsupported={labels.unsupported}
@@ -88,7 +111,7 @@ const viewLogs = labels.viewLogs ?? getTranslation(lang, 'home.emulator_view_log
 >
   <div class="browser-v86__heading">
     <div>
-      <span class="browser-v86__eyebrow">v86 → IPO_Boot_Firmware → IPO_BIOS → IPO_OS</span>
+      <span class="browser-v86__eyebrow" data-boot-chain>v86 → IPO_Boot_Firmware → IPO_BIOS → IPO_OS</span>
       <h2 id="browser-v86-title">{labels.title}</h2>
       <p>{labels.description}</p>
     </div>
@@ -180,6 +203,25 @@ const viewLogs = labels.viewLogs ?? getTranslation(lang, 'home.emulator_view_log
       document.addEventListener('astro:page-load', syncViews);
     })();
   </script>
+
+  <div class="browser-v86__layers" role="group" aria-label={layersTitle} data-layer-controls>
+    <span class="browser-v86__layers-label">{layersTitle}:</span>
+    <div class="browser-v86__layers-list">
+      <label class="browser-v86__layer-chip">
+        <input type="checkbox" data-layer-toggle="boot_firmware" checked />
+        <span>{layerBootFirmware}</span>
+      </label>
+      <label class="browser-v86__layer-chip">
+        <input type="checkbox" data-layer-toggle="bios" checked />
+        <span>{layerBios}</span>
+      </label>
+      <label class="browser-v86__layer-chip">
+        <input type="checkbox" data-layer-toggle="os" checked />
+        <span>{layerOs}</span>
+      </label>
+    </div>
+    <span class="browser-v86__layer-hint" data-layer-hint hidden></span>
+  </div>
 
   <div class="browser-v86__frame">
     <div class="browser-v86__toolbar">
@@ -371,6 +413,71 @@ const viewLogs = labels.viewLogs ?? getTranslation(lang, 'home.emulator_view_log
     height: 0.5rem;
     border-radius: 50%;
     background: #9098a8;
+  }
+
+  .browser-v86__layers {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.65rem 1rem;
+    margin-bottom: 0.85rem;
+    padding: 0.65rem 0.9rem;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    background: var(--bg-secondary);
+    font-size: 0.82rem;
+  }
+
+  .browser-v86__layers-label {
+    color: var(--text-secondary);
+    font: 600 0.76rem/1 var(--font-mono);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .browser-v86__layers-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .browser-v86__layer-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.3rem 0.65rem;
+    border: 1px solid var(--border-color);
+    border-radius: 999px;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    font: 600 0.78rem/1.1 var(--font-mono);
+    cursor: pointer;
+    user-select: none;
+    transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+  }
+
+  .browser-v86__layer-chip:hover {
+    border-color: var(--accent-primary);
+  }
+
+  .browser-v86__layer-chip input {
+    accent-color: var(--accent-primary);
+    margin: 0;
+  }
+
+  .browser-v86__layer-hint {
+    margin-left: auto;
+    color: var(--text-secondary);
+    font-size: 0.78rem;
+  }
+
+  .browser-v86__layer-hint[data-tone="error"] {
+    color: #ef4444;
+    font-weight: 600;
+  }
+
+  .browser-v86__layer-hint[data-tone="info"] {
+    color: var(--accent-primary);
   }
 
   .browser-v86__frame {

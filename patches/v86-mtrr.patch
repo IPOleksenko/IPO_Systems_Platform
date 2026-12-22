@@ -1,5 +1,5 @@
 diff --git a/src/browser/starter.js b/src/browser/starter.js
-index d65bd6ca..3ee1b555 100644
+index d65bd6ca..0e2f3a18 100644
 --- a/src/browser/starter.js
 +++ b/src/browser/starter.js
 @@ -400,6 +400,9 @@ V86.prototype.continue_init = async function(emulator, options)
@@ -57,7 +57,7 @@ index 828797f1..14a614ad 100644
  };
  
 diff --git a/src/cpu.js b/src/cpu.js
-index 61cec324..705130fc 100644
+index 61cec324..424c27a5 100644
 --- a/src/cpu.js
 +++ b/src/cpu.js
 @@ -162,11 +162,12 @@ export function CPU(bus, wm, stop_idling)
@@ -101,15 +101,38 @@ index 61cec324..705130fc 100644
  
      this.load_bios();
  
-@@ -1700,6 +1714,7 @@ CPU.prototype.load_bios = function()
+@@ -1700,20 +1714,24 @@ CPU.prototype.load_bios = function()
  {
      var bios = this.bios.main;
      var vga_bios = this.bios.vga;
 +    var boot_firmware = this.bios.boot_firmware;
  
-     if(!bios)
+-    if(!bios)
++    if(!bios && !boot_firmware)
      {
-@@ -1749,18 +1764,38 @@ CPU.prototype.load_bios = function()
+         dbg_log("Warning: No BIOS");
+         return;
+     }
+ 
+-    dbg_assert(bios instanceof ArrayBuffer);
++    if(bios)
++    {
++        dbg_assert(bios instanceof ArrayBuffer);
+ 
+-    // load bios
+-    var data = new Uint8Array(bios),
+-        start = 0x100000 - bios.byteLength;
++        // load bios
++        var data = new Uint8Array(bios),
++            start = 0x100000 - bios.byteLength;
+ 
+-    this.write_blob(data, start);
++        this.write_blob(data, start);
++    }
+ 
+     if(vga_bios)
+     {
+@@ -1749,18 +1767,38 @@ CPU.prototype.load_bios = function()
          dbg_log("Warning: No VGA BIOS");
      }
  

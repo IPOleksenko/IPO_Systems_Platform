@@ -34,7 +34,7 @@ IPO_OS/
 ├── src/
 │   ├── boot/                   # Stage 1/2 bootloader, E820 probe (0x8FE0), Protected Mode entry
 │   ├── kernel/                 # Kernel core (SMP, scheduler, E820/kmalloc, KMOD, device registry, syscalls)
-│   ├── drivers/                # Drivers (Storage Pool + WAL, block_dev, partition, Storage Pool + WAL, block_dev, partition, AHCI, VirtIO-Blk, ATA, VirtIO-GPU/VirGL, BGA, HDA/AC97/SB16/VirtIO-Sound)
+│   ├── drivers/                # Drivers (Storage Pool + WAL, block_dev, partition, AHCI/NVMe/VirtIO-Blk/USB, AHCI, VirtIO-Blk, ATA, VirtIO-GPU/VirGL, BGA, HDA/AC97/SB16/VirtIO-Sound)
 │   ├── fs/                     # 64-bit extent-based IPO_FS kernel implementation
 │   ├── net/                    # Bare-metal TCP/IP stack with dynamic rx_packet_buf & POSIX sockets
 │   ├── graphics/               # Window manager and TinyGL rendering core

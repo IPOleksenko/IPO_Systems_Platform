@@ -30,7 +30,7 @@
   },
   "bios_flow": {
     "title": "IPO_BIOS 初期化・SMP・ストレージ検出",
-    "caption": "0xF000:000C からのリアルモード初期化、AP 起動、IVT/ACPI、PCI 0..7、MBR 引継ぎ。",
+    "caption": "0xF000:000C からのリアルモード初期化、AP 起動、IVT/ACPI、PCI 0..255、MBR 引継ぎ。",
     "labels": {
       "entry": "BIOS エントリ (CS:IP 0xF000:000C, Magic 'IPO_BIOS')",
       "ivt_setup": "Register IVT: INT 10h, 12h, 13h, 15h, 16h, 1Ah",
@@ -153,7 +153,7 @@
       "hardware": "物理ハードウェア (CPU x86-64/x86, RAM, Chipset, PCI, Storage)",
       "boot_firmware": "IPO_Boot_Firmware (Bootblock 0xFE000 / F000:E000, 32 KiB CAR, XIP romstage, PAM)",
       "contract_2": "Contract 2 引継ぎ (CS:IP 0xF000:000C, 56 KiB Shadow RAM + 0x2000:0000)",
-      "bios": "IPO_BIOS (Dynamic AP SMP, IVT, ACPI, PCI 0..7, Multi-Bus Storage)",
+      "bios": "IPO_BIOS (Dynamic AP SMP, IVT, ACPI, PCI 0..255, Multi-Bus Storage)",
       "contract_3": "Contract 3 引継ぎ (CS:IP 0x0000:7C00, DL=Drive ID)",
       "kernel": "IPO_OS Kernel (Long Mode + 32-bit Fallback, SMP, VFS/IPO_FS, VirGL/HDR)",
       "syscall_gate": "Syscall Gate (int 0x80, 334 OS + Net Calls)",
@@ -239,12 +239,12 @@
     }
   },
   "pci_bus_topology": {
-    "title": "PCI バス 0..7 トポロジと 64-bit BAR 割り当て",
-    "caption": "バス 0..7 の再帰走査と動的 MMIO/I/O BAR 配置。",
+    "title": "PCI バス 0..255 トポロジと 64-bit BAR 割り当て",
+    "caption": "バス 0..255 の再帰走査と動的 MMIO/I/O BAR 配置。",
     "labels": {
       "host_bridge": "PCI Host Bridge (Bus 00:00.0) + PCI-to-PCI Bridges",
       "pci_ports": "Config Ports 0xCF8 / 0xCFC",
-      "bus_scan_title": "Bus 0..7 Dynamic Enumerator",
+      "bus_scan_title": "Bus 0..255 Dynamic Enumerator",
       "bus_scan_desc": "BIOS & Kernel enumerate all buses/slots/functions with unlimited dynamic BAR arrays (uint64_t* bar[])",
       "dev_storage": "ストレージコントローラ",
       "dev_storage_sub": "ATA IDE / AHCI SATA / VirtIO-Blk",

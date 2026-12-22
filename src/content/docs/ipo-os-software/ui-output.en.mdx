@@ -12,7 +12,7 @@ import Callout from '../../../components/Callout.astro';
 1. **Interactive Console Shell:** 33 built-in commands (+ `/applications/gpu_info`), multitasking virtual workspaces (`run &`), result-value argument passing (`|`), scrollback history, and ANSI colors.
 2. **Window Manager (WM):** 2D graphical desktop running in HDR RGBA64F & arbitrary pixel resolution (default synced to terminal geometry); compositor updates run from the active process/console loop without a fixed FPS cap, with a PS/2 software mouse pointer and event-driven windows.
 3. **TinyGL 3D Engine (OpenGL 1.1):** Software 3D rasterizer inside kernel space, featuring Z-buffering, dynamic lighting, texture mapping, and flat/smooth shading.
-4. **Audio Architecture:** Sound Blaster 16 DSP hardware driver (16-bit DMA Ch 5, 22050 Hz stereo mixer) and fallback PC Speaker PWM.
+4. **Audio Architecture:** Sound Blaster 16 DSP hardware driver (16-bit DMA Ch 5, 44100 Hz (no arbitrary Hz cap in streams) stereo mixer) and fallback PC Speaker PWM.
 
 <LocalizedDiagram id="window_manager" />
 
@@ -147,7 +147,7 @@ Integrated bare-metal software 3D rasterizer:
 
 ## 🔊 4. Sound Blaster 16 & PC Speaker Audio
 
-- **Sound Blaster 16:** Base port `0x220`, 16-bit DMA Channel 5, double buffering at `0x600000`, 22050 Hz stereo mixer.
+- **Sound Blaster 16:** Base port `0x220`, 16-bit DMA Channel 5, double buffering at `0x600000`, 44100 Hz (no arbitrary Hz cap in streams) stereo mixer.
 - **PC Speaker:** Dynamic PWM frequency tracking using Zero-Crossing rate analysis.
 - **Audio & Multimedia applications:** `doom`, `quake`, `sdk_3d_audio_demo`.
 

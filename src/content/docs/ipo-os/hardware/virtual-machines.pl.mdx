@@ -36,7 +36,7 @@ Bochs provides cycle-accurate emulation and comprehensive hardware I/O port logg
 ### `bochsrc.txt` Reference:
 ```ini
 megs: 2048
-romimage: file=/usr/share/bochs/BIOS-bochs-latest
+romimage: file=build/bios.bin  # or full IPO_Boot_Firmware image
 vgaromimage: file=/usr/share/bochs/VGABIOS-lgpl-latest
 ata0: enabled=1, ioaddr1=0x1f0, ioaddr2=0x3f0, irq=14
 ata0-master: type=disk, path="build/disks/disk.img", mode=flat, cylinders=1024, heads=16, spt=63

@@ -50,11 +50,11 @@ Reserved 1 KB memory segment containing:
 
 ## 🔍 Multi-Bus Storage Discovery (`src/pci_scan.asm`)
 
-Written 100% in NASM assembly, IPO_BIOS scans PCI buses 0..7 via I/O ports `0x0CF8` (Address) and `0x0CFC` (Data):
+Written 100% in NASM assembly, IPO_BIOS scans PCI buses 0..255 via I/O ports `0x0CF8` (Address) and `0x0CFC` (Data):
 
 ```asm
 pci_scan_devices:
-    ; Scans PCI buses 0..7 for boot-critical hardware
+    ; Scans PCI buses 0..255 for boot-critical hardware
     ; Stores discovered hardware flags into Scratch RAM (0x0000:0x0540..0x056F)
     mov     byte [es:SCRATCH_AHCI_FOUND], 0
     mov     byte [es:SCRATCH_USB_FOUND], 0
@@ -73,3 +73,8 @@ Discovered drives are assigned sequential BIOS drive numbers starting from `0x80
 ### 16-bit Real Mode Boot Path (`fw_16bit_mode`) & Extended ATA Timeouts
 - `src/entry.asm` inspects `SCRATCH_CPU_BITS` (`0x051E`) and `FLAGS[12:15]`, branching into pure 16-bit `fw_16bit_mode` on `8086`/`80286` CPUs without emitting any 32-bit instructions.
 - `ata_wait_not_busy` and `ata_wait_drq` in `src/int13.asm` use extended nested polling loops (`bx = 32` * `0xFFFF` iterations) to tolerate slow spin-up and hardware ATA status latency.
+
+### Latest Storage & Video Drivers (Round 8+)
+- Recursive PCI-to-PCI bridge enumeration up to **256 buses** (`EBDA_PCI_ROOT_MAP_OFF`), payload **`44,059` B** in the 56 KiB bank (`256 KiB` ROM).
+- Full boot storage support: ATA PIO, AHCI (`512B`/`512e`), NVMe (`512B`/`4Kn`), **USB UHCI / OHCI / EHCI / xHCI** BOT (`4Kn`), **VirtIO-Blk PCI** (`1AF4:1001` legacy/transitional & `1AF4:1042` modern, `4Kn`), and **VirtIO-MMIO** (v1/v2).
+- Legacy ISA VGA fallback (`src/entry.asm`): probes port `0x03CC != 0xFF` when no PCI display is present and invokes `INT 10h AX=0003h`.

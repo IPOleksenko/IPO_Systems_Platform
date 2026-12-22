@@ -6,7 +6,7 @@
       "hardware": "Апаратна платформа (CPU x86-64/x86, RAM, чипсет, PCI, накопичувачі)",
       "boot_firmware": "IPO_Boot_Firmware (Bootblock 0xFE000 / F000:E000, 32 КіБ CAR, XIP romstage, PAM)",
       "contract_2": "Контракт 2 (CS:IP 0xF000:000C, 56 КіБ Shadow RAM + 0x2000:0000)",
-      "bios": "IPO_BIOS (Динамічний AP SMP, IVT, ACPI, PCI 0..7, шини зберігання)",
+      "bios": "IPO_BIOS (Динамічний AP SMP, IVT, ACPI, PCI 0..255, шини зберігання)",
       "contract_3": "Контракт 3 (CS:IP 0x0000:7C00, DL=ID диска)",
       "kernel": "Ядро IPO_OS (Long Mode + 32-bit fallback, SMP, VFS/IPO_FS, VirGL/HDR)",
       "syscall_gate": "Шлюз системних викликів (int 0x80, 334 викликів ОС та мережі)",
@@ -30,12 +30,12 @@
   },
   "bios_flow": {
     "title": "Ініціалізація IPO_BIOS, SMP та пошук накопичувачів",
-    "caption": "Виконання в реальному режимі від 0xF000:000C, запуск AP, IVT/ACPI, PCI 0..7 і завантаження MBR.",
+    "caption": "Виконання в реальному режимі від 0xF000:000C, запуск AP, IVT/ACPI, PCI 0..255 і завантаження MBR.",
     "labels": {
       "entry": "Точка входу BIOS (CS:IP 0xF000:000C, 'IPO_BIOS')",
       "ivt_setup": "Реєстрація IVT (INT 10h–1Ah) та Fast A20 (0x92)",
       "bda_ebda": "BDA (0x400), E820, RSDP (EBDA) та ACPI 1.0 нижче TOLUD",
-      "pci_enum": "Сканування PCI 0..7, BARs (0xFE800000/0xC000) і старт AP SIPI",
+      "pci_enum": "Сканування PCI 0..255, BARs (0xFE800000/0xC000) і старт AP SIPI",
       "a20_gate": "COM1, PS/2 8042 клавіатура/миша та відеорежим Mode 03h",
       "storage_probe": "Опитування дисків (POST 0x29): ATA PIO, AHCI, NVMe, USB EHCI",
       "mbr_load": "Читання MBR (LBA 0) через INT 13h AH=42h -> 0x0000:7C00",
@@ -77,7 +77,7 @@
       "app_call": "Програма викликає C-обгортку (libc / libapp_api)",
       "trap_gate": "Інструкція 'int 0x80' спрацьовує через шлюз DPL=3",
       "ring_switch": "Апаратний перехід Ring 3 -> Ring 0 зі збереженням регістрів",
-      "dispatcher": "Диспетчер перевіряє 333 зареєстрованих/динамічних викликів",
+      "dispatcher": "Диспетчер перевіряє 334 зареєстрованих/динамічних викликів",
       "return_ring": "Виконання підсистеми / KMD, повернення EAX/RAX через iret"
     }
   },
@@ -153,7 +153,7 @@
       "hardware": "Апаратна платформа (CPU x86-64/x86, RAM, чипсет, PCI, накопичувачі)",
       "boot_firmware": "IPO_Boot_Firmware (Bootblock 0xFE000 / F000:E000, 32 КіБ CAR, XIP romstage, PAM)",
       "contract_2": "Контракт 2 (CS:IP 0xF000:000C, 56 КіБ Shadow RAM + 0x2000:0000)",
-      "bios": "IPO_BIOS (Динамічний AP SMP, IVT, ACPI, PCI 0..7, шини зберігання)",
+      "bios": "IPO_BIOS (Динамічний AP SMP, IVT, ACPI, PCI 0..255, шини зберігання)",
       "contract_3": "Контракт 3 (CS:IP 0x0000:7C00, DL=ID диска)",
       "kernel": "Ядро IPO_OS (Long Mode + 32-bit fallback, SMP, VFS/IPO_FS, VirGL/HDR)",
       "syscall_gate": "Шлюз системних викликів (int 0x80, 334 викликів ОС та мережі)",
@@ -239,12 +239,12 @@
     }
   },
   "pci_bus_topology": {
-    "title": "Топологія шин PCI 0..7 та 64-бітні BAR",
-    "caption": "Рекурсивне сканування шин PCI 0..7 з динамічним виділенням MMIO та I/O.",
+    "title": "Топологія шин PCI 0..255 та 64-бітні BAR",
+    "caption": "Рекурсивне сканування шин PCI 0..255 з динамічним виділенням MMIO та I/O.",
     "labels": {
       "host_bridge": "PCI Host Bridge (00:00.0) та мости PCI-to-PCI",
       "pci_ports": "Порти конфігурації 0xCF8 / 0xCFC",
-      "bus_scan_title": "Динамічний сканер шин PCI 0..7",
+      "bus_scan_title": "Динамічний сканер шин PCI 0..255",
       "bus_scan_desc": "BIOS і ядро сканують усі шини з розширюваними масивами 64-бітних BAR",
       "dev_storage": "Контролери дисків",
       "dev_storage_sub": "ATA IDE / AHCI SATA / VirtIO-Blk",

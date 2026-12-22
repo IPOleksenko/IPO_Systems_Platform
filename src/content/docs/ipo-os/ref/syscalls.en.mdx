@@ -37,7 +37,7 @@ When `int 0x80` is triggered, the CPU transfers execution to IDT gate `0x80` (`s
 
 ## 📋 Comprehensive System Calls Table
 
-Below is the complete interactive list of all 333 registered system calls:
+Below is the complete interactive list of all 334 registered system calls:
 
 <SharedSyscallTable />
 
@@ -383,7 +383,7 @@ Kernel executable registration and binary format dispatch (`binfmt`):
 
 ## 🚀 Extended Syscall Subsystems (`0x10F0`–`0x120A`, Net KMD `0x1090`–`0x109F` / `0x2200`–`0x220B` & `ashen_sys` `0x2210`–`0x2250`)
 
-All 333 active calls are searchable in the interactive table above, covering:
+All 334 active calls are searchable in the interactive table above, covering:
 - **Capability IPC, Pipes & SHM (`0x10F0`–`0x1104`):** Named endpoints, auto-growing unidirectional pipes, async notify events, zero-copy `0xD0000000+` shared memory.
 - **POSIX Signals & Pthreads/Sync (`0x1110`–`0x1130`, `0x1200`–`0x1208`):** `sigaction`, `sigprocmask`, `kill`, `sigaltstack`, kernel-scheduled threads, TLS, `futex`, `clock_gettime`, `nanosleep`, `mmap`/`munmap`/`mprotect`.
 - **Input Hub, PS/2 Hooks, IRQ, MMIO/DMA & PCI (`0x1140`–`0x1183`):** Extended multi-byte keys, custom shortcuts, virtual input devices, raw PS/2 byte hooks, IRQ subscriptions/callbacks, DMA allocation, 64-bit PCI config/BAR access, and Device Registry.

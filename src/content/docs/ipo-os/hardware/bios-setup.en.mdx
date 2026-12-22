@@ -14,7 +14,7 @@ Before booting IPO_OS on physical hardware, configure the motherboard CMOS bios 
 ### 1. SATA Controller Mode Selection
 <Callout type="caution" title="Critical Storage Controller Setting">
 If using a SATA hard drive or SSD on ICH7/ICH9 motherboards, locate **SATA Configuration** or **On-Chip Serial ATA** and set it to **IDE / Legacy / Compatible Mode**.
-AHCI SATA, Legacy IDE, NVMe, and VirtIO-Blk controllers are all supported by IPO_BIOS and IPO_OS; avoid proprietary `RAID` bios modes.
+AHCI SATA, Legacy IDE, NVMe (`512B`/`4Kn`), VirtIO-Blk PCI/MMIO, and USB Mass Storage (UHCI/OHCI/EHCI/xHCI) controllers are all supported by IPO_BIOS and IPO_OS; avoid proprietary `RAID` modes.
 </Callout>
 
 ### 2. Boot Order & Priority

@@ -82,7 +82,7 @@ Interpreted scripts are intercepted at process creation via the `binfmt` subsyst
 ### 5. Dynamic Kernel Modules (`.kmd`, Ring 0)
 Loaded dynamically by `kmod_load_file()` in `src/kernel/core/kmod.c`:
 - **Headerless PIC Format (`build_kmd.py`):** Two-pass `build_kmd.py` outputs a pure headerless bare-metal PIC `.kmd` image with embedded `.kmd_self_relocs` (packaged as executable `/drivers/<name>` wrappers by `mk/drivers.mk`).
-- **Dynamic Symbol Binding:** `kmod_load_buffer_named()` passes `kmod_resolve_symbol` into `kmod_entry_fn_t(resolve_sym, &meta)`, resolving unresolved symbols via binary search over `s_kernel_syms` (3,692 exported kernel symbols).
+- **Dynamic Symbol Binding:** `kmod_load_buffer_named()` passes `kmod_resolve_symbol` into `kmod_entry_fn_t(resolve_sym, &meta)`, resolving unresolved symbols via binary search over `s_kernel_syms` (3,898 exported kernel symbols).
 - **Self-Relocation & Lifecycle:** The module applies `KMOD_RELOC_ABS32` and `KMOD_RELOC_REL32` relocations in-place and returns `kmod_init_meta_t` (`name`, `author`, `description`, `cleanup()`, `abi_version`); custom container loaders can also register via `kmod_register_format()`.
 
 ### 6. Userland Shared Libraries & Relocatable Objects (`.so`, `.o`)

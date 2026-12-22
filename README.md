@@ -52,8 +52,9 @@ npm run preview
 ## 📥 Download Formats
 
 The downloads page offers ZIP, TAR.GZ, TAR.BZ2, and TAR.XZ archives from a format
-picker. IPO_Boot_Firmware archives are available for standard 128 KB, 256 KB,
-512 KB, 1 MB, 2 MB, 4 MB, 8 MB, 16 MB, 32 MB, 64 MB, and 128 MB flash sizes;
+picker. Prebuilt IPO_Boot_Firmware binaries are available for 128 KiB, 256 KiB,
+512 KiB, 1 MiB, 2 MiB, 4 MiB, 8 MiB, and 16 MiB flash sizes, and the
+browser-based custom compiler supports 64 KiB–128 MiB;
 choose the image size and archive format before downloading.
 
 ---

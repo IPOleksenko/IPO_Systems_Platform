@@ -57,3 +57,8 @@ int driver_unregister(const char *name);
 - Вбудовані драйвери збереження: ATA PIO, AHCI SATA, NVMe та VirtIO-Blk.
 - Завантажувані модулі ядра в `/kmods/` (5 модулів, запускаються як звичайні застосунки): `rtl8139` (мережевий стек IPv4/IPv6/ICMPv6, виклики `0x1090`–`0x109F` і `0x2200`–`0x220B` для RTL8139 / Intel E1000 / VirtIO-Net), `ashen_sys` (таймер і телеметрія `0x1209`–`0x120A` та `0x2210`–`0x2211`, автоматично завантажується й вивантажується грою `ashen_realms`), `slate` (графічна оболонка Slate та вкладки налаштувань `slate.settings`, виклик `0x2250`), `custom_proto` та `posix` (64-бітний шар POSIX/ELF64 `0x2100`).
 - Окремі процесні драйвери розміщуються у `/drivers/` і реєструються під час запуску застосунку (один застосунок може реєструвати кілька драйверів та/або модулів ядра).
+
+### Latest Drivers & Compatibility Updates
+- **Storage:** ATA PIO & BM-DMA, AHCI (`512B`/`512e`), NVMe (`512B`/`4Kn`), **VirtIO-Blk PCI** (legacy/transitional/modern, `4Kn`), **VirtIO-MMIO** (v1/v2), and **USB UHCI/OHCI/EHCI/xHCI** (`4Kn`).
+- **Audio:** Added **Ensoniq AudioPCI (ES1370, `1274:5000`)** alongside VirtIO-Sound, Intel HDA (`RIRBSTS` fix), AC97, SB16, and PC Speaker; **no arbitrary sample-rate Hz limit** in software streams or audio core.
+- **Low-end CPU compatibility:** `i386`/non-PSE/non-CPUID safe execution with **PIT-0 fallback timer** and gated atomic helpers (`src/kernel/lib/atomic32.c`).

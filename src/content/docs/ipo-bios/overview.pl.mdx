@@ -40,4 +40,4 @@ At entry:
 
 ### Dual-Path Entry (`fw_16bit_mode` & 32/64-bit ACPI/PCI)
 - Checks `SCRATCH_CPU_BITS == 16` (`0x051E`) and `FLAGS[12:15]` on entry (`src/entry.asm`): pre-386 16-bit CPUs branch directly to **`fw_16bit_mode`**, running zero-32-bit-opcode `INT 10h`/COM1 stubs and extended `32 * 0xFFFF` ATA PIO MBR boot.
-- On 32/64-bit CPUs, enumerates PCI buses `0..7` with dynamic BAR allocation (`0xFE800000+` MMIO / `0xC000+` I/O), dynamic SMP/ACPI MADT tables (`SCRATCH_CPU_COUNT`), and `>4 GiB` E820 maps.
+- On 32/64-bit CPUs, enumerates PCI buses `0..255` with dynamic BAR allocation (`0xFE800000+` MMIO / `0xC000+` I/O), dynamic SMP/ACPI MADT tables (`SCRATCH_CPU_COUNT`), and `>4 GiB` E820 maps.

@@ -37,7 +37,7 @@ IPO_OS 纯粹专注于内核架构、裸机硬件驱动、内存管理和进程�
    - **NASM:** 在操作系统内直接运行的 32 位 x86 汇编器。
    - **GNU Binutils (`gcc`, `g++`, `as`, `ld`, `ar`, `ranlib`, `objcopy`, `objdump`, `readelf`, `nm`, `strip`)。**
 
-4. **应用程序、驱动与实用工具（45 个应用、6 个驱动 + 15 个工具链 ELF）(`applications/`):**
+4. **应用程序、驱动与实用工具（45 个应用、5 个 /kmods/* 模块 + /drivers/midi 驱动 + 15 个工具链 ELF）(`applications/`):**
    - **DOOM (`doom`):** 官方 `linuxdoom-1.10` 完整移植版，支持自定义桌面 / VGA 分辨率、无人工 FPS 上限及音频输出。
    - **文本编辑器 (`edit`):** 交互式文本编辑器。
    - **3D 演示程序 (`gl_gears`, `gl_cube`, `gl_teapot`):** TinyGL 图形演示。

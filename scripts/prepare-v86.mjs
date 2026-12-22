@@ -193,11 +193,23 @@ for (const name of ['libv86.mjs', 'v86.wasm', 'v86-fallback.wasm']) {
   await copyFile(sourcePath, path.join(output, name));
 }
 await copyFile(
+  path.join(v86SourceDir, 'bios', 'bochs-bios.bin'),
+  path.join(output, 'bochs-bios-fallback.bin')
+);
+await copyFile(
   path.join(root, 'node_modules', 'v86', 'LICENSE'),
   path.join(output, 'COPYING.v86')
 );
 
 const files = {};
+const fallbackBiosData = await readFile(path.join(output, 'bochs-bios-fallback.bin'));
+if (fallbackBiosData.length === 0) {
+  throw new Error('Bundled bochs-bios-fallback.bin is empty.');
+}
+files['bochs-bios-fallback.bin'] = {
+  size: fallbackBiosData.length,
+  sha256: createHash('sha256').update(fallbackBiosData).digest('hex'),
+};
 for (const [filename, expectedSize] of [
   ['ipo-boot-firmware-1m.bin', 1024 * 1024],
   ['ipo-bios.bin', 256 * 1024],
@@ -296,6 +308,7 @@ const manifest = {
   assets: {
     boot_firmware: { url: 'emulator/ipo-boot-firmware-1m.bin', ...files['ipo-boot-firmware-1m.bin'] },
     bios: { url: 'emulator/ipo-bios.bin', ...files['ipo-bios.bin'] },
+    fallback_bios: { url: 'emulator/bochs-bios-fallback.bin', ...files['bochs-bios-fallback.bin'] },
     disk_installed: { url: 'emulator/disk-installed.img', ...files['disk-installed.img'] },
   },
 };

@@ -14,7 +14,7 @@ description: "Обязательные параметры прошивки ма�
 ### 1. Режим работы контроллера SATA
 <Callout type="caution" title="Критический параметр контроллера дисков">
 При использовании дисков SATA HDD или SSD на платах с южными мостами ICH7/ICH9 найдите в меню раздел **SATA Configuration** (или **On-Chip Serial ATA**) и переключите его в режим **IDE / Legacy / Compatible Mode**.
-Поддерживаются контроллеры AHCI SATA, Legacy IDE, NVMe и VirtIO-Blk; не выбирайте проприетарный режим `RAID`.
+Поддерживаются контроллеры AHCI SATA, Legacy IDE, NVMe (`512B`/`4Kn`), VirtIO-Blk PCI/MMIO и USB Mass Storage (UHCI/OHCI/EHCI/xHCI); не выбирайте проприетарный режим `RAID`.
 </Callout>
 
 ### 2. Приоритет и порядок загрузки (Boot Sequence)

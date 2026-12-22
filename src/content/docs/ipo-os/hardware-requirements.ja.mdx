@@ -42,3 +42,15 @@ IPO_Boot_Firmware reads and reports the host-bridge IDs at PCI bus 0, device 0, 
 - **QEMU:** `qemu-system-x86_64` (Primary development and automated testing platform).
 - **Bochs:** Highly accurate x86 CPU emulator with port logging.
 - **VirtualBox:** Standard PC configuration with IDE storage controller and Intel/Realtek NIC.
+
+---
+
+## 💻 実機 PC の最小要件（コンポーネント別）
+
+- **カーネル・ブートスタック (`IPO_Boot_Firmware` + `IPO_BIOS` + `IPO_OS`):** **Intel 80386 (`i386`)** (`-march=i386`、MMX/SSE/TSC/PSE 不要)。
+- **標準アプリ・`.kmd` モジュール (`IPO_OS_Software`):** **Intel 80486 (`i486`)** (`-march=i486`)。
+- **3D / カラー処理 (`gfx3d` / `color`):** **Pentium 4 (SSE2)**。
+- **64 ビット Long Mode / LA57 / POSIX64 / ELF64:** **x86-64 CPU**。
+- **メモリ:** **32 MB** 以上（メモリマップから動的確保）、推奨 **512 MB – 4 GB+**。
+- **マザーボード:** `IPO_Boot_Firmware` の SPI 直接書き込みには **Intel `i440FX` / `i440BX`** または **`Q35` / `ICH9`** を使用してください。最新の Intel (Boot Guard / FSP)・AMD Zen (PSP) 実機では未署名 SPI ROM がブロックされるため、`IPO_OS` は標準 BIOS / Legacy CSM から起動します。
+- **ストレージ・オーディオ:** ATA/IDE、AHCI SATA (`512B`/`512e`)、NVMe (`512B`/`4Kn`)、USB (UHCI/OHCI/EHCI/xHCI、`4Kn` 含む)、VirtIO-Blk (PCI/MMIO)。オーディオ: Intel HDA、AC97、ES1370、SB16、VirtIO-Sound、PC Speaker (ソフトウェアストリームの Hz 上限なし)。

@@ -34,10 +34,10 @@ At entry:
 1. **Interrupt Vector Table (IVT):** Populates all 256 vector pointers at `0x0000:0000`..`0x0000:03FF` with handlers for standard BIOS services (`INT 10h` Video, `INT 13h` Disk, `INT 15h` Memory, `INT 16h` Keyboard).
 2. **BIOS Data Areas:** Allocates and initializes the 256-byte BDA at `0x0000:0400` and the Extended BIOS Data Area (EBDA) at `0x0009FC00`.
 3. **A20 Gate Activation:** Enables the Fast A20 gate via System Control Port `0x92` to unlock access across all 32-bit physical RAM.
-4. **Multi-Bus Storage Discovery:** Enumerates the PCI bus (`0xCF8`/`0xCFC`) for Mass Storage Class controllers (ATA IDE, AHCI, NVMe, USB BOT), assigning them sequential BIOS drive numbers (`0x80`, `0x81`, etc.).
-5. **Contract 3 Handover:** Reads sector 0 (MBR) of the primary bootable drive to physical address `0x0000:7C00`, verifies signature `0x55AA`, and jumps to it with `%dl = 0x80`.
+4. **Multi-Bus Storage Discovery:** Enumerates PCI buses recursively (**up to 256 buses**) via `0xCF8`/`0xCFC` for Mass Storage Class controllers (ATA IDE, AHCI SATA, NVMe `512B`/`4Kn`, USB **UHCI/OHCI/EHCI/xHCI** BOT, **VirtIO-Blk PCI** legacy/transitional/modern `4Kn`, and **VirtIO-MMIO** v1/v2), assigning sequential BIOS drive numbers (`0x80`, `0x81`, etc.).
+5. **Legacy VGA Fallback & Contract 3 Handover:** Probes port `0x03CC != 0xFF` for legacy ISA VGA when no PCI display controller is found (`INT 10h AX=0003h`), reads sector 0 (MBR) of the primary bootable drive to `0x0000:7C00`, verifies signature `0x55AA`, and jumps with `%dl = 0x80`.
 
 
 ### Dual-Path Entry (`fw_16bit_mode` & 32/64-bit ACPI/PCI)
 - Checks `SCRATCH_CPU_BITS == 16` (`0x051E`) and `FLAGS[12:15]` on entry (`src/entry.asm`): pre-386 16-bit CPUs branch directly to **`fw_16bit_mode`**, running zero-32-bit-opcode `INT 10h`/COM1 stubs and extended `32 * 0xFFFF` ATA PIO MBR boot.
-- On 32/64-bit CPUs, enumerates PCI buses `0..7` with dynamic BAR allocation (`0xFE800000+` MMIO / `0xC000+` I/O), dynamic SMP/ACPI MADT tables (`SCRATCH_CPU_COUNT`), and `>4 GiB` E820 maps.
+- On 32/64-bit CPUs, enumerates PCI buses recursively (**up to 256 buses**) with dynamic BAR allocation (`0xFE800000+` MMIO / `0xC000+` I/O), dynamic SMP/ACPI MADT tables (`SCRATCH_CPU_COUNT`), and `>4 GiB` E820 maps. Current payload (`build/.bin/bios.bin`) is **`44,059` B** (~43 KiB inside the 56 KiB bank slot; `256 KiB` standalone ROM).

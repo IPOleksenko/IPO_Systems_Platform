@@ -41,7 +41,7 @@ make all
 - `src/pci_scan.asm`, `src/ahci.asm`, `src/nvme.asm` (многошинный поиск накопителей)
 - `src/chainload.asm` (чтение сектора 0 и передача управления по Контракту 3)
 
-Цель `make` по умолчанию (`all`) создает временный payload Contract 2 размером менее 32 КБ в `build/.bin/bios.bin` и упаковывает его в `build/bios.bin`. Payload встраивается во внешний образ IPO_Boot_Firmware только если задан `ROM_BIN` (например, через `make run BOOT_FIRMWARE=path/to/boot_firmware.bin`); иначе он служит только промежуточным входным файлом для самостоятельного образа BIOS. Размер самостоятельного образа — 256 КБ, а упакованный образ сохраняет размер переданного Boot Firmware. Размер образа IPO_BIOS не задается параметром `FLASH_SIZE` из IPO_Boot_Firmware.
+Цель `make` по умолчанию (`all`) создает временный payload Contract 2 размером ~44 КБ / 44 059 Б в `build/.bin/bios.bin` и упаковывает его в `build/bios.bin`. Payload встраивается во внешний образ IPO_Boot_Firmware только если задан `ROM_BIN` (например, через `make run BOOT_FIRMWARE=path/to/boot_firmware.bin`); иначе он служит только промежуточным входным файлом для самостоятельного образа BIOS. Размер самостоятельного образа — 256 КБ, а упакованный образ сохраняет размер переданного Boot Firmware. Размер образа IPO_BIOS не задается параметром `FLASH_SIZE` из IPO_Boot_Firmware.
 
 ---
 

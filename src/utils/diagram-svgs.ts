@@ -136,7 +136,7 @@ export function generateDiagramSvg(id: string, labels: Record<string, string>): 
 
       <path d="M420 205 L420 230" class="arrow" />
       <rect x="70" y="230" width="700" height="45" class="box" />
-      <text x="420" y="257" text-anchor="middle" class="text-title">🔍 ${labels.pci_enum || 'PCI Enum (Bus 0..7), Dynamic BARs & IRQ Routing'}</text>
+      <text x="420" y="257" text-anchor="middle" class="text-title">🔍 ${labels.pci_enum || 'PCI Enum (Bus 0..255), Dynamic BARs & IRQ Routing'}</text>
 
       <path d="M420 275 L420 300" class="arrow" />
       <rect x="70" y="300" width="700" height="45" class="box" />
@@ -608,7 +608,7 @@ export function generateDiagramSvg(id: string, labels: Record<string, string>): 
         <text x="660" y="218" text-anchor="middle" class="text-desc">${labels.dev_usb_audio_io || 'USB EHCI & UHCI'}</text>
 
         <rect x="80" y="270" width="600" height="60" class="box-accent" />
-        <text x="380" y="297" text-anchor="middle" class="text-title">${labels.bus_scan_title || 'BIOS Scan: Buses 0..7 x 32 Devices x 8 Functions'}</text>
+        <text x="380" y="297" text-anchor="middle" class="text-title">${labels.bus_scan_title || 'BIOS Scan: Buses 0..255 x 32 Devices x 8 Functions'}</text>
         <text x="380" y="318" text-anchor="middle" class="text-desc">${labels.bus_scan_desc || 'Dynamic MMIO (0xFE800000+) & I/O (0xC000+) BAR allocator + PIRQ swizzle'}</text>
       </g>
     </svg>`;
@@ -661,7 +661,7 @@ export function generateDiagramSvg(id: string, labels: Record<string, string>): 
         <text x="115" y="290" text-anchor="middle" class="text-desc">0x00: Divide Error (#DE)</text>
         <text x="115" y="315" text-anchor="middle" class="text-desc">0x0D: Protection Fault (#GP)</text>
         <text x="115" y="340" text-anchor="middle" class="text-desc">0x0E: #PF (Dynamic Stack)</text>
-        <text x="115" y="375" text-anchor="middle" class="text-title">${labels.trap_80 || 'int $0x80: 333 Syscalls'}</text>
+        <text x="115" y="375" text-anchor="middle" class="text-title">${labels.trap_80 || 'int $0x80: 334 Syscalls'}</text>
 
         <path d="M230 110 L300 230" class="arrow" />
         <path d="M230 320 L300 250" class="arrow" />
@@ -706,7 +706,7 @@ export function generateDiagramSvg(id: string, labels: Record<string, string>): 
         <!-- Layer 2: Kernel Device & Driver Registry -->
         <rect x="0" y="95" width="740" height="60" class="box-accent" />
         <text x="370" y="125" text-anchor="middle" class="text-title">${labels.drv_layer2 || 'Kernel Device Registry & Driver Model (device_node_t / driver_t)'}</text>
-        <text x="370" y="143" text-anchor="middle" class="text-desc">${labels.drv_layer2_desc || 'Spinlock-synced dynamic nodes • 64-bit MMIO/DMA (0x1170..74) & IRQ hooks (0x1160..65)'}</text>
+        <text x="370" y="143" text-anchor="middle" class="text-desc">${labels.drv_layer2_desc || 'Spinlock-synced dynamic nodes • 64-bit MMIO/DMA (0x1170..2554) & IRQ hooks (0x1160..65)'}</text>
 
         <path d="M370 155 L370 195" class="arrow" />
 

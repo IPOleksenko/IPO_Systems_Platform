@@ -34,7 +34,7 @@ IPO_OS/
 ├── src/
 │   ├── boot/                   # Завантажувач Stage 1/2, опитування E820 (0x8FE0), перехід у Protected Mode
 │   ├── kernel/                 # Ядро (SMP, планувальник, E820/kmalloc, KMOD, реєстр пристроїв, системні виклики)
-│   ├── drivers/                # Драйвери (Storage Pool + WAL, block_dev, partition, Storage Pool + WAL, block_dev, partition, AHCI, VirtIO-Blk, ATA, VirtIO-GPU/VirGL, BGA, HDA/AC97/SB16/VirtIO-Sound)
+│   ├── drivers/                # Драйвери (Storage Pool + WAL, block_dev, partition, AHCI/NVMe/VirtIO-Blk/USB, AHCI, VirtIO-Blk, ATA, VirtIO-GPU/VirGL, BGA, HDA/AC97/SB16/VirtIO-Sound)
 │   ├── fs/                     # Реалізація 64-бітної екстентної файлової системи IPO_FS у ядрі
 │   ├── net/                    # Стек TCP/IP рівня bare-metal із динамічним rx_packet_buf та POSIX-сокетами
 │   ├── graphics/               # Віконний менеджер і графічне ядро рендерингу TinyGL

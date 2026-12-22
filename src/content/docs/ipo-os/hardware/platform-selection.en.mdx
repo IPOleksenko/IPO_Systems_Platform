@@ -1,41 +1,39 @@
 ---
 title: "Platform Selection & Chipsets"
-description: "Selecting motherboards, host chipsets, and CPU generations compatible with IPO_OS and IPO_Boot_Firmware."
+description: "Selecting real PC motherboards, chipsets, and CPU generations for IPO_Boot_Firmware, IPO_BIOS, and IPO_OS."
 ---
 
 # Platform Selection & Chipsets
 
-Choosing the right motherboard and processor is critical when assembling a physical machine for the IPO Systems Platform. Because `IPO_Boot_Firmware` initializes DRAM via Memory Reference Code (MRC) and `IPO_OS` accesses legacy storage controllers, the hardware must strictly match supported chipset register sets.
+Choosing the right real motherboard and processor depends on whether you want to **replace the motherboard flash chip with `IPO_Boot_Firmware`** or **boot `IPO_OS` from the board's factory BIOS**.
 
 ---
 
-## 🧭 Chipset Compatibility Matrix
+## 🧭 Real-PC Chipset & Platform Matrix
 
-| Chipset Family | Generation | Status | MRC Support in Boot Firmware | Storage Mode Required |
-| :--- | :--- | :---: | :--- | :--- |
-| **Intel i440FX / i440BX** | Pentium II / III | **Fully Supported** | Complete SDRAM MRC sequence | Native 40-pin PATA / IDE Master |
-| **Intel Q35 / G33 / ICH9** | Core 2 Duo / Quad | **Fully Supported** | Supported (ICH9 PAM + PCI probe) | SATA in IDE / Legacy mode |
-| **Intel 865G / 875P / ICH5** | Pentium 4 (Socket 478) | **Supported with BIOS** | Requires standard BIOS (IPO_BIOS) | Primary PATA / IDE Controller |
-| **Modern Intel (Core i3–i9)** | 1st–14th Gen Core | **Incompatible** | Lacks Intel FSP; Boot Guard blocks SPI | Requires UEFI / AHCI emulation |
-| **AMD Zen (AM4 / AM5)** | Ryzen 1000–9000 | **Incompatible** | Handled by AMD PSP before reset vector | Non-PC-AT bootstrap sequence |
+| Chipset / Platform | Typical CPUs | Direct SPI Flash (`IPO_Boot_Firmware` + `IPO_BIOS`) | Factory BIOS / CSM + `IPO_OS` |
+| :--- | :--- | :--- | :--- |
+| **Classic ISA / `i430FX`** | `i386`, `i486`, `Pentium` / `MMX` | Requires board-specific RAM init | Yes (kernel: `i386+`; standard apps: `i486+`) |
+| **Intel `i440FX` / `i440BX`** | `Pentium II` / `III`, `Celeron` | **Supported** (SDRAM MRC + PAM shadow RAM) | Yes (IDE / PATA, PCI, USB) |
+| **Intel `Q35` / `G33` / `ICH9`** | `Core 2 Duo` / `Quad` | **Supported** (ICH9 PAM + PCI probe) | Yes (AHCI, IDE, PCIe/NVMe, USB) |
+| **Intel `865G` / `875P` / `ICH5`** | `Pentium 4` (Socket 478) | Requires board-specific MRC | Yes (incl. SSE2 apps on Pentium 4) |
+| **Modern Intel (Core / Xeon)** | Core i3–i9, Xeon (64-bit x86-64) | **Blocked** (Intel Boot Guard / FSP) | Only when Legacy CSM is available |
+| **AMD `K6`–`Zen` (Athlon / Ryzen / EPYC)** | K6-2, Athlon, Opteron, Ryzen, EPYC | **Blocked on Zen/PSP** (requires vendor boot) | Only when Legacy BIOS / CSM is available |
 
-<Callout type="warning" title="Why Modern Chipsets Cannot Boot Custom Reset ROMs">
-Modern Intel and AMD processors do not begin execution directly at `0xFFFFFFF0` in conventional flash. Intel Boot Guard cryptographically authenticates Microcode and BIOS Interface Tables (FIT) before releasing CPU reset. AMD platforms rely on the Platform Security Processor (PSP / ARM core). For bare-metal SPI experiments, choose **Intel i440FX** or **Intel Q35/ICH9** platforms.
+<Callout type="warning" title="Why Modern Physical Motherboards Block Custom Reset ROMs">
+Modern physical Intel and AMD platforms do not hand control directly to custom code at `0xFFFFFFF0` in SPI flash. Intel Boot Guard cryptographically authenticates microcode and FIT tables before releasing CPU reset, and AMD Zen platforms execute Platform Security Processor (PSP) firmware first. For bare-metal SPI flashing experiments, use **Intel `i440FX`** or **`Q35 / ICH9`** motherboards.
 </Callout>
 
 ---
 
-## 🔌 BIOS vs. Custom Boot Firmware Modes
+## 🔌 Deployment Models on Real Hardware
 
-When running on physical hardware, two deployment models exist:
+### Model 1: Full Bare-Metal Stack (`IPO_Boot_Firmware` + `IPO_BIOS` + `IPO_OS`)
+- The motherboard flash chip is programmed with `boot_firmware.bin` (embedding `IPO_BIOS`).
+- The CPU starts directly at reset vector `0xFFFFFFF0`.
+- Best suited for **`i440FX`** or **`Q35 / ICH9`** motherboards with socketed or clip-accessible flash.
 
-### Model 1: Full Bare-Metal Stack (IPO_Boot_Firmware + IPO_BIOS + IPO_OS)
-- Flash chip on the motherboard is rewritten with `build/boot_firmware.bin`.
-- CPU starts at reset vector `0xFFFFFFF0`.
-- Requires i440FX or Q35 motherboard with socketed or clip-accessible SPI/DIP flash.
-
-### Model 2: Standard Factory BIOS + IPO_OS
-- Motherboard keeps its factory BIOS.
-- Storage drive (HDD, SSD, or USB) is formatted with `IPO_FS` and loaded with the IPO_OS MBR bootloader.
-- The factory BIOS performs POST and executes the IPO_OS MBR at `0x0000:7C00`.
-- Compatible with a wider variety of vintage x86 motherboards (including Pentium 4, Athlon XP).
+### Model 2: Factory BIOS / CSM + `IPO_OS`
+- The motherboard retains its factory BIOS (with Legacy BIOS / CSM enabled).
+- A storage drive (ATA/IDE, AHCI SATA, NVMe, or USB 1.1/2.0/3.0) holds `IPO_OS` and `IPO_FS`.
+- The factory BIOS loads the `IPO_OS` MBR at `0x0000:7C00`.

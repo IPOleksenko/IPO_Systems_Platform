@@ -1,6 +1,6 @@
 ---
 title: "QEMU, Bochs & VirtualBox Setup"
-description: "Configuring, running, and debugging IPO_OS across major x86 virtual machines and emulators."
+description: "Practical guide to running IPO_Boot_Firmware, IPO_BIOS, and IPO_OS in QEMU, Bochs, VirtualBox, and the browser emulator."
 ---
 
 import SharedCode from '../../../../components/SharedCode.astro';
@@ -8,59 +8,58 @@ import Callout from '../../../../components/Callout.astro';
 
 # QEMU, Bochs & VirtualBox Setup
 
-Emulators provide instant iteration cycles and cycle-accurate hardware introspection without risking physical hardware.
+If you do not have a dedicated PC on hand, you can run the platform inside a virtual machine or directly in the built-in browser emulator.
 
 ---
 
-## 🚀 Running in QEMU (Primary Development Platform)
-
-QEMU (`qemu-system-x86_64`) is the reference emulator used during active development.
+## 🚀 Running in QEMU
 
 ### Full Command Line Configuration:
 <SharedCode id="qemu-full-stack-run" />
 
-### Storage Architecture in QEMU:
-- **Drive 0 (`build/disks/disk.img`):** Contains the MBR bootloader and concatenated kernel binary.
-- **Drive 1 (`build/disks/disk.img`):** Optional 512 MB raw auxiliary disk image. A newly created image is blank; IPO_OS does not pre-populate it with applications.
-
-### Networking Options: TAP vs. User Mode
-- **TAP Mode (`NET_MODE=tap`):** Direct Layer 2 host interface (`tap0`). All 65,535 ports are routable between host (`192.168.7.1`) and guest (`192.168.7.2`).
-- **User Mode (`NET_MODE=user`):** QEMU SLIRP NAT with forwarded ports (`8080`, `8000`).
+### Supported Device Options in QEMU:
+- **Storage:** ATA/IDE, AHCI SATA (`512B`/`512e`), NVMe (`512B`/`4Kn`), VirtIO-Blk PCI (`1AF4:1001` legacy/transitional & `1AF4:1042` modern, `4Kn`), VirtIO-MMIO (v1/v2), and USB Mass Storage (UHCI, OHCI, EHCI, xHCI).
+- **Video:** `-vga std` (Bochs VBE), `-vga cirrus`, `-vga qxl`, `-vga vmware`, `-device virtio-gpu-pci` / `virtio-vga-gl`, legacy ISA VGA (`-M isapc`), and `-vga none` (headless).
+- **Audio:** `virtio-sound-pci`, `intel-hda` (`hda-micro`), `AC97`, `ES1370`, `sb16`, and PC Speaker.
+- **Networking:** `rtl8139`, `e1000`, or `virtio-net-pci` via `/kmods/rtl8139` (TAP `NET_MODE=tap` or SLIRP NAT `NET_MODE=user`).
 
 ---
 
-## 📦 Running in Bochs x86 PC Emulator
+## 📦 Running in Bochs
 
-Bochs provides cycle-accurate emulation and comprehensive hardware I/O port logging.
-
-### `bochsrc.txt` Reference:
+### `bochsrc.txt` Example:
 ```ini
-megs: 2048
-romimage: file=/usr/share/bochs/BIOS-bochs-latest
-vgaromimage: file=/usr/share/bochs/VGABIOS-lgpl-latest
+megs: 512
+romimage: file=build/bios.bin
+vgaromimage: file=/path/to/VGABIOS-lgpl-latest
 ata0: enabled=1, ioaddr1=0x1f0, ioaddr2=0x3f0, irq=14
-ata0-master: type=disk, path="build/disks/disk.img", mode=flat, cylinders=1024, heads=16, spt=63
-ata0-slave:  type=disk, path="build/disks/disk.img", mode=flat
+ata0-master: type=disk, path="build/disks/disk.img", mode=flat
 pci: enabled=1, chipset=i440fx
-pnic: enabled=1, mac=52:54:00:12:34:56, ethmod=tuntap, ethdev=tap0
 sb16: enabled=1, midimode=0, wavemode=1, dmatimer=250000
 boot: disk
+com1: enabled=1, mode=file, dev=serial.log
 log: bochsout.txt
 mouse: enabled=1, type=ps2
 ```
 
 ---
 
+## 🌐 Browser WebAssembly Emulator (v86)
+
+The built-in [Online Emulator](/IPO_Systems_Platform/en/emulator) runs the platform in WebAssembly and lets you toggle individual `IPO_*` components on or off:
+- Full stack: `IPO_Boot_Firmware → IPO_BIOS → IPO_OS`
+- `IPO_Boot_Firmware + IPO_BIOS` (no disk / no OS)
+- `IPO_Boot_Firmware` standalone
+- `IPO_BIOS + IPO_OS` or `IPO_BIOS` standalone
+- `IPO_OS` only (using the bundled Bochs BIOS fallback)
+
+---
+
 ## 🖥️ Running in Oracle VirtualBox
 
-1. **Create Virtual Machine:**
-   - Type: `Other`, Version: `Other/Unknown (32-bit)`, Memory: `2048 MB`.
-2. **Storage Controller:**
-   - Add **IDE Controller** (PIIX4).
-   - Convert raw image to VDI:
-     ```bash
-     VBoxManage convertfromraw build/disks/disk.img build/IPO_OS.vdi --format VDI
-     ```
-   - Attach `IPO_OS.vdi` as Primary Master.
-3. **Network Adapter:**
-   - Adapter Type: **Realtek RTL8139** (`0x10EC:0x8139`), **Intel E1000 / PRO/1000**, or **VirtIO-Net** (all supported via `/kmods/rtl8139`). Note: AMD PCnet is not supported by the kernel.
+1. **Create Virtual Machine:** Type `Other`, Version `Other/Unknown (32-bit)` or `(64-bit)`, RAM `512–2048 MB`.
+2. **Storage Controller:** Add **IDE** (PIIX4), **AHCI**, or **NVMe**; convert raw image:
+   ```bash
+   VBoxManage convertfromraw build/disks/disk.img build/IPO_OS.vdi --format VDI
+   ```
+3. **Network Adapter:** **Realtek RTL8139** (`0x10EC:0x8139`), **Intel E1000 / PRO/1000**, or **VirtIO-Net** (via `/kmods/rtl8139`). AMD PCnet is not supported.

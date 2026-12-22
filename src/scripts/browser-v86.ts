@@ -9,19 +9,27 @@ type Manifest = {
   assets: {
     boot_firmware: Asset;
     bios: Asset;
+    fallback_bios?: Asset;
     disk_installed: Asset;
   };
+};
+type BootLayers = {
+  bootFirmware: boolean;
+  bios: boolean;
+  os: boolean;
 };
 type DiskMetadata = {
   baseSha256: string;
   byteLength: number;
   chunkSize: number;
 };
-type PreparedMachineAssets = {
-  bootFirmware: Uint8Array;
-  bios: Uint8Array;
-  installedDisk: Uint8Array;
-  diskSha256: string;
+type AssetCache = {
+  manifest?: Manifest;
+  bootFirmware?: Uint8Array;
+  bios?: Uint8Array;
+  fallbackBios?: Uint8Array;
+  installedDisk?: Uint8Array;
+  diskSha256?: string;
 };
 
 const root = document.querySelector<HTMLElement>('[data-v86-emulator]');
@@ -49,9 +57,16 @@ if (root) {
   const fullscreenButtons = root.querySelectorAll<HTMLButtonElement>('[data-fullscreen]');
   const progressBar = root.querySelector<HTMLElement>('[data-progress]');
   const progressLabel = root.querySelector<HTMLElement>('[data-progress-label]');
+  const chainLabel = root.querySelector<HTMLElement>('[data-boot-chain]');
+  const activeChainSpec = document.querySelector<HTMLElement>('[data-active-chain]');
+  const layerHint = root.querySelector<HTMLElement>('[data-layer-hint]');
+  const toggleBootFirmware = root.querySelector<HTMLInputElement>('[data-layer-toggle="boot_firmware"]');
+  const toggleBios = root.querySelector<HTMLInputElement>('[data-layer-toggle="bios"]');
+  const toggleOs = root.querySelector<HTMLInputElement>('[data-layer-toggle="os"]');
   let windowedCanvasStyle: { width: string; height: string; transform: string } | undefined;
   let emulator: V86Instance | undefined;
-  let preparedMachineAssets: PreparedMachineAssets | undefined;
+  const assetCache: AssetCache = {};
+  let activeLayers: BootLayers | undefined;
   let restartInProgress = false;
   let serialLine = '';
   let osBooted = false;
@@ -372,12 +387,76 @@ if (root) {
     return bytes;
   };
 
+  const getSelectedLayers = (): BootLayers => ({
+    bootFirmware: toggleBootFirmware ? toggleBootFirmware.checked : true,
+    bios: toggleBios ? toggleBios.checked : true,
+    os: toggleOs ? toggleOs.checked : true,
+  });
+
+  const validateLayers = (layers: BootLayers): { valid: boolean; error?: string; chain: string } => {
+    if (!layers.bootFirmware && !layers.bios && !layers.os) {
+      return { valid: false, error: labels.layerErrEmpty ?? 'Enable at least one component.', chain: '—' };
+    }
+    if (layers.bootFirmware && !layers.bios && layers.os) {
+      return {
+        valid: false,
+        error: labels.layerErrNeedBios ?? 'IPO_Boot_Firmware requires IPO_BIOS to boot IPO_OS.',
+        chain: 'IPO_Boot_Firmware → [?] → IPO_OS',
+      };
+    }
+    const parts: string[] = [];
+    if (layers.bootFirmware) parts.push('IPO_Boot_Firmware');
+    if (layers.bios) parts.push('IPO_BIOS');
+    else if (layers.os) parts.push(labels.layerFallbackBios ?? 'Bochs BIOS (v86)');
+    if (layers.os) parts.push('IPO_OS');
+    return { valid: true, chain: parts.join(' → ') };
+  };
+
+  const syncLayerUi = () => {
+    const layers = getSelectedLayers();
+    const check = validateLayers(layers);
+    if (chainLabel) chainLabel.textContent = `v86 → ${check.chain}`;
+    if (activeChainSpec) activeChainSpec.textContent = check.chain;
+    const differsFromRunning = Boolean(
+      emulator && activeLayers && (
+        activeLayers.bootFirmware !== layers.bootFirmware ||
+        activeLayers.bios !== layers.bios ||
+        activeLayers.os !== layers.os
+      )
+    );
+    if (layerHint) {
+      if (!check.valid && check.error) {
+        layerHint.hidden = false;
+        layerHint.dataset.tone = 'error';
+        layerHint.textContent = check.error;
+      } else if (differsFromRunning) {
+        layerHint.hidden = false;
+        layerHint.dataset.tone = 'info';
+        layerHint.textContent = labels.layerApplyHint ?? 'Press Restart VM to apply changes.';
+      } else {
+        layerHint.hidden = true;
+        delete layerHint.dataset.tone;
+        layerHint.textContent = '';
+      }
+    }
+    if (startButton) startButton.disabled = Boolean(emulator) || !check.valid;
+    if (restartButton) restartButton.disabled = !emulator || !check.valid;
+  };
+
   const setButtonState = (running: boolean) => {
-    if (startButton) startButton.disabled = running;
-    if (restartButton) restartButton.disabled = !running;
     fullscreenButtons.forEach((button) => {
       button.disabled = !running;
     });
+    syncLayerUi();
+  };
+
+  const getManifest = async (): Promise<Manifest> => {
+    if (!assetCache.manifest) {
+      const manifestResponse = await fetch(`${base}emulator/manifest.json`);
+      if (!manifestResponse.ok) throw new Error(`Could not load emulator manifest: HTTP ${manifestResponse.status}`);
+      assetCache.manifest = (await manifestResponse.json()) as Manifest;
+    }
+    return assetCache.manifest;
   };
 
   const teardown = async () => {
@@ -387,6 +466,9 @@ if (root) {
     }
     await emulator?.destroy();
     emulator = undefined;
+    activeLayers = undefined;
+    activeDisk = undefined;
+    activeDiskBaseSha256 = undefined;
     dirtyDiskChunks.clear();
     if (launchIndicator) launchIndicator.hidden = true;
     setButtonState(false);
@@ -394,54 +476,85 @@ if (root) {
 
   const boot = async () => {
     if (!startButton || !screen || emulator) return;
+    const layers = getSelectedLayers();
+    const check = validateLayers(layers);
+    if (!check.valid) {
+      syncLayerUi();
+      return;
+    }
     startButton.disabled = true;
     root.querySelector<HTMLElement>('[data-splash]')?.setAttribute('hidden', '');
     osBooted = false;
     setStatus(labels.downloading ?? 'Downloading system images…', 'working');
-    log('Preparing v86 and loading verified IPO images.');
+    log(`Preparing v86 (${check.chain}).`);
     try {
-      if (!preparedMachineAssets) {
-        const manifestResponse = await fetch(`${base}emulator/manifest.json`);
-        if (!manifestResponse.ok) throw new Error(`Could not load emulator manifest: HTTP ${manifestResponse.status}`);
-        const manifest = (await manifestResponse.json()) as Manifest;
-        const [bootFirmware, bios, installedDisk] = await Promise.all([
-          verifiedAsset(manifest.assets.boot_firmware, 'IPO_Boot_Firmware'),
-          verifiedAsset(manifest.assets.bios, 'IPO_BIOS'),
-          verifiedAsset(manifest.assets.disk_installed, 'disk-installed.img'),
-        ]);
-        preparedMachineAssets = {
-          bootFirmware,
-          bios,
-          installedDisk,
-          diskSha256: manifest.assets.disk_installed.sha256,
-        };
-      }
-      const { bootFirmware, bios } = preparedMachineAssets;
-      const osDisk = await loadSavedDisk(
-        new Uint8Array(preparedMachineAssets.installedDisk),
-        preparedMachineAssets.diskSha256,
-      );
-      log('Verified separate IPO_Boot_Firmware and IPO_BIOS BIOS images.');
-      log(`Attached disk-installed.img as the single primary disk (${Math.round(osDisk.byteLength / (1024 * 1024))} MiB), with IPO_FS and applications pre-installed.`);
-      setStatus(labels.starting ?? 'Starting v86…', 'working');
-      osBooted = false;
+      const manifest = await getManifest();
+      const tasks: Array<Promise<void>> = [];
 
-      const runtimeUrl = new URL(`${base}emulator/libv86.mjs`, window.location.href).href;
-      const { V86 } = await import(/* @vite-ignore */ runtimeUrl) as typeof import('v86');
-      const v86 = new V86({
+      if (layers.bootFirmware && !assetCache.bootFirmware) {
+        tasks.push(verifiedAsset(manifest.assets.boot_firmware, 'IPO_Boot_Firmware').then((b) => {
+          assetCache.bootFirmware = b;
+        }));
+      }
+      if (layers.bios && !assetCache.bios) {
+        tasks.push(verifiedAsset(manifest.assets.bios, 'IPO_BIOS').then((b) => {
+          assetCache.bios = b;
+        }));
+      }
+      if (!layers.bios && layers.os && !assetCache.fallbackBios) {
+        if (!manifest.assets.fallback_bios) {
+          throw new Error('v86 Bochs BIOS fallback image is missing from emulator manifest.');
+        }
+        tasks.push(verifiedAsset(manifest.assets.fallback_bios, 'Bochs BIOS fallback').then((b) => {
+          assetCache.fallbackBios = b;
+        }));
+      }
+      if (layers.os && !assetCache.installedDisk) {
+        tasks.push(verifiedAsset(manifest.assets.disk_installed, 'disk-installed.img').then((b) => {
+          assetCache.installedDisk = b;
+          assetCache.diskSha256 = manifest.assets.disk_installed.sha256;
+        }));
+      }
+      await Promise.all(tasks);
+
+      const v86Options: Record<string, unknown> = {
         wasm_path: `${base}emulator/v86.wasm`,
         memory_size: 512 * 1024 * 1024,
         vga_memory_size: 8 * 1024 * 1024,
-        bios: { buffer: bios.buffer as ArrayBuffer },
-        boot_firmware: { buffer: bootFirmware.buffer as ArrayBuffer },
-        vga_bios: { url: `${base}emulator/vgabios.bin` },
-        hda: { buffer: osDisk.buffer as ArrayBuffer },
         screen: { container: screen, use_graphical_text: true },
         uart1: true,
         autostart: false,
         log_level: 0,
-      });
+      };
+
+      if (layers.bootFirmware && assetCache.bootFirmware) {
+        v86Options.boot_firmware = { buffer: assetCache.bootFirmware.slice().buffer };
+        log('Loaded IPO_Boot_Firmware reset image (1 MiB).');
+      }
+      if (layers.bios && assetCache.bios) {
+        v86Options.bios = { buffer: assetCache.bios.slice().buffer };
+        v86Options.vga_bios = { url: `${base}emulator/vgabios.bin` };
+        log('Loaded IPO_BIOS ROM image (256 KiB).');
+      } else if (!layers.bios && layers.os && assetCache.fallbackBios) {
+        v86Options.bios = { buffer: assetCache.fallbackBios.slice().buffer };
+        v86Options.vga_bios = { url: `${base}emulator/vgabios.bin` };
+        log('IPO_BIOS disabled: using bundled Bochs BIOS fallback to boot IPO_OS.');
+      }
+
+      if (layers.os && assetCache.installedDisk && assetCache.diskSha256) {
+        const osDisk = await loadSavedDisk(new Uint8Array(assetCache.installedDisk), assetCache.diskSha256);
+        v86Options.hda = { buffer: osDisk.buffer as ArrayBuffer };
+        log(`Attached disk-installed.img as primary disk (${Math.round(osDisk.byteLength / (1024 * 1024))} MiB).`);
+      } else {
+        log('IPO_OS disabled: no primary disk attached.');
+      }
+
+      setStatus(labels.starting ?? 'Starting v86…', 'working');
+      const runtimeUrl = new URL(`${base}emulator/libv86.mjs`, window.location.href).href;
+      const { V86 } = await import(/* @vite-ignore */ runtimeUrl) as typeof import('v86');
+      const v86 = new V86(v86Options as ConstructorParameters<typeof V86>[0]);
       emulator = v86;
+      activeLayers = layers;
       v86.add_listener('download-progress', ({ loaded, total }) => {
         setProgress(loaded, total);
       });
@@ -450,7 +563,7 @@ if (root) {
         if (byte === 10 || serialLine.length > 240) {
           const line = serialLine.trimEnd();
           log(line);
-          if (line.includes(osReadyMarker)) {
+          if (layers.os && line.includes(osReadyMarker)) {
             osBooted = true;
             setStatus(labels.booted ?? 'IPO_OS booted successfully.', 'ready');
           }
@@ -468,19 +581,27 @@ if (root) {
           reject(new Error(`v86 could not load ${error.file_name}`));
         });
       });
-      v86.set_hda_write_callback(addDirtyDiskRange);
+      if (layers.os) {
+        v86.set_hda_write_callback(addDirtyDiskRange);
+      }
       await v86.run();
       v86.keyboard_set_enabled(true);
       v86.mouse_set_enabled(true);
       setButtonState(true);
       if (diskSaveTimer !== undefined) window.clearInterval(diskSaveTimer);
-      diskSaveTimer = window.setInterval(() => {
-        void persistDisk().catch(reportDiskSaveError);
-      }, 1000);
+      if (layers.os) {
+        diskSaveTimer = window.setInterval(() => {
+          void persistDisk().catch(reportDiskSaveError);
+        }, 1000);
+        log('Disk changes are automatically saved to this browser.');
+        setStatus(osBooted ? (labels.booted ?? 'IPO_OS booted successfully.') : (labels.running ?? 'v86 started'), osBooted ? 'ready' : 'working');
+      } else {
+        osBooted = true;
+        if (launchIndicator) launchIndicator.hidden = true;
+        setStatus((labels.layerRunningStandalone ?? 'Running: {chain}').replace('{chain}', check.chain), 'ready');
+      }
       if (progressWrap) progressWrap.hidden = true;
-      log('Disk changes are automatically saved to this browser.');
-      setStatus(osBooted ? (labels.booted ?? 'IPO_OS booted successfully.') : (labels.running ?? 'v86 started'), osBooted ? 'ready' : 'working');
-      log('v86 started with the IPO_Boot_Firmware. Check serial output for the boot result.');
+      log(`v86 started: ${check.chain}. Check serial output for the boot result.`);
     } catch (error) {
       console.error('[v86] Startup failed:', error);
       log(`Startup failed: ${String(error)}`);
@@ -488,6 +609,11 @@ if (root) {
       await teardown();
     }
   };
+
+  [toggleBootFirmware, toggleBios, toggleOs].forEach((input) => {
+    input?.addEventListener('change', syncLayerUi);
+  });
+  syncLayerUi();
 
   startButton?.addEventListener('click', () => void boot());
   restartButton?.addEventListener('click', () => {

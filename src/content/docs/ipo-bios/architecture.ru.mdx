@@ -50,22 +50,27 @@ INT 1Ah     0x0000:0x0068   Сервисы часов реального вре�
 
 ## 🔍 Многошинное обнаружение накопителей (`src/pci_scan.asm`)
 
-Написанная на 100% на ассемблере NASM, IPO_BIOS сканирует шины PCI 0..7 через порты ввода-вывода `0x0CF8` (Address) и `0x0CFC` (Data):
+Написанная на 100% на ассемблере NASM, IPO_BIOS рекурсивно сканирует PCI-мосты (**до 256 шин**, предварительная проверка корневых шин `1..255` в `EBDA_PCI_ROOT_MAP_OFF`) через порты ввода-вывода `0x0CF8` (Address) и `0x0CFC` (Data):
 
 ```asm
 pci_scan_devices:
-    ; Сканирует шины PCI 0..3 в поисках критического для загрузки оборудования
+    ; Рекурсивно сканирует до 256 шин PCI, слоты 0..31 (с учётом multi-function)
     ; Сохраняет флаги обнаруженного оборудования в Scratch RAM (0x0000:0x0540..0x056F)
     mov     byte [es:SCRATCH_AHCI_FOUND], 0
     mov     byte [es:SCRATCH_USB_FOUND], 0
     mov     byte [es:SCRATCH_VGA_FOUND], 0
 ```
 
-### Сканируемые подсистемы накопителей:
-1. **ATA IDE:** Классические контроллеры Parallel ATA на первичных портах `0x1F0` и вторичных `0x170`.
-2. **AHCI SATA:** Контроллеры Serial ATA (`pci_class == 0x01:0x06`), настраиваемые через регистры ABAR.
-3. **NVMe Express:** Контроллеры PCIe Non-Volatile Memory (`pci_class == 0x01:0x08`), инициализируемые очередями Admin Submission/Completion.
-4. **USB-накопители:** Поддерживается загрузка с USB-накопителей как через **EHCI (USB 2.0)** (Bulk-Only Transport), так и через **xHCI (USB 3.0)** (`src/usb_xhci.asm`, интегрирован через `entry.asm` и `int13.asm`).
+### Сканируемые подсистемы хранения и видео:
+1. **ATA IDE:** классические контроллеры Parallel ATA на первичных портах `0x1F0` и вторичных `0x170`.
+2. **AHCI SATA:** контроллеры Serial ATA (`pci_class == 0x01:0x06`) с регистрами ABAR (`512B`/`512e`).
+3. **NVMe Express:** контроллеры PCIe NVMe (`pci_class == 0x01:0x08`) с очередями Admin Submission/Completion (`512B`/`4Kn`).
+4. **USB Mass Storage (BOT):** полная поддержка **UHCI (USB 1.1, `src/usb_uhci.asm`)**, **OHCI (USB 1.1, `src/usb_ohci.asm`)**, **EHCI (USB 2.0, `src/usb_ehci.asm`)** и **xHCI (USB 3.0, `src/usb_xhci.asm`, вкл. NEC `uPD720201`/`uPD720202` и `4Kn`)**.
+5. **VirtIO-Blk PCI (`src/virtio_blk.asm`):** VirtIO 1.0 modern (`1AF4:1042` / transitional `1AF4:1001`) и legacy I/O BAR0 (`1AF4:1001`) с логическими секторами `512`/`1024`/`2048`/`4096` байт.
+6. **VirtIO-MMIO Block (`src/virtio_mmio.asm`):** сканирование `0xFEB00000` (32 слота, шаг `0x200`) для транспортов v1 и v2.
+7. **Legacy ISA VGA (`src/entry.asm`):** при отсутствии PCI-видеоадаптера (`SCRATCH_VGA_FOUND == 0`) проверяется порт `0x03CC != 0xFF` и выполняется `INT 10h AX=0003h` (исправлен пустой экран на `isapc`).
+
+Текущий размер `build/.bin/bios.bin` — **`44 059` Б** (~43 КиБ, слот 56 КиБ в `0xF0000..0xFDFFF`, итоговый ROM `256 KiB` из 4 банков по 64 КиБ, контрольная сумма `0x8B`).
 
 Обнаруженные диски динамически регистрируются в `INT 13h`, начиная с `0x80`, вплоть до архитектурного предела 8-битного `DL` (128 дисков), с использованием 8086-совместимого чтения PIO (`in`/`stosw`/`loop`).
 
