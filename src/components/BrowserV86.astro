@@ -74,8 +74,6 @@ const layersTitle = labels.layersTitle ?? getTranslation(lang, 'home.emulator_la
 const layerBootFirmware = labels.layerBootFirmware ?? getTranslation(lang, 'home.emulator_layer_boot_firmware');
 const layerBios = labels.layerBios ?? getTranslation(lang, 'home.emulator_layer_bios');
 const layerOs = labels.layerOs ?? getTranslation(lang, 'home.emulator_layer_os');
-const layerErrNeedBios = labels.layerErrNeedBios ?? getTranslation(lang, 'home.emulator_layer_err_need_bios');
-const layerErrEmpty = labels.layerErrEmpty ?? getTranslation(lang, 'home.emulator_layer_err_empty');
 const layerApplyHint = labels.layerApplyHint ?? getTranslation(lang, 'home.emulator_layer_apply_hint');
 const layerRunningStandalone = labels.layerRunningStandalone ?? getTranslation(lang, 'home.emulator_layer_running_standalone');
 const layerFallbackBios = labels.layerFallbackBios ?? getTranslation(lang, 'home.emulator_layer_fallback_bios');
@@ -94,11 +92,10 @@ const layerFallbackBios = labels.layerFallbackBios ?? getTranslation(lang, 'home
     booted: labels.booted,
     error: labels.error,
     restarting: labels.booting,
-    layerErrNeedBios,
-    layerErrEmpty,
     layerApplyHint,
     layerRunningStandalone,
     layerFallbackBios,
+    prepare: labels.prepare,
   })}
   data-prepare={labels.prepare}
   data-unsupported={labels.unsupported}
@@ -144,44 +141,17 @@ const layerFallbackBios = labels.layerFallbackBios ?? getTranslation(lang, 'home
         ws.classList.remove('is-split', 'is-screen', 'is-logs');
         ws.classList.add('is-' + mode);
         ws.setAttribute('data-layout', mode);
-        if (mode === 'screen' || mode === 'logs') {
-          ws.style.setProperty('grid-template-columns', '1fr', 'important');
-        } else {
-          ws.style.removeProperty('grid-template-columns');
-        }
       }
-
-      if (screen) {
-        if (mode === 'logs') {
-          screen.style.setProperty('display', 'none', 'important');
-        } else {
-          screen.style.setProperty('display', 'flex', 'important');
-          if (mode === 'screen') {
-            screen.style.setProperty('width', '100%', 'important');
-            screen.style.setProperty('border-right', 'none', 'important');
-          } else {
-            screen.style.removeProperty('width');
-            screen.style.removeProperty('border-right');
-          }
-        }
-      }
-
-      if (logs) {
-        if (mode === 'screen') {
-          logs.style.setProperty('display', 'none', 'important');
-        } else {
-          logs.style.setProperty('display', 'flex', 'important');
-          if (mode === 'logs') {
-            logs.style.setProperty('width', '100%', 'important');
-          } else {
-            logs.style.removeProperty('width');
-          }
-        }
-      }
+      if (screen) screen.removeAttribute('style');
+      if (logs) logs.removeAttribute('style');
 
       try {
         localStorage.setItem('ipo_emulator_view_mode', mode);
       } catch (e) {}
+
+      if (typeof window.__ipoFitEmulatorScreen === 'function') {
+        window.requestAnimationFrame(window.__ipoFitEmulatorScreen);
+      }
     };
 
     (function initLayoutSync() {
@@ -208,15 +178,15 @@ const layerFallbackBios = labels.layerFallbackBios ?? getTranslation(lang, 'home
     <span class="browser-v86__layers-label">{layersTitle}:</span>
     <div class="browser-v86__layers-list">
       <label class="browser-v86__layer-chip">
-        <input type="checkbox" data-layer-toggle="boot_firmware" checked />
+        <input id="ipo-layer-boot-firmware" name="layer-boot-firmware" type="checkbox" data-layer-toggle="boot_firmware" checked />
         <span>{layerBootFirmware}</span>
       </label>
       <label class="browser-v86__layer-chip">
-        <input type="checkbox" data-layer-toggle="bios" checked />
+        <input id="ipo-layer-bios" name="layer-bios" type="checkbox" data-layer-toggle="bios" checked />
         <span>{layerBios}</span>
       </label>
       <label class="browser-v86__layer-chip">
-        <input type="checkbox" data-layer-toggle="os" checked />
+        <input id="ipo-layer-os" name="layer-os" type="checkbox" data-layer-toggle="os" checked />
         <span>{layerOs}</span>
       </label>
     </div>
@@ -258,13 +228,10 @@ const layerFallbackBios = labels.layerFallbackBios ?? getTranslation(lang, 'home
             {labels.fullscreenExit}
           </button>
           <div class="browser-v86__splash" data-splash>
-            <div class="browser-v86__mark" aria-hidden="true">IPO</div>
-            <strong>{splashSubtitle}</strong>
+            <div class="browser-v86__mark" aria-hidden="true" data-splash-mark>IPO</div>
+            <div class="browser-v86__splash-spinner" data-splash-spinner hidden aria-hidden="true"></div>
+            <strong data-splash-title>{splashSubtitle}</strong>
             <span data-boot-message>{labels.prepare}</span>
-          </div>
-          <div class="browser-v86__launch-indicator" data-launch-indicator hidden aria-hidden="true">
-            <div class="browser-v86__spinner"></div>
-            <span data-launch-label>{labels.loading}</span>
           </div>
         </div>
       </div>
@@ -278,7 +245,7 @@ const layerFallbackBios = labels.layerFallbackBios ?? getTranslation(lang, 'home
           </div>
           <div class="browser-v86__log-actions">
             <label class="browser-v86__log-autoscroll-label">
-              <input type="checkbox" data-log-autoscroll checked />
+              <input id="ipo-log-autoscroll" name="log-autoscroll" type="checkbox" data-log-autoscroll checked />
               <span>{logsAutoscroll}</span>
             </label>
             <button type="button" class="browser-v86__log-btn" data-log-copy title={logsCopy}>
@@ -334,12 +301,14 @@ const layerFallbackBios = labels.layerFallbackBios ?? getTranslation(lang, 'home
   </div>
   <div class="browser-v86__notes">
     <p class="browser-v86__instructions">{labels.instructions}</p>
-    <a class="browser-v86__license" href={`${base}emulator/COPYING.v86`} target="_blank" rel="noopener noreferrer">
-      {labels.license}
-    </a>
-    <a class="browser-v86__license" href={`${base}emulator/COPYING.LESSER`} target="_blank" rel="noopener noreferrer">
-      {labels.vgaBiosLicense}
-    </a>
+    <div class="browser-v86__licenses">
+      <a class="browser-v86__license" href={`${base}emulator/COPYING.v86`} target="_blank" rel="noopener noreferrer">
+        {labels.license}
+      </a>
+      <a class="browser-v86__license" href={`${base}emulator/COPYING.LESSER`} target="_blank" rel="noopener noreferrer">
+        {labels.vgaBiosLicense}
+      </a>
+    </div>
   </div>
 </section>
 
@@ -353,6 +322,8 @@ const layerFallbackBios = labels.layerFallbackBios ?? getTranslation(lang, 'home
     margin: 0 auto 4rem;
     max-width: 90rem;
     padding: 0 1rem;
+    box-sizing: border-box;
+    width: 100%;
   }
 
   .browser-v86__heading {
@@ -363,17 +334,23 @@ const layerFallbackBios = labels.layerFallbackBios ?? getTranslation(lang, 'home
     margin-bottom: 1.25rem;
   }
 
+  .browser-v86__heading > div:first-child {
+    min-width: 0;
+  }
+
   .browser-v86__eyebrow {
+    display: block;
     color: var(--accent-primary);
     font: 600 0.78rem/1.4 var(--font-mono);
-    letter-spacing: 0.07em;
+    letter-spacing: 0.05em;
     text-transform: uppercase;
+    overflow-wrap: anywhere;
   }
 
   .browser-v86__heading h2 {
     margin: 0.5rem 0;
     border: 0;
-    font-size: clamp(1.5rem, 3vw, 2rem);
+    font-size: clamp(1.4rem, 3vw, 2rem);
   }
 
   .browser-v86__heading p {
@@ -382,23 +359,24 @@ const layerFallbackBios = labels.layerFallbackBios ?? getTranslation(lang, 'home
     color: var(--text-secondary);
   }
 
+  .browser-v86__meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.6rem 0.8rem;
+    flex-shrink: 0;
+  }
+
   .browser-v86__live {
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
-    flex: 0 0 auto;
     padding: 0.4rem 0.7rem;
     border: 1px solid var(--border-color);
     border-radius: 999px;
     color: var(--text-secondary);
     font: 600 0.75rem/1 var(--font-mono);
     white-space: nowrap;
-  }
-
-  .browser-v86__meta {
-    display: flex;
-    align-items: center;
-    gap: 0.8rem;
   }
 
   .browser-v86__meta > a,
@@ -413,13 +391,14 @@ const layerFallbackBios = labels.layerFallbackBios ?? getTranslation(lang, 'home
     height: 0.5rem;
     border-radius: 50%;
     background: #9098a8;
+    flex-shrink: 0;
   }
 
   .browser-v86__layers {
     display: flex;
     align-items: center;
     flex-wrap: wrap;
-    gap: 0.65rem 1rem;
+    gap: 0.55rem 0.9rem;
     margin-bottom: 0.85rem;
     padding: 0.65rem 0.9rem;
     border: 1px solid var(--border-color);
@@ -430,7 +409,7 @@ const layerFallbackBios = labels.layerFallbackBios ?? getTranslation(lang, 'home
 
   .browser-v86__layers-label {
     color: var(--text-secondary);
-    font: 600 0.76rem/1 var(--font-mono);
+    font: 600 0.74rem/1 var(--font-mono);
     text-transform: uppercase;
     letter-spacing: 0.04em;
   }
@@ -438,22 +417,22 @@ const layerFallbackBios = labels.layerFallbackBios ?? getTranslation(lang, 'home
   .browser-v86__layers-list {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.5rem;
+    gap: 0.45rem;
   }
 
   .browser-v86__layer-chip {
     display: inline-flex;
     align-items: center;
     gap: 0.4rem;
-    padding: 0.3rem 0.65rem;
+    padding: 0.35rem 0.7rem;
     border: 1px solid var(--border-color);
     border-radius: 999px;
     background: var(--bg-primary);
     color: var(--text-primary);
-    font: 600 0.78rem/1.1 var(--font-mono);
+    font: 600 0.76rem/1.1 var(--font-mono);
     cursor: pointer;
     user-select: none;
-    transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+    transition: border-color 0.15s ease;
   }
 
   .browser-v86__layer-chip:hover {
@@ -471,40 +450,47 @@ const layerFallbackBios = labels.layerFallbackBios ?? getTranslation(lang, 'home
     font-size: 0.78rem;
   }
 
-  .browser-v86__layer-hint[data-tone="error"] {
-    color: #ef4444;
+  .browser-v86__layer-hint[data-tone="info"] {
+    color: var(--accent-primary);
     font-weight: 600;
   }
 
-  .browser-v86__layer-hint[data-tone="info"] {
-    color: var(--accent-primary);
+  .browser-v86__layer-hint[data-tone="error"] {
+    color: #f87171;
+    font-weight: 600;
   }
 
   .browser-v86__frame {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
     overflow: hidden;
     border: 1px solid #253342;
     border-radius: var(--radius-lg);
-    background: #101820;
+    background: #000;
     box-shadow: 0 1.25rem 3.5rem rgb(4 12 20 / 22%);
   }
 
   .browser-v86__toolbar {
     position: relative;
     z-index: 5;
-    display: grid;
-    grid-template-columns: 80px 1fr auto;
+    display: flex;
     align-items: center;
-    min-height: 2.8rem;
-    padding: 0 1rem;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    min-height: 2.9rem;
+    padding: 0.45rem 0.9rem;
     border-bottom: 1px solid #253342;
+    background: #101820;
     color: #b7c3ce;
     font: 0.76rem/1 var(--font-mono);
-    gap: 0.75rem;
+    gap: 0.55rem 0.75rem;
   }
 
   .browser-v86__lights {
     display: flex;
     gap: 0.35rem;
+    flex-shrink: 0;
   }
 
   .browser-v86__lights i {
@@ -519,20 +505,17 @@ const layerFallbackBios = labels.layerFallbackBios ?? getTranslation(lang, 'home
   .browser-v86__lights i:nth-child(3) { background: #34c749; }
 
   .browser-v86__view-modes {
-    position: relative;
-    z-index: 6;
     display: flex;
+    flex-wrap: wrap;
     justify-content: center;
     gap: 0.35rem;
   }
 
   .browser-v86__view-btn {
-    position: relative;
-    z-index: 7;
     display: inline-flex;
     align-items: center;
     gap: 0.35rem;
-    padding: 0.3rem 0.65rem;
+    padding: 0.35rem 0.65rem;
     border: 1px solid #344655;
     border-radius: 0.35rem;
     background: transparent;
@@ -540,8 +523,9 @@ const layerFallbackBios = labels.layerFallbackBios ?? getTranslation(lang, 'home
     font: inherit;
     font-size: 0.74rem;
     cursor: pointer;
-    transition: all 0.15s ease;
+    transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
     user-select: none;
+    white-space: nowrap;
   }
 
   .browser-v86__view-btn svg,
@@ -562,60 +546,58 @@ const layerFallbackBios = labels.layerFallbackBios ?? getTranslation(lang, 'home
     font-weight: 600;
   }
 
-  .browser-v86__controls { display: flex; justify-content: flex-end; }
+  .browser-v86__controls {
+    display: flex;
+    justify-content: flex-end;
+    flex-shrink: 0;
+  }
 
   .browser-v86__control {
-    padding: 0.35rem 0.55rem;
+    padding: 0.35rem 0.65rem;
     border: 1px solid #344655;
     border-radius: 0.35rem;
     background: transparent;
     color: inherit;
+    font: inherit;
+    font-size: 0.74rem;
     cursor: pointer;
+    white-space: nowrap;
   }
 
-  /* Workspace Layouts */
+  /* Fixed-height workspace so the emulator window never jumps or stretches */
   .browser-v86__workspace {
     display: grid;
-    min-height: clamp(18rem, 60vh, 38rem);
-    background: #0d141b;
+    height: clamp(24rem, 62vh, 38rem);
+    min-height: 0;
+    overflow: hidden;
+    background: #000;
   }
 
-  .browser-v86__workspace.is-split,
-  .browser-v86__workspace[data-layout="split"] {
-    grid-template-columns: 1.15fr 0.85fr;
+  .browser-v86__workspace.is-split {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    grid-template-rows: minmax(0, 1fr);
   }
 
-  .browser-v86__workspace.is-screen,
-  .browser-v86__workspace[data-layout="screen"] {
-    grid-template-columns: 1fr !important;
+  .browser-v86__workspace.is-screen {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
   }
 
-  .browser-v86__workspace.is-screen .browser-v86__log-pane,
-  .browser-v86__workspace[data-layout="screen"] .browser-v86__log-pane {
-    display: none !important;
+  .browser-v86__workspace.is-screen .browser-v86__log-pane {
+    display: none;
   }
 
-  .browser-v86__workspace.is-screen .browser-v86__screen-pane,
-  .browser-v86__workspace[data-layout="screen"] .browser-v86__screen-pane {
-    display: flex !important;
-    border-right: none !important;
-    width: 100% !important;
+  .browser-v86__workspace.is-screen .browser-v86__screen-pane {
+    border-right: none;
   }
 
-  .browser-v86__workspace.is-logs,
-  .browser-v86__workspace[data-layout="logs"] {
-    grid-template-columns: 1fr !important;
+  .browser-v86__workspace.is-logs {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
   }
 
-  .browser-v86__workspace.is-logs .browser-v86__screen-pane,
-  .browser-v86__workspace[data-layout="logs"] .browser-v86__screen-pane {
-    display: none !important;
-  }
-
-  .browser-v86__workspace.is-logs .browser-v86__log-pane,
-  .browser-v86__workspace[data-layout="logs"] .browser-v86__log-pane {
-    display: flex !important;
-    width: 100% !important;
+  .browser-v86__workspace.is-logs .browser-v86__screen-pane {
+    display: none;
   }
 
   .browser-v86__screen-pane {
@@ -623,91 +605,66 @@ const layerFallbackBios = labels.layerFallbackBios ?? getTranslation(lang, 'home
     display: flex;
     flex-direction: column;
     min-width: 0;
+    min-height: 0;
+    height: 100%;
+    overflow: hidden;
+    background: #000;
     border-right: 1px solid #253342;
-  }
-
-  .browser-v86__workspace.is-screen .browser-v86__screen-pane,
-  .browser-v86__workspace[data-layout="screen"] .browser-v86__screen-pane {
-    border-right: none;
   }
 
   .browser-v86__screen {
     position: relative;
-    display: grid;
-    flex: 1;
-    min-height: 100%;
-    place-items: center;
-    overflow: hidden;
-    background:
-      radial-gradient(ellipse at 50% 45%, rgb(33 71 83 / 55%), transparent 58%),
-      linear-gradient(145deg, #10232b, #101820 72%);
-  }
-
-  .browser-v86__screen canvas {
-    display: block;
-    width: 100%;
-    height: 100%;
-    max-height: 75vh;
-    object-fit: contain;
-    outline: none;
-    image-rendering: pixelated;
-  }
-
-  .browser-v86__screen:fullscreen {
-    display: grid;
-    width: 100vw;
-    height: 100vh;
-    min-height: 0;
-    place-items: center;
-    overflow: hidden;
-    background: #101820;
-  }
-
-  .browser-v86__screen:fullscreen .browser-v86__canvas {
-    display: grid;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 1 1 0;
     width: 100%;
     height: 100%;
     min-width: 0;
     min-height: 0;
-    place-items: center;
     overflow: hidden;
+    background: #000;
   }
 
-  .browser-v86__screen:fullscreen .browser-v86__canvas canvas,
-  .browser-v86__screen:fullscreen .browser-v86__text-screen {
-    grid-area: 1 / 1;
+  .browser-v86__canvas {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+    outline: none;
+    background: #000;
   }
 
-  .browser-v86__screen:fullscreen canvas {
-    width: 100% !important;
-    height: auto !important;
-    max-width: 100%;
-    max-height: 100%;
-  }
-
-  .browser-v86__fullscreen-exit {
-    display: none;
-  }
-
-  .browser-v86__screen:fullscreen .browser-v86__fullscreen-exit {
-    position: absolute;
-    z-index: 2;
-    top: 1rem;
-    right: 1rem;
+  .browser-v86__canvas canvas {
     display: block;
-    padding: 0.55rem 0.8rem;
-    border: 1px solid rgb(255 255 255 / 28%);
-    border-radius: 0.5rem;
-    background: rgb(16 24 32 / 85%);
-    color: #fff;
-    cursor: pointer;
-  }
-
-  .browser-v86__screen:fullscreen .browser-v86__text-screen {
     max-width: 100%;
     max-height: 100%;
-    font-size: clamp(14px, min(2.2vw, 3.2vh), 32px) !important;
-    line-height: 1 !important;
+    flex-shrink: 0;
+    background: #000;
+    outline: none;
+    image-rendering: pixelated;
+  }
+
+  .browser-v86__text-screen {
+    color: #fff;
+    background: #000;
+    max-width: 100%;
+    max-height: 100%;
+    overflow: hidden;
+    transform-origin: center center;
+  }
+
+  .browser-v86__screen:fullscreen {
+    width: 100vw;
+    height: 100vh;
+    background: #000;
+    padding: 0;
+    margin: 0;
   }
 
   @supports (height: 100dvh) {
@@ -716,74 +673,86 @@ const layerFallbackBios = labels.layerFallbackBios ?? getTranslation(lang, 'home
     }
   }
 
+  .browser-v86__fullscreen-exit {
+    display: none;
+  }
+
+  .browser-v86__screen:fullscreen .browser-v86__fullscreen-exit {
+    position: absolute;
+    z-index: 20;
+    top: 0.9rem;
+    right: 0.9rem;
+    display: inline-flex;
+    align-items: center;
+    padding: 0.5rem 0.85rem;
+    border: 1px solid rgb(255 255 255 / 32%);
+    border-radius: 0.5rem;
+    background: rgb(0 0 0 / 78%);
+    color: #fff;
+    font: 600 0.8rem/1 var(--font-mono);
+    cursor: pointer;
+  }
+
+  /* Splash covers the screen pane strictly before v86 starts — never overlaps running output */
   .browser-v86__splash {
     position: absolute;
-    z-index: 1;
+    z-index: 5;
     inset: 0;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 0.8rem;
-    padding: 2rem;
+    gap: 0.75rem;
+    padding: 1.5rem;
     background:
-      radial-gradient(ellipse at 50% 45%, rgb(33 71 83 / 62%), transparent 58%),
-      linear-gradient(145deg, #10232b, #101820 72%);
+      radial-gradient(ellipse at 50% 45%, rgb(33 71 83 / 55%), transparent 60%),
+      linear-gradient(145deg, #10232b, #0c141c 75%);
     color: #dce8e7;
     text-align: center;
+    overflow: hidden;
   }
 
-  .browser-v86__splash[hidden] { display: none; }
-
-  .browser-v86__launch-indicator {
-    position: absolute;
-    bottom: 1.25rem;
-    left: 50%;
-    transform: translateX(-50%);
-    z-index: 10;
-    display: inline-flex;
-    align-items: center;
-    gap: 0.65rem;
-    padding: 0.45rem 1rem;
-    border: 1px solid rgb(101 230 190 / 30%);
-    border-radius: 999px;
-    background: rgb(16 35 43 / 88%);
-    backdrop-filter: blur(8px);
-    color: var(--v86-accent);
-    font: 600 0.78rem/1 var(--font-mono);
-    box-shadow: 0 4px 16px rgb(0 0 0 / 40%);
-    pointer-events: none;
-    transition: opacity 0.2s ease;
-  }
-
-  .browser-v86__launch-indicator[hidden] {
+  .browser-v86__splash[hidden] {
     display: none !important;
   }
 
   .browser-v86__mark {
     display: grid;
-    width: 3.5rem;
-    height: 3.5rem;
+    width: 3.25rem;
+    height: 3.25rem;
     place-items: center;
-    margin-bottom: 0.35rem;
     border: 1px solid rgb(101 230 190 / 50%);
-    border-radius: 1rem;
+    border-radius: 0.9rem;
     color: var(--v86-accent);
-    font: 800 1rem/1 var(--font-mono);
-    box-shadow: 0 0 2.5rem rgb(101 230 190 / 15%);
+    font: 800 0.95rem/1 var(--font-mono);
+    box-shadow: 0 0 2rem rgb(101 230 190 / 15%);
   }
 
-  .browser-v86__splash strong { font-size: 1.05rem; }
-  .browser-v86__splash span { color: #aab9bd; font-size: 0.9rem; }
+  .browser-v86__mark[hidden],
+  .browser-v86__splash-spinner[hidden] {
+    display: none !important;
+  }
 
-  .browser-v86__spinner {
-    width: 1.15rem;
-    height: 1.15rem;
-    margin: 0;
-    border: 2px solid rgb(101 230 190 / 22%);
+  .browser-v86__splash strong {
+    font-size: clamp(0.95rem, 2vw, 1.08rem);
+    max-width: 28rem;
+  }
+
+  .browser-v86__splash span {
+    color: #b7c7cb;
+    font-size: 0.85rem;
+    line-height: 1.45;
+    max-width: 30rem;
+    overflow-wrap: anywhere;
+  }
+
+  .browser-v86__splash-spinner {
+    width: 2.25rem;
+    height: 2.25rem;
+    border: 3px solid rgb(101 230 190 / 22%);
     border-top-color: var(--v86-accent);
     border-radius: 50%;
-    animation: v86-spin 0.9s linear infinite;
+    animation: v86-spin 0.85s linear infinite;
   }
 
   @keyframes v86-spin { to { transform: rotate(360deg); } }
@@ -793,6 +762,9 @@ const layerFallbackBios = labels.layerFallbackBios ?? getTranslation(lang, 'home
     display: flex;
     flex-direction: column;
     min-width: 0;
+    min-height: 0;
+    height: 100%;
+    overflow: hidden;
     background: #080d12;
     color: #c5d1de;
     font-family: var(--font-mono, 'JetBrains Mono', 'Fira Code', monospace);
@@ -804,19 +776,22 @@ const layerFallbackBios = labels.layerFallbackBios ?? getTranslation(lang, 'home
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 0.5rem 0.85rem;
+    flex-wrap: wrap;
+    flex-shrink: 0;
+    padding: 0.5rem 0.75rem;
     background: #111a22;
     border-bottom: 1px solid #1e2c38;
-    gap: 0.75rem;
-    flex-wrap: wrap;
+    gap: 0.5rem 0.65rem;
   }
 
   .browser-v86__log-title {
     display: flex;
     align-items: center;
-    gap: 0.45rem;
+    flex-wrap: wrap;
+    gap: 0.4rem;
     font-weight: 600;
     color: #d8e4f0;
+    min-width: 0;
   }
 
   .browser-v86__log-counter {
@@ -825,22 +800,25 @@ const layerFallbackBios = labels.layerFallbackBios ?? getTranslation(lang, 'home
     background: #1e2c38;
     color: #8da1b5;
     font-size: 0.68rem;
+    white-space: nowrap;
   }
 
   .browser-v86__log-actions {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
+    flex-wrap: wrap;
+    gap: 0.3rem 0.38rem;
   }
 
   .browser-v86__log-autoscroll-label {
     display: inline-flex;
     align-items: center;
-    gap: 0.3rem;
-    font-size: 0.72rem;
+    gap: 0.28rem;
+    font-size: 0.69rem;
     color: #8da1b5;
     cursor: pointer;
     user-select: none;
+    white-space: nowrap;
   }
 
   .browser-v86__log-autoscroll-label input {
@@ -848,15 +826,16 @@ const layerFallbackBios = labels.layerFallbackBios ?? getTranslation(lang, 'home
   }
 
   .browser-v86__log-btn {
-    padding: 0.22rem 0.5rem;
+    padding: 0.24rem 0.42rem;
     border: 1px solid #2a3d4f;
     border-radius: 0.3rem;
     background: #16222c;
     color: #a6b8c9;
     font: inherit;
-    font-size: 0.7rem;
+    font-size: 0.68rem;
     cursor: pointer;
-    transition: all 0.15s ease;
+    white-space: nowrap;
+    transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
   }
 
   .browser-v86__log-btn:hover {
@@ -866,21 +845,21 @@ const layerFallbackBios = labels.layerFallbackBios ?? getTranslation(lang, 'home
   }
 
   .browser-v86__log-output {
-    flex: 1;
+    flex: 1 1 0;
+    min-height: 0;
     overflow-y: auto;
-    padding: 0.75rem;
-    max-height: 70vh;
-    min-height: 18rem;
+    overflow-x: hidden;
+    padding: 0.7rem;
     background: #080d12;
-    word-break: break-all;
+    overflow-wrap: anywhere;
     white-space: pre-wrap;
     user-select: text;
   }
 
   .browser-v86__log-empty {
-    color: #556777;
+    color: #6b7f92;
     font-style: italic;
-    padding: 1.5rem 0;
+    padding: 1.5rem 0.5rem;
     text-align: center;
   }
 
@@ -888,8 +867,9 @@ const layerFallbackBios = labels.layerFallbackBios ?? getTranslation(lang, 'home
   .browser-v86__serial-form {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
-    padding: 0.5rem 0.75rem;
+    flex-shrink: 0;
+    gap: 0.45rem;
+    padding: 0.5rem 0.7rem;
     background: #0d151e;
     border-top: 1px solid #1e2c38;
   }
@@ -897,6 +877,7 @@ const layerFallbackBios = labels.layerFallbackBios ?? getTranslation(lang, 'home
   .browser-v86__serial-label {
     display: flex;
     align-items: center;
+    flex-shrink: 0;
   }
 
   .browser-v86__serial-prompt {
@@ -909,15 +890,15 @@ const layerFallbackBios = labels.layerFallbackBios ?? getTranslation(lang, 'home
   }
 
   .browser-v86__serial-input {
-    flex: 1;
+    flex: 1 1 0;
     min-width: 0;
     background: #060a0f;
     border: 1px solid #233546;
     border-radius: var(--radius-sm);
     color: #e2ecf5;
     font-family: var(--font-mono, monospace);
-    font-size: 0.78rem;
-    padding: 0.35rem 0.6rem;
+    font-size: 0.8rem;
+    padding: 0.4rem 0.6rem;
     outline: none;
     transition: border-color 0.15s ease, box-shadow 0.15s ease;
   }
@@ -930,8 +911,9 @@ const layerFallbackBios = labels.layerFallbackBios ?? getTranslation(lang, 'home
   .browser-v86__serial-send {
     display: inline-flex;
     align-items: center;
+    flex-shrink: 0;
     gap: 0.35rem;
-    padding: 0.35rem 0.65rem;
+    padding: 0.4rem 0.7rem;
     background: #172635;
     border: 1px solid #2c4257;
     border-radius: var(--radius-sm);
@@ -940,7 +922,8 @@ const layerFallbackBios = labels.layerFallbackBios ?? getTranslation(lang, 'home
     font-size: 0.74rem;
     font-weight: 600;
     cursor: pointer;
-    transition: all 0.15s ease;
+    white-space: nowrap;
+    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
   }
 
   .browser-v86__serial-send:hover {
@@ -950,9 +933,8 @@ const layerFallbackBios = labels.layerFallbackBios ?? getTranslation(lang, 'home
   }
 
   :global(.log-line) {
-    padding: 0.1rem 0;
+    padding: 0.1rem 0 0.1rem 0.45rem;
     border-left: 2px solid transparent;
-    padding-left: 0.45rem;
     margin-bottom: 0.15rem;
   }
 
@@ -997,17 +979,20 @@ const layerFallbackBios = labels.layerFallbackBios ?? getTranslation(lang, 'home
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 1rem;
-    padding: 1rem 0 0.5rem;
+    flex-wrap: wrap;
+    gap: 0.75rem 1rem;
+    padding: 1rem 0 0.6rem;
   }
 
   .browser-v86__status {
     display: flex;
     align-items: center;
     gap: 0.55rem;
+    flex: 1 1 14rem;
     min-width: 0;
     color: var(--text-secondary);
-    font-size: 0.9rem;
+    font-size: 0.88rem;
+    overflow-wrap: anywhere;
   }
 
   .browser-v86__status-dot[data-state="working"] {
@@ -1020,26 +1005,35 @@ const layerFallbackBios = labels.layerFallbackBios ?? getTranslation(lang, 'home
     box-shadow: 0 0 0.7rem rgb(37 191 131 / 40%);
   }
 
-  .browser-v86__status-dot[data-state="error"] { background: #ec6c70; }
+  .browser-v86__status-dot[data-state="error"] {
+    background: #ec6c70;
+  }
 
   .browser-v86__progress {
     display: flex;
     align-items: center;
     gap: 0.6rem;
-    width: min(20rem, 35%);
+    width: min(18rem, 100%);
     color: var(--text-secondary);
     font: 0.75rem/1 var(--font-mono);
+    flex-shrink: 0;
   }
 
-  .browser-v86__progress[hidden] { display: none; }
+  .browser-v86__progress[hidden] {
+    display: none !important;
+  }
 
   .browser-v86__progress progress {
-    width: 100%;
+    flex: 1;
     height: 0.45rem;
     accent-color: #25bf83;
   }
 
-  .browser-v86__actions { display: flex; gap: 0.55rem; }
+  .browser-v86__actions {
+    display: flex;
+    gap: 0.55rem;
+    flex-shrink: 0;
+  }
 
   .browser-v86__start,
   .browser-v86__restart {
@@ -1052,67 +1046,187 @@ const layerFallbackBios = labels.layerFallbackBios ?? getTranslation(lang, 'home
     font-size: 0.87rem;
     font-weight: 650;
     cursor: pointer;
+    white-space: nowrap;
     transition: opacity 0.15s ease, transform 0.15s ease;
   }
 
   .browser-v86__restart {
-    padding: 0.65rem 1.15rem;
     border: 1px solid var(--border-color);
-    border-radius: var(--radius-md);
     background: var(--bg-secondary);
     color: var(--text-primary);
-    font: inherit;
-    font-size: 0.87rem;
-    font-weight: 650;
-    cursor: pointer;
-    transition: opacity 0.15s ease, transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
   }
 
   .browser-v86__start:hover:not(:disabled),
-  .browser-v86__restart:hover:not(:disabled) { transform: translateY(-1px); }
+  .browser-v86__restart:hover:not(:disabled) {
+    transform: translateY(-1px);
+  }
 
-  .browser-v86 button:disabled { opacity: 0.5; cursor: not-allowed; }
-  .browser-v86__instructions { margin: 0; color: var(--text-secondary); font-size: 0.82rem; }
+  .browser-v86 button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
   .browser-v86__notes {
     display: flex;
     justify-content: space-between;
     align-items: baseline;
-    gap: 1rem;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+  }
+
+  .browser-v86__instructions {
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: 0.82rem;
+    max-width: 52rem;
+  }
+
+  .browser-v86__licenses {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem 0.9rem;
   }
 
   @media (max-width: 900px) {
+    .browser-v86__layer-hint {
+      margin-left: 0;
+      flex-basis: 100%;
+    }
     .browser-v86__workspace.is-split {
-      grid-template-columns: 1fr;
-      grid-template-rows: auto auto;
+      height: auto;
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: clamp(14rem, 56vw, 23rem) clamp(15rem, 38vh, 22rem);
+    }
+    .browser-v86__workspace.is-screen,
+    .browser-v86__workspace.is-logs {
+      height: clamp(17rem, 54vh, 28rem);
     }
     .browser-v86__screen-pane {
       border-right: none;
       border-bottom: 1px solid #253342;
     }
-    .browser-v86__log-output {
-      max-height: 18rem;
-    }
   }
 
   @media (max-width: 640px) {
-    .browser-v86 { padding: 0 0.25rem; margin-bottom: 3rem; }
-    .browser-v86__heading { align-items: flex-start; flex-direction: column; gap: 0.8rem; }
-    .browser-v86__meta { align-self: flex-end; }
-    .browser-v86__toolbar {
-      grid-template-columns: auto 1fr;
+    .browser-v86 {
+      padding: 0;
+      margin-bottom: 2.5rem;
     }
-    .browser-v86__lights { display: none; }
-    .browser-v86__notes { align-items: flex-start; flex-direction: column; gap: 0.4rem; }
-    .browser-v86__footer { align-items: stretch; flex-wrap: wrap; }
-    .browser-v86__status { flex-basis: 100%; }
-    .browser-v86__progress { width: 100%; }
-    .browser-v86__actions { width: 100%; }
-    .browser-v86__actions button { flex: 1; }
+    .browser-v86__heading {
+      align-items: flex-start;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+    .browser-v86__toolbar {
+      padding: 0.45rem 0.55rem;
+      gap: 0.4rem;
+      justify-content: center;
+      min-width: 0;
+    }
+    .browser-v86__lights {
+      display: none;
+    }
+    .browser-v86__view-modes {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      width: 100%;
+      min-width: 0;
+      flex: 1 1 100%;
+      gap: 0.28rem;
+    }
+    .browser-v86__view-btn {
+      width: 100%;
+      min-width: 0;
+      overflow: hidden;
+      justify-content: center;
+      padding: 0.36rem 0.3rem;
+      font-size: 0.66rem;
+      gap: 0.22rem;
+    }
+    .browser-v86__view-btn svg {
+      flex-shrink: 0;
+    }
+    .browser-v86__view-btn span {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .browser-v86__controls {
+      flex: 1 1 100%;
+      min-width: 0;
+      justify-content: stretch;
+    }
+    .browser-v86__control {
+      width: 100%;
+      padding: 0.34rem 0.55rem;
+      font-size: 0.7rem;
+    }
+    .browser-v86__layers {
+      padding: 0.55rem 0.6rem;
+      gap: 0.4rem;
+    }
+    .browser-v86__layers-list {
+      gap: 0.35rem;
+    }
+    .browser-v86__layer-chip {
+      font-size: 0.68rem;
+      padding: 0.28rem 0.48rem;
+      gap: 0.3rem;
+    }
+    .browser-v86__serial-input {
+      font-size: 1rem;
+      padding: 0.38rem 0.55rem;
+    }
+    .browser-v86__footer {
+      flex-direction: column;
+      align-items: stretch;
+    }
+    .browser-v86__status {
+      flex-basis: auto;
+    }
+    .browser-v86__progress {
+      width: 100%;
+    }
+    .browser-v86__actions {
+      width: 100%;
+      flex-wrap: wrap;
+    }
+    .browser-v86__actions button {
+      flex: 1 1 9.5rem;
+      padding: 0.62rem 0.75rem;
+      white-space: normal;
+      text-align: center;
+    }
+    .browser-v86__notes {
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+    .browser-v86__log-header {
+      padding: 0.45rem 0.55rem;
+      gap: 0.35rem;
+    }
+    .browser-v86__log-actions {
+      width: 100%;
+      justify-content: flex-start;
+      gap: 0.24rem;
+    }
+    .browser-v86__log-autoscroll-label {
+      font-size: 0.62rem;
+      gap: 0.22rem;
+    }
+    .browser-v86__log-btn {
+      font-size: 0.62rem;
+      padding: 0.22rem 0.32rem;
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .browser-v86__spinner { animation-duration: 2.5s; }
+    .browser-v86__splash-spinner {
+      animation-duration: 2.5s;
+    }
     .browser-v86__start,
-    .browser-v86__restart { transition: none; }
+    .browser-v86__restart {
+      transition: none;
+    }
   }
 </style>

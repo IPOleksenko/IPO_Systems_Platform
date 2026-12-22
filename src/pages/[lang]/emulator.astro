@@ -183,12 +183,16 @@ const emulatorLabels = {
   .spec-item {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.35rem 0.5rem;
+    max-width: 100%;
     padding: 0.4rem 0.85rem;
     background: var(--bg-secondary);
     border: 1px solid var(--border-color);
     border-radius: var(--radius-md);
     font-size: 0.82rem;
+    overflow-wrap: anywhere;
   }
 
   .spec-label {

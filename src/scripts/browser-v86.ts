@@ -44,8 +44,10 @@ if (root) {
   const labels = JSON.parse(root.dataset.labels ?? '{}') as Record<string, string>;
   const status = root.querySelector<HTMLElement>('[data-status]');
   const statusDot = root.querySelector<HTMLElement>('[data-status-dot]');
-  const launchIndicator = root.querySelector<HTMLElement>('[data-launch-indicator]');
-  const launchLabel = root.querySelector<HTMLElement>('[data-launch-label]');
+  const splash = root.querySelector<HTMLElement>('[data-splash]');
+  const splashMark = root.querySelector<HTMLElement>('[data-splash-mark]');
+  const splashSpinner = root.querySelector<HTMLElement>('[data-splash-spinner]');
+  const splashBootMsg = root.querySelector<HTMLElement>('[data-boot-message]');
   const startButton = root.querySelector<HTMLButtonElement>('[data-start]');
   const restartButton = root.querySelector<HTMLButtonElement>('[data-restart]');
   const consoleOutput = root.querySelector<HTMLElement>('[data-log-output]');
@@ -63,11 +65,11 @@ if (root) {
   const toggleBootFirmware = root.querySelector<HTMLInputElement>('[data-layer-toggle="boot_firmware"]');
   const toggleBios = root.querySelector<HTMLInputElement>('[data-layer-toggle="bios"]');
   const toggleOs = root.querySelector<HTMLInputElement>('[data-layer-toggle="os"]');
-  let windowedCanvasStyle: { width: string; height: string; transform: string } | undefined;
   let emulator: V86Instance | undefined;
   const assetCache: AssetCache = {};
   let activeLayers: BootLayers | undefined;
   let restartInProgress = false;
+  let startingInProgress = false;
   let serialLine = '';
   let osBooted = false;
   let activeDisk: Uint8Array | undefined;
@@ -78,7 +80,20 @@ if (root) {
   let diskSavePromise: Promise<void> | undefined;
   let diskSaveTimer: number | undefined;
   let diskSaveErrorReported = false;
+  let fitRafId: number | undefined;
   const osReadyMarker = 'Type "help" on the keyboard to view commands, shortcuts, and OS features.';
+
+  const setSplash = (mode: 'hidden' | 'idle' | 'working' | 'error', message?: string) => {
+    if (!splash) return;
+    if (mode === 'hidden') {
+      splash.hidden = true;
+      return;
+    }
+    splash.hidden = false;
+    if (splashMark) splashMark.hidden = mode === 'working';
+    if (splashSpinner) splashSpinner.hidden = mode !== 'working';
+    if (splashBootMsg && message !== undefined) splashBootMsg.textContent = message;
+  };
 
   const setStatus = (message: string, state?: 'working' | 'ready' | 'error') => {
     if (status) status.textContent = message;
@@ -86,13 +101,79 @@ if (root) {
       if (state) statusDot.dataset.state = state;
       else delete statusDot.dataset.state;
     }
-    if (launchLabel && state === 'working') {
-      launchLabel.textContent = message;
-    }
-    if (launchIndicator) {
-      launchIndicator.hidden = state !== 'working' || osBooted;
+    if (splash && !splash.hidden && state === 'working') {
+      setSplash('working', message);
     }
   };
+
+  const fitEmulatorScreen = () => {
+    if (!screenViewport || !screen) return;
+    const availW = screenViewport.clientWidth;
+    const availH = screenViewport.clientHeight;
+    if (availW <= 0 || availH <= 0) return;
+
+    const canvas = screen.querySelector<HTMLCanvasElement>('canvas');
+    if (canvas && canvas.style.display !== 'none' && canvas.width > 0 && canvas.height > 0) {
+      const scale = Math.min(availW / canvas.width, availH / canvas.height);
+      const nextW = `${Math.max(1, Math.floor(canvas.width * scale))}px`;
+      const nextH = `${Math.max(1, Math.floor(canvas.height * scale))}px`;
+      const nextTransform = 'none';
+      const nextRendering = Number.isInteger(scale) && scale >= 1 ? 'pixelated' : 'auto';
+      if (canvas.style.width !== nextW) canvas.style.width = nextW;
+      if (canvas.style.height !== nextH) canvas.style.height = nextH;
+      if (canvas.style.transform !== nextTransform) canvas.style.transform = nextTransform;
+      if (canvas.style.imageRendering !== nextRendering) canvas.style.imageRendering = nextRendering;
+    }
+
+    const textScreen = screen.querySelector<HTMLElement>('.browser-v86__text-screen');
+    if (textScreen && window.getComputedStyle(textScreen).display !== 'none') {
+      const natW = textScreen.scrollWidth;
+      const natH = textScreen.scrollHeight;
+      if (natW > 0 && natH > 0) {
+        const scale = Math.min(availW / natW, availH / natH);
+        const nextTransform = `scale(${scale})`;
+        if (textScreen.style.transform !== nextTransform) textScreen.style.transform = nextTransform;
+      }
+    }
+  };
+
+  const scheduleFit = () => {
+    if (fitRafId !== undefined) return;
+    fitRafId = window.requestAnimationFrame(() => {
+      fitRafId = undefined;
+      fitEmulatorScreen();
+    });
+  };
+
+  (window as Window & { __ipoFitEmulatorScreen?: () => void }).__ipoFitEmulatorScreen = fitEmulatorScreen;
+
+  if (screenViewport && typeof ResizeObserver !== 'undefined') {
+    const resizeObserver = new ResizeObserver(scheduleFit);
+    resizeObserver.observe(screenViewport);
+  }
+  if (screen && typeof MutationObserver !== 'undefined') {
+    const mutationObserver = new MutationObserver((mutations) => {
+      const relevant = mutations.some((mutation) =>
+        mutation.type === 'childList'
+        || mutation.attributeName === 'width'
+        || mutation.attributeName === 'height'
+        || mutation.attributeName === 'style'
+      );
+      if (relevant) scheduleFit();
+    });
+    mutationObserver.observe(screen, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ['width', 'height', 'style'],
+    });
+  }
+  window.addEventListener('resize', () => {
+    scheduleFit();
+    if (consoleOutput && root.querySelector<HTMLInputElement>('[data-log-autoscroll]')?.checked) {
+      consoleOutput.scrollTop = consoleOutput.scrollHeight;
+    }
+  });
 
   const getLogTagClass = (message: string): string => {
     if (/CRITICAL|PANIC|\*\*\* HALT|Startup failed|Restart failed|Disk save failed|ERROR:/i.test(message)) {
@@ -393,30 +474,26 @@ if (root) {
     os: toggleOs ? toggleOs.checked : true,
   });
 
-  const validateLayers = (layers: BootLayers): { valid: boolean; error?: string; chain: string } => {
+  const describeLayers = (layers: BootLayers): string => {
     if (!layers.bootFirmware && !layers.bios && !layers.os) {
-      return { valid: false, error: labels.layerErrEmpty ?? 'Enable at least one component.', chain: '—' };
-    }
-    if (layers.bootFirmware && !layers.bios && layers.os) {
-      return {
-        valid: false,
-        error: labels.layerErrNeedBios ?? 'IPO_Boot_Firmware requires IPO_BIOS to boot IPO_OS.',
-        chain: 'IPO_Boot_Firmware → [?] → IPO_OS',
-      };
+      return 'no ROM / no disk';
     }
     const parts: string[] = [];
     if (layers.bootFirmware) parts.push('IPO_Boot_Firmware');
     if (layers.bios) parts.push('IPO_BIOS');
-    else if (layers.os) parts.push(labels.layerFallbackBios ?? 'Bochs BIOS (v86)');
+    else if (!layers.bootFirmware && layers.os) parts.push(labels.layerFallbackBios ?? 'Bochs BIOS (v86)');
     if (layers.os) parts.push('IPO_OS');
-    return { valid: true, chain: parts.join(' → ') };
+    return parts.join(' → ');
   };
 
   const syncLayerUi = () => {
     const layers = getSelectedLayers();
-    const check = validateLayers(layers);
-    if (chainLabel) chainLabel.textContent = `v86 → ${check.chain}`;
-    if (activeChainSpec) activeChainSpec.textContent = check.chain;
+    const chain = describeLayers(layers);
+    const fullChain = (!layers.bootFirmware && !layers.bios && !layers.os)
+      ? `v86 (${chain})`
+      : `v86 → ${chain}`;
+    if (chainLabel) chainLabel.textContent = fullChain;
+    if (activeChainSpec) activeChainSpec.textContent = (!layers.bootFirmware && !layers.bios && !layers.os) ? fullChain : chain;
     const differsFromRunning = Boolean(
       emulator && activeLayers && (
         activeLayers.bootFirmware !== layers.bootFirmware ||
@@ -425,11 +502,7 @@ if (root) {
       )
     );
     if (layerHint) {
-      if (!check.valid && check.error) {
-        layerHint.hidden = false;
-        layerHint.dataset.tone = 'error';
-        layerHint.textContent = check.error;
-      } else if (differsFromRunning) {
+      if (differsFromRunning) {
         layerHint.hidden = false;
         layerHint.dataset.tone = 'info';
         layerHint.textContent = labels.layerApplyHint ?? 'Press Restart VM to apply changes.';
@@ -439,8 +512,9 @@ if (root) {
         layerHint.textContent = '';
       }
     }
-    if (startButton) startButton.disabled = Boolean(emulator) || !check.valid;
-    if (restartButton) restartButton.disabled = !emulator || !check.valid;
+    const busy = startingInProgress || restartInProgress;
+    if (startButton) startButton.disabled = Boolean(emulator) || busy;
+    if (restartButton) restartButton.disabled = !emulator || busy;
   };
 
   const setButtonState = (running: boolean) => {
@@ -459,6 +533,23 @@ if (root) {
     return assetCache.manifest;
   };
 
+  const reportRuntimeError = (prefix: string, error: unknown) => {
+    const detail = error instanceof Error ? (error.stack || error.message) : String(error);
+    console.error(`[v86] ${prefix}:`, error);
+    log(`ERROR: ${prefix}: ${detail}`);
+    setStatus(`${labels.error ?? 'Error'}: ${prefix}: ${error instanceof Error ? error.message : String(error)}`, 'error');
+  };
+
+  window.addEventListener('error', (event) => {
+    if (!emulator && !startingInProgress) return;
+    reportRuntimeError('Runtime error', event.error ?? event.message);
+  });
+
+  window.addEventListener('unhandledrejection', (event) => {
+    if (!emulator && !startingInProgress) return;
+    reportRuntimeError('Unhandled promise rejection', event.reason);
+  });
+
   const teardown = async () => {
     if (diskSaveTimer !== undefined) {
       window.clearInterval(diskSaveTimer);
@@ -470,52 +561,51 @@ if (root) {
     activeDisk = undefined;
     activeDiskBaseSha256 = undefined;
     dirtyDiskChunks.clear();
-    if (launchIndicator) launchIndicator.hidden = true;
     setButtonState(false);
   };
 
   const boot = async () => {
-    if (!startButton || !screen || emulator) return;
+    if (!startButton || !screen || emulator || startingInProgress) return;
     const layers = getSelectedLayers();
-    const check = validateLayers(layers);
-    if (!check.valid) {
-      syncLayerUi();
-      return;
-    }
-    startButton.disabled = true;
-    root.querySelector<HTMLElement>('[data-splash]')?.setAttribute('hidden', '');
+    const chain = describeLayers(layers);
+    startingInProgress = true;
+    syncLayerUi();
     osBooted = false;
+    setSplash('working', labels.downloading ?? 'Downloading system images…');
     setStatus(labels.downloading ?? 'Downloading system images…', 'working');
-    log(`Preparing v86 (${check.chain}).`);
+    log(`Preparing v86 (${chain}).`);
     try {
-      const manifest = await getManifest();
-      const tasks: Array<Promise<void>> = [];
+      const needsManifest = layers.bootFirmware || layers.bios || layers.os;
+      if (needsManifest) {
+        const manifest = await getManifest();
+        const tasks: Array<Promise<void>> = [];
 
-      if (layers.bootFirmware && !assetCache.bootFirmware) {
-        tasks.push(verifiedAsset(manifest.assets.boot_firmware, 'IPO_Boot_Firmware').then((b) => {
-          assetCache.bootFirmware = b;
-        }));
-      }
-      if (layers.bios && !assetCache.bios) {
-        tasks.push(verifiedAsset(manifest.assets.bios, 'IPO_BIOS').then((b) => {
-          assetCache.bios = b;
-        }));
-      }
-      if (!layers.bios && layers.os && !assetCache.fallbackBios) {
-        if (!manifest.assets.fallback_bios) {
-          throw new Error('v86 Bochs BIOS fallback image is missing from emulator manifest.');
+        if (layers.bootFirmware && !assetCache.bootFirmware) {
+          tasks.push(verifiedAsset(manifest.assets.boot_firmware, 'IPO_Boot_Firmware').then((b) => {
+            assetCache.bootFirmware = b;
+          }));
         }
-        tasks.push(verifiedAsset(manifest.assets.fallback_bios, 'Bochs BIOS fallback').then((b) => {
-          assetCache.fallbackBios = b;
-        }));
+        if (layers.bios && !assetCache.bios) {
+          tasks.push(verifiedAsset(manifest.assets.bios, 'IPO_BIOS').then((b) => {
+            assetCache.bios = b;
+          }));
+        }
+        if (!layers.bootFirmware && !layers.bios && layers.os && !assetCache.fallbackBios) {
+          if (!manifest.assets.fallback_bios) {
+            throw new Error('v86 Bochs BIOS fallback image is missing from emulator manifest.');
+          }
+          tasks.push(verifiedAsset(manifest.assets.fallback_bios, 'Bochs BIOS fallback').then((b) => {
+            assetCache.fallbackBios = b;
+          }));
+        }
+        if (layers.os && !assetCache.installedDisk) {
+          tasks.push(verifiedAsset(manifest.assets.disk_installed, 'disk-installed.img').then((b) => {
+            assetCache.installedDisk = b;
+            assetCache.diskSha256 = manifest.assets.disk_installed.sha256;
+          }));
+        }
+        await Promise.all(tasks);
       }
-      if (layers.os && !assetCache.installedDisk) {
-        tasks.push(verifiedAsset(manifest.assets.disk_installed, 'disk-installed.img').then((b) => {
-          assetCache.installedDisk = b;
-          assetCache.diskSha256 = manifest.assets.disk_installed.sha256;
-        }));
-      }
-      await Promise.all(tasks);
 
       const v86Options: Record<string, unknown> = {
         wasm_path: `${base}emulator/v86.wasm`,
@@ -527,6 +617,9 @@ if (root) {
         log_level: 0,
       };
 
+      if (!layers.bootFirmware && !layers.bios && !layers.os) {
+        log('All IPO layers disabled: starting bare v86 with no ROM or disk.');
+      }
       if (layers.bootFirmware && assetCache.bootFirmware) {
         v86Options.boot_firmware = { buffer: assetCache.bootFirmware.slice().buffer };
         log('Loaded IPO_Boot_Firmware reset image (1 MiB).');
@@ -535,7 +628,9 @@ if (root) {
         v86Options.bios = { buffer: assetCache.bios.slice().buffer };
         v86Options.vga_bios = { url: `${base}emulator/vgabios.bin` };
         log('Loaded IPO_BIOS ROM image (256 KiB).');
-      } else if (!layers.bios && layers.os && assetCache.fallbackBios) {
+      } else if (layers.bootFirmware && !layers.bios) {
+        log('IPO_BIOS disabled: BIOS bank left blank (0xFF); no fallback BIOS loaded.');
+      } else if (!layers.bootFirmware && !layers.bios && layers.os && assetCache.fallbackBios) {
         v86Options.bios = { buffer: assetCache.fallbackBios.slice().buffer };
         v86Options.vga_bios = { url: `${base}emulator/vgabios.bin` };
         log('IPO_BIOS disabled: using bundled Bochs BIOS fallback to boot IPO_OS.');
@@ -578,15 +673,19 @@ if (root) {
         });
         v86.add_listener('download-error', (error) => {
           window.clearTimeout(timeout);
-          reject(new Error(`v86 could not load ${error.file_name}`));
+          const fileName = error?.file_name ?? JSON.stringify(error);
+          reject(new Error(`v86 could not load ${fileName}`));
         });
       });
       if (layers.os) {
         v86.set_hda_write_callback(addDirtyDiskRange);
       }
+      setSplash('hidden');
       await v86.run();
       v86.keyboard_set_enabled(true);
       v86.mouse_set_enabled(true);
+      fitEmulatorScreen();
+      startingInProgress = false;
       setButtonState(true);
       if (diskSaveTimer !== undefined) window.clearInterval(diskSaveTimer);
       if (layers.os) {
@@ -597,15 +696,19 @@ if (root) {
         setStatus(osBooted ? (labels.booted ?? 'IPO_OS booted successfully.') : (labels.running ?? 'v86 started'), osBooted ? 'ready' : 'working');
       } else {
         osBooted = true;
-        if (launchIndicator) launchIndicator.hidden = true;
-        setStatus((labels.layerRunningStandalone ?? 'Running: {chain}').replace('{chain}', check.chain), 'ready');
+        const displayChain = (!layers.bootFirmware && !layers.bios) ? `v86 (${chain})` : chain;
+        setStatus((labels.layerRunningStandalone ?? 'Running: {chain}').replace('{chain}', displayChain), 'ready');
       }
       if (progressWrap) progressWrap.hidden = true;
-      log(`v86 started: ${check.chain}. Check serial output for the boot result.`);
+      log(`v86 started: ${chain}. Check serial output for the boot result.`);
     } catch (error) {
+      startingInProgress = false;
+      const errText = `${labels.error ?? 'Error'}: ${String(error)}`;
       console.error('[v86] Startup failed:', error);
       log(`Startup failed: ${String(error)}`);
-      setStatus(`${labels.error ?? 'Error'}: ${String(error)}`, 'error');
+      setStatus(errText, 'error');
+      setSplash('error', errText);
+      if (progressWrap) progressWrap.hidden = true;
       await teardown();
     }
   };
@@ -617,26 +720,28 @@ if (root) {
 
   startButton?.addEventListener('click', () => void boot());
   restartButton?.addEventListener('click', () => {
-    if (!emulator || restartInProgress) return;
+    if (!emulator || restartInProgress || startingInProgress) return;
     restartInProgress = true;
-    restartButton.disabled = true;
-    if (startButton) startButton.disabled = true;
+    syncLayerUi();
+    setSplash('working', labels.restarting ?? 'Restarting the virtual machine…');
     setStatus(labels.restarting ?? 'Restarting the virtual machine…', 'working');
     log('Saving disk changes and starting a fresh virtual machine.');
     void (async () => {
       try {
-      await persistDisk();
-      await teardown();
-      serialLine = '';
-      osBooted = false;
-      await boot();
+        await persistDisk();
+        await teardown();
+        serialLine = '';
+        osBooted = false;
+        await boot();
       } catch (error) {
-      console.error('[v86] Restart failed:', error);
-      log(`Restart failed: ${String(error)}`);
-      setStatus(`${labels.error ?? 'Error'}: ${String(error)}`, 'error');
-      setButtonState(Boolean(emulator));
+        const errText = `${labels.error ?? 'Error'}: ${String(error)}`;
+        console.error('[v86] Restart failed:', error);
+        log(`Restart failed: ${String(error)}`);
+        setStatus(errText, 'error');
+        setSplash('error', errText);
       } finally {
-      restartInProgress = false;
+        restartInProgress = false;
+        setButtonState(Boolean(emulator));
       }
     })();
   });
@@ -644,43 +749,22 @@ if (root) {
     button.addEventListener('click', () => {
       if (!screenViewport) return;
       const isFullscreen = document.fullscreenElement === screenViewport;
-      if (!isFullscreen) {
-        const canvas = screen?.querySelector<HTMLCanvasElement>('canvas');
-        if (canvas) {
-          windowedCanvasStyle = {
-            width: canvas.style.width,
-            height: canvas.style.height,
-            transform: canvas.style.transform,
-          };
-        }
-      }
       const fullscreenRequest = isFullscreen ? document.exitFullscreen() : screenViewport.requestFullscreen();
       void fullscreenRequest.catch((error: unknown) => {
-        windowedCanvasStyle = undefined;
-        console.error('[v86] Could not toggle fullscreen:', error);
-        setStatus(`Fullscreen toggle failed: ${String(error)}`);
+        const message = error instanceof Error ? error.message : String(error);
+        console.error('[v86] Fullscreen toggle failed:', error);
+        log(`[UI] ERROR: Fullscreen toggle failed: ${message}`);
+        if (layerHint) {
+          layerHint.hidden = false;
+          layerHint.dataset.tone = 'error';
+          layerHint.textContent = `Fullscreen: ${message}`;
+        }
       });
     });
   });
-  let screenWasFullscreen = false;
   document.addEventListener('fullscreenchange', () => {
-    if (!screenViewport) return;
-    if (document.fullscreenElement === screenViewport) {
-      screenWasFullscreen = true;
-      return;
-    }
-    if (!screenWasFullscreen) return;
-    screenWasFullscreen = false;
-
-    window.requestAnimationFrame(() => {
-      if (document.fullscreenElement === screenViewport) return;
-      const canvas = screen?.querySelector<HTMLCanvasElement>('canvas');
-      if (!canvas || !windowedCanvasStyle) return;
-      canvas.style.width = windowedCanvasStyle.width;
-      canvas.style.height = windowedCanvasStyle.height;
-      canvas.style.transform = windowedCanvasStyle.transform;
-      windowedCanvasStyle = undefined;
-    });
+    scheduleFit();
+    window.requestAnimationFrame(() => scheduleFit());
   });
   root.querySelector<HTMLFormElement>('[data-serial-form]')?.addEventListener('submit', (event) => {
     event.preventDefault();
