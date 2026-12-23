@@ -246,6 +246,7 @@ def build_romstage_reloc_elf(repo_dir: Path) -> tuple[Path, int]:
             str(bin_dir / "romstage_entry.o"),
             str(bin_dir / "romstage.o"),
             str(bin_dir / "romstage_mrc.o"),
+            str(bin_dir / "romstage_vga.o"),
         ],
         cwd=repo_dir,
         check=True,
