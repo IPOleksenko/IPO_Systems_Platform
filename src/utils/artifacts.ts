@@ -100,16 +100,6 @@ export function getArtifactDownloadUrl(artifact: Artifact): string {
 }
 
 function createCatalog(): Artifact[] {
-  const bootFirmwareSizes = [
-    ['128k', '128 KiB', 128 * 1024],
-    ['256k', '256 KiB', 256 * 1024],
-    ['512k', '512 KiB', 512 * 1024],
-    ['1m', '1 MiB', 1024 * 1024],
-    ['2m', '2 MiB', 2 * 1024 * 1024],
-    ['4m', '4 MiB', 4 * 1024 * 1024],
-    ['8m', '8 MiB', 8 * 1024 * 1024],
-    ['16m', '16 MiB', 16 * 1024 * 1024]
-  ] as const;
   const archiveFormats = [
     ['zip', 'ZIP'],
     ['tar.gz', 'TAR.GZ'],
@@ -180,19 +170,16 @@ function createCatalog(): Artifact[] {
       size_formatted: '—',
       sha256: ''
     })),
-    ...bootFirmwareSizes.map(([slug, size, bytes]) => ({
-      id: `ipo-boot-firmware-${slug}`,
-      file: `ipo-boot-firmware${slug === '4m' ? '' : `-${slug}`}.bin`,
-      name: `IPO_Boot_Firmware (${size})`,
+    {
+      id: 'ipo-boot-firmware',
+      file: 'ipo-boot-firmware.bin',
+      name: 'IPO_Boot_Firmware',
       category: 'boot_firmware',
-      download_group: 'ipo-boot-firmware',
-      rom_size: size,
-      rom_size_bytes: bytes,
-      description: `IPO_Boot_Firmware image sized for a ${size} flash chip.`,
-      size_bytes: bytes,
-      size_formatted: formatBytes(bytes),
+      description: 'Fixed 128 KiB IPO_Boot_Firmware ROM image mapped to 0xFFFE0000..0xFFFFFFFF.',
+      size_bytes: 128 * 1024,
+      size_formatted: formatBytes(128 * 1024),
       sha256: ''
-    })),
+    },
     {
       id: 'ipo-bios',
       file: 'bios.bin',

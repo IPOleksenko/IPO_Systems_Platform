@@ -16,7 +16,6 @@ __pycache__/
 # Generated search indexes, release staging, and emulator assets
 public/pagefind/
 public/downloads/
-public/boot-firmware-kit/
 public/emulator-engine/
 public/emulator/
 .release-artifacts/

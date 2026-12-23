@@ -24,9 +24,9 @@ const currentLang = lang || 'en';
 const base = siteConfig.base;
 const cleanBase = base.endsWith('/') ? base : `${base}/`;
 const downloadsBase = RELEASE_DOWNLOAD_BASE;
-const kitBase = `${cleanBase}boot-firmware-kit/`;
 const { artifacts } = await getRealArtifacts();
 const osArtifact = artifacts.find((a) => a.id === 'ipo-os-raw') ?? artifacts.find((a) => a.file === 'IPO_OS.bin');
+const bfArtifact = artifacts.find((a) => a.id === 'ipo-boot-firmware') ?? artifacts.find((a) => a.file === 'ipo-boot-firmware.bin');
 const fwArtifact = artifacts.find((a) => a.id === 'ipo-bios') ?? artifacts.find((a) => a.file === 'bios.bin');
 const archiveGroups = new Map(
   groupArtifacts(artifacts).map((group) => [group.id, group.artifacts])
@@ -179,13 +179,27 @@ const archiveGroups = new Map(
             <a href={`${cleanBase}${currentLang}/ipo-boot-firmware/overview`} class="card-link">
               {getTranslation(currentLang, 'home.boot_firmware_docs_link')}
             </a>
-            <ArchiveDownloadOptions
-              artifacts={archiveGroups.get('ipo-boot-firmware') ?? []}
-              lang={currentLang}
-              downloadsBase={downloadsBase}
-              kitBase={kitBase}
-              actionText={getTranslation(currentLang, 'downloads.download_btn')}
-            />
+            <div class="archive-options">
+              <div class="archive-options-action" data-release-file={bfArtifact?.file ?? 'ipo-boot-firmware.bin'}>
+                {bfArtifact && (
+                  <div class="archive-options-meta" data-release-meta title={bfArtifact.sha256 ? `SHA256: ${bfArtifact.sha256}` : 'SHA256: —'}>
+                    <span class="meta-size" data-release-size>💾 {bfArtifact.size_formatted}</span>
+                    <span class="meta-hash" tabindex="0" title={bfArtifact.sha256 ? `SHA256: ${bfArtifact.sha256}` : 'SHA256: —'}>
+                      <span class="meta-hash-short">{bfArtifact.sha256 ? `SHA256: ${bfArtifact.sha256.slice(0, 12)}...` : 'SHA256: —'}</span>
+                      <span class="meta-hash-full">{bfArtifact.sha256 || '—'}</span>
+                    </span>
+                  </div>
+                )}
+                <a href={bfArtifact ? getArtifactDownloadUrl(bfArtifact) : `${downloadsBase}ipo-boot-firmware.bin`} rel="noopener" data-release-link class="archive-options-download btn-download-primary">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                    <polyline points="7 10 12 15 17 10"></polyline>
+                    <line x1="12" y1="15" x2="12" y2="3"></line>
+                  </svg>
+                  <span>{getTranslation(currentLang, 'downloads.download_btn')}</span>
+                </a>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -245,7 +259,6 @@ const archiveGroups = new Map(
               artifacts={archiveGroups.get('ipo-applications') ?? []}
               lang={currentLang}
               downloadsBase={downloadsBase}
-              kitBase={kitBase}
               actionText={getTranslation(currentLang, 'downloads.download_btn')}
             />
           </div>

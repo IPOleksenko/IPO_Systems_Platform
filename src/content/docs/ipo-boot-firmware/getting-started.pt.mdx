@@ -43,51 +43,43 @@ This compiles:
 - `src/romstage.c` / `src/romstage_mrc.c` (32-bit Flash-XIP C CPU bitness detection via `EDX[29]` LM and MRC DRAM config)
 - `src/payload_call.asm` (BIOS magic validation & BIOS handover handover)
 
-Outputs: `build/boot_firmware.bin` (configurable via `FLASH_SIZE`, default 128 KiB / 131,072 bytes) and intermediate binaries in `build/.bin/`.
+Outputs: `build/boot_firmware.bin` (fixed 128 KiB / 131,072 bytes) and intermediate binaries in `build/.bin/`.
 
 ---
 
-## 🧩 Criação de uma imagem unificada de SPI Flash
+## 🧩 Fixed 128 KiB ROM Layout
 
-`make` builds the smallest allowed `build/boot_firmware.bin` (`128 KiB`) with the 32-bit Flash-XIP `romstage` and a blank `0xFF` 56 KiB slot. Pass `FLASH_SIZE=...` for larger chips:
+`make` always builds a single fixed `128 KiB` (`131,072` B) image (`build/boot_firmware.bin`) mapped to `0xFFFE0000..0xFFFFFFFF`:
+
+```
+128 KiB ROM Layout (boot_firmware.bin):
+0x00000 +-------------------------------------------------------+
+        | 32-bit Flash-XIP romstage (<= 64 KiB, 0xFFFE0000)     |
+0x10000 +-------------------------------------------------------+
+        | 56 KiB Blank Flash Slot (0xFF for external BIOS)      |
+0x1E000 +-------------------------------------------------------+
+        | IPO_Boot_Firmware Init Code (8 KiB - 16 B)            |
+0x1FFF0 | Reset Vector JMP (16 bytes, 0xFFFFFFF0)               |
+0x20000 +-------------------------------------------------------+
+```
+
+For larger flash chips (`256 KiB`, `512 KiB`, `1 MiB` – `16 MiB+`), no recompilation is needed: write `build/boot_firmware.bin` at offset `chip_size - 131072` (for example `0x3E0000` on a `4 MiB` chip), or prepend `chip_size - 131072` bytes of `0xFF` when using a full-chip writer such as `flashrom -w`:
 
 ```bash
-# Build 4 MiB IPO_Boot_Firmware
-make FLASH_SIZE=4MiB
-
-```
-
-```
-4 MB SPI Flash Memory Layout (boot_firmware.bin):
-0x00000000 +---------------------------------------------------+
-           | 32-bit XIP romstage (phys 4 GiB - FLASH_SIZE) & Free Flash           |
-0x003F0000 +---------------------------------------------------+
-           | 56 KiB Blank Flash Slot (0xFF for external BIOS)             |
-0x003FE000 +---------------------------------------------------+
-           | IPO_Boot_Firmware Init Code (8 KiB, offset -8 KiB)     |
-0x003FFFF0 | Reset Vector JMP (16 bytes, offset -16 B)         |
-0x00400000 +---------------------------------------------------+
+python3 -c '
+d = open("build/boot_firmware.bin", "rb").read()
+open("boot_firmware_4m.bin", "wb").write(b"\xFF" * (4 * 1024 * 1024 - len(d)) + d)
+'
 ```
 
 ---
 
 ## 🖥️ Running Emulation in QEMU
 
-You can test IPO_Boot_Firmware directly using QEMU's `-bios` parameter:
-
 ```bash
-# Boot IPO_Boot_Firmware
 qemu-system-x86_64 -bios build/boot_firmware.bin -serial stdio
 ```
 
 ### Running the Entire Vertical Stack (Boot Firmware + BIOS + IPO_OS):
 
 <SharedCode id="qemu-full-stack-run" />
----
-
-## 🌐 Compilação de tamanho personalizado no navegador
-
-Se precisar de um chip Flash SPI fora do padrão (como `384 KiB`, `32 MiB` ou qualquer tamanho alinhado a 16 bytes entre `128 KiB` e `128 MiB`), selecione **Tamanho personalizado (compilar no navegador)…** no seletor **IPO_Boot_Firmware** da [página de downloads](/IPO_Systems_Platform/pt/downloads).
-
-- O frontend obtém o kit estático `boot-firmware-kit` (`romstage-reloc.elf`, `init.bin`, `reset.bin`) e aplica a **relocação ELF32 `R_386_32` diretamente no navegador** para `ROMSTAGE_BASE = 0x100000000 - FLASH_SIZE`, sem compilação em servidor.
-- A imagem gerada segue o layout de release (`romstage` Flash-XIP de 32 bits e slot de 56 KiB vazio `0xFF`) e é exportada em `.bin`, `.zip` ou `.tar.gz` com SHA-256.

@@ -3,7 +3,7 @@
 IPO Systems Platform — Artifact Build & Packaging Pipeline
 Clones, builds, and packages binaries for IPO_BIOS, IPO_Boot_Firmware, IPO_OS, and IPO_OS_Software.
 Compiles and stages release binaries in .release-artifacts/ for GitHub Releases,
-and places browser emulator/compiler assets in public/emulator/ and public/boot-firmware-kit/.
+and places browser emulator assets in public/emulator/.
 """
 
 import argparse
@@ -29,25 +29,8 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 RELEASE_DIR = BASE_DIR / ".release-artifacts"
 LEGACY_DOWNLOADS_DIR = BASE_DIR / "public" / "downloads"
 
-STANDARD_BOOT_FIRMWARE_SIZES = [
-    ("128KiB", "128k", "128 KiB"),
-    ("256KiB", "256k", "256 KiB"),
-    ("512KiB", "512k", "512 KiB"),
-    ("1MiB", "1m", "1 MiB"),
-    ("2MiB", "2m", "2 MiB"),
-    ("4MiB", "4m", "4 MiB"),
-    ("8MiB", "8m", "8 MiB"),
-    ("16MiB", "16m", "16 MiB"),
-]
-RETIRED_BOOT_FIRMWARE_SIZES = ["64k", "32m", "64m", "128m"]
+BOOT_FIRMWARE_SIZE_BYTES = 131072  # Fixed 128 KiB image (0xFFFE0000..0xFFFFFFFF)
 ARCHIVE_FORMATS = ["zip", "tar.gz", "tar.bz2", "tar.xz"]
-BOOT_FIRMWARE_KIT_DIR = BASE_DIR / "public" / "boot-firmware-kit"
-EXPECTED_BOOT_FIRMWARE_KIT_FILES = [
-    "manifest.json",
-    "romstage-reloc.elf",
-    "init.bin",
-    "reset.bin",
-]
 EXPECTED_ARTIFACTS = [
     *[f"ipo-system-bundle.{extension}" for extension in ARCHIVE_FORMATS],
     "IPO_OS.bin",
@@ -55,10 +38,7 @@ EXPECTED_ARTIFACTS = [
     "disk-installed.img",
     "disk-clean.img",
     *[f"applications.{extension}" for extension in ARCHIVE_FORMATS],
-    *[
-        f"ipo-boot-firmware{'' if size == '4m' else f'-{size}'}.bin"
-        for _, size, _ in STANDARD_BOOT_FIRMWARE_SIZES
-    ],
+    "ipo-boot-firmware.bin",
     "bios.bin",
 ]
 
@@ -160,141 +140,24 @@ def add_tar_archive_variants(
         manifest_entries.append(variant)
 
 
-def rebuild_romstage(repo_dir: Path, flash_size: str) -> Path:
-    """Force re-linking Flash-XIP romstage at 4 GiB - flash_size."""
-    bin_dir = repo_dir / "build" / ".bin"
-    for artifact in (bin_dir / "romstage.elf", bin_dir / "romstage.bin"):
-        artifact.unlink(missing_ok=True)
-    subprocess.run(
-        ["make", f"FLASH_SIZE={flash_size}", "build/.bin/romstage.bin"],
-        cwd=repo_dir,
-        check=True,
-    )
-    return bin_dir / "romstage.bin"
-
-
-def build_boot_firmware_binaries(boot_firmware: dict, manifest_entries: list) -> None:
-    repo_dir = boot_firmware["repo_dir"]
-    with tempfile.TemporaryDirectory(prefix="ipo-boot-firmware-") as temp_dir:
-        temp_path = Path(temp_dir)
-        build_rom_script = boot_firmware["build_rom_script"]
-
-        for flash_size, size_slug, size_label in STANDARD_BOOT_FIRMWARE_SIZES:
-            binary_name = f"ipo-boot-firmware{'' if size_slug == '4m' else f'-{size_slug}'}.bin"
-            binary_path = RELEASE_DIR / binary_name
-            raw_path = temp_path / f"boot_firmware-{size_slug}.bin"
-            romstage_bin = rebuild_romstage(repo_dir, flash_size)
-            subprocess.run(
-                [
-                    sys.executable,
-                    str(build_rom_script),
-                    flash_size,
-                    str(boot_firmware["init_bin"]),
-                    str(boot_firmware["reset_bin"]),
-                    str(raw_path),
-                    "--romstage",
-                    str(romstage_bin),
-                ],
-                check=True,
-            )
-            rom_bytes = raw_path.read_bytes()
-            if rom_bytes[-65536:-8192] != b"\xFF" * 57344 or b"IPO_BIOS\x00\x00\x00\x00" in rom_bytes[:-8192]:
-                raise RuntimeError(f"Standalone {binary_name} unexpectedly contains an embedded BIOS payload")
-            rom_size_bytes = len(rom_bytes)
-            shutil.copy2(raw_path, binary_path)
-
-            artifact = {
-                "id": f"ipo-boot-firmware-{size_slug}",
-                "file": binary_name,
-                "name": f"IPO_Boot_Firmware ({size_label})",
-                "category": "boot_firmware",
-                "description": f"IPO_Boot_Firmware image sized for a {size_label} flash chip.",
-                "download_group": "ipo-boot-firmware",
-                "rom_size": size_label,
-                "rom_size_bytes": rom_size_bytes,
-                "size_bytes": rom_size_bytes,
-                "size_formatted": format_size(rom_size_bytes),
-                "sha256": sha256_file(binary_path),
-            }
-            manifest_entries.append(artifact)
-
-        # Restore default 128KiB romstage build
-        rebuild_romstage(repo_dir, "128KiB")
-
-
-def build_romstage_reloc_elf(repo_dir: Path) -> tuple[Path, int]:
-    """Build a relocatable ELF32 (--emit-relocs) for client-side Boot Firmware linking."""
-    romstage_base = 0x100000000 - (4 * 1024 * 1024)  # 0xFFC00000
-    rebuild_romstage(repo_dir, "4MiB")
-    bin_dir = repo_dir / "build" / ".bin"
-    reloc_elf = bin_dir / "romstage-reloc.elf"
-    subprocess.run(
-        [
-            "ld",
-            "-m",
-            "elf_i386",
-            "--oformat",
-            "elf32-i386",
-            "-q",
-            "-T",
-            str(repo_dir / "src" / "romstage.ld"),
-            "--defsym",
-            f"ROMSTAGE_BASE={hex(romstage_base)}",
-            "-nostdlib",
-            "-o",
-            str(reloc_elf),
-            str(bin_dir / "romstage_entry.o"),
-            str(bin_dir / "romstage.o"),
-            str(bin_dir / "romstage_mrc.o"),
-            str(bin_dir / "romstage_vga.o"),
-        ],
-        cwd=repo_dir,
-        check=True,
-    )
-    return reloc_elf, romstage_base
-
-
-def build_boot_firmware_kit(boot_firmware: dict) -> None:
-    """Export pre-assembled Boot Firmware components & relocatable ELF32 for browser builds."""
-    repo_dir = boot_firmware["repo_dir"]
-    reloc_elf, romstage_base = build_romstage_reloc_elf(repo_dir)
-
-    BOOT_FIRMWARE_KIT_DIR.mkdir(parents=True, exist_ok=True)
-    stale_payload = BOOT_FIRMWARE_KIT_DIR / "payload.bin"
-    if stale_payload.exists():
-        stale_payload.unlink()
-    files_to_copy = {
-        "romstage-reloc.elf": reloc_elf,
-        "init.bin": boot_firmware["init_bin"],
-        "reset.bin": boot_firmware["reset_bin"],
-    }
-    copied_meta = {}
-    for name, src_path in files_to_copy.items():
-        if not src_path.exists() or src_path.stat().st_size == 0:
-            raise RuntimeError(f"Missing boot-firmware-kit component: {src_path}")
-        dest_path = BOOT_FIRMWARE_KIT_DIR / name
-        shutil.copy2(src_path, dest_path)
-        copied_meta[name] = {
-            "size": dest_path.stat().st_size,
-            "sha256": sha256_file(dest_path),
-        }
-
-    kit_manifest = {
-        "version": 3,
-        "romstage_base": romstage_base,
-        "romstage_base_hex": f"0x{romstage_base:08X}",
-        "romstage_bin_size": boot_firmware["romstage_bin"].stat().st_size,
-        "files": copied_meta,
-        "limits": {
-            "min_with_romstage": 131072,
-            "max_browser_bytes": 134217728,
-            "align_bytes": 16,
-        },
-    }
-    (BOOT_FIRMWARE_KIT_DIR / "manifest.json").write_text(
-        json.dumps(kit_manifest, indent=2) + "\n", encoding="utf-8"
-    )
-    print(f"✓ Browser compiler kit ready in {BOOT_FIRMWARE_KIT_DIR.relative_to(BASE_DIR)}/")
+def build_boot_firmware_binary(boot_firmware: dict, manifest_entries: list) -> None:
+    binary_path = RELEASE_DIR / "ipo-boot-firmware.bin"
+    shutil.copy2(boot_firmware["bin"], binary_path)
+    rom_bytes = binary_path.read_bytes()
+    if len(rom_bytes) != BOOT_FIRMWARE_SIZE_BYTES:
+        raise RuntimeError(f"ipo-boot-firmware.bin must be {BOOT_FIRMWARE_SIZE_BYTES} bytes, got {len(rom_bytes)}")
+    if rom_bytes[-65536:-8192] != b"\xFF" * 57344 or b"IPO_BIOS\x00\x00\x00\x00" in rom_bytes[:-8192]:
+        raise RuntimeError("ipo-boot-firmware.bin 56 KiB slot must be blank (0xFF)")
+    manifest_entries.append({
+        "id": "ipo-boot-firmware",
+        "file": "ipo-boot-firmware.bin",
+        "name": "IPO_Boot_Firmware",
+        "category": "boot_firmware",
+        "description": "Fixed 128 KiB IPO_Boot_Firmware ROM image mapped to 0xFFFE0000..0xFFFFFFFF.",
+        "size_bytes": len(rom_bytes),
+        "size_formatted": format_size(len(rom_bytes)),
+        "sha256": sha256_file(binary_path),
+    })
 
 
 def format_size(bytes_num: int) -> str:
@@ -324,9 +187,9 @@ def artifacts_exist() -> bool:
         target = RELEASE_DIR / filename
         if filename not in manifest_files or not target.exists() or target.stat().st_size == 0:
             return False
-        if filename.startswith("ipo-boot-firmware") and filename.endswith(".bin"):
+        if filename == "ipo-boot-firmware.bin":
             fw_bytes = target.read_bytes()
-            if len(fw_bytes) < 65536 or fw_bytes[-65536:-8192] != b"\xFF" * 57344 or b"IPO_BIOS\x00\x00\x00\x00" in fw_bytes[:-8192]:
+            if len(fw_bytes) != BOOT_FIRMWARE_SIZE_BYTES or fw_bytes[-65536:-8192] != b"\xFF" * 57344 or b"IPO_BIOS\x00\x00\x00\x00" in fw_bytes[:-8192]:
                 return False
     boot_firmware_path = BASE_DIR / "public" / "emulator" / "ipo-boot-firmware-1m.bin"
     bios_path = BASE_DIR / "public" / "emulator" / "ipo-bios.bin"
@@ -342,10 +205,6 @@ def artifacts_exist() -> bool:
         return False
     if bios[0x30000:0x3000C] != b"IPO_BIOS\x00\x00\x00\x00":
         return False
-    for kit_file in EXPECTED_BOOT_FIRMWARE_KIT_FILES:
-        kit_path = BOOT_FIRMWARE_KIT_DIR / kit_file
-        if not kit_path.exists() or kit_path.stat().st_size == 0:
-            return False
     return True
 
 
@@ -354,21 +213,12 @@ def build_emulator_roms(bios: dict, boot_firmware: dict) -> None:
     emulator_dir.mkdir(parents=True, exist_ok=True)
     boot_firmware_path = emulator_dir / "ipo-boot-firmware-1m.bin"
     bios_path = emulator_dir / "ipo-bios.bin"
-    repo_dir = boot_firmware["repo_dir"]
-    romstage_bin = rebuild_romstage(repo_dir, "1MiB")
-    subprocess.run(
-        [
-            sys.executable,
-            str(boot_firmware["build_rom_script"]),
-            "1MiB",
-            str(boot_firmware["init_bin"]),
-            str(boot_firmware["reset_bin"]),
-            str(boot_firmware_path),
-            "--romstage",
-            str(romstage_bin),
-        ],
-        check=True,
-    )
+    bfw_128k = boot_firmware["bin"].read_bytes()
+    if len(bfw_128k) != BOOT_FIRMWARE_SIZE_BYTES:
+        raise RuntimeError(f"IPO_Boot_Firmware image must be {BOOT_FIRMWARE_SIZE_BYTES} bytes")
+    # Pad the fixed 128 KiB image (linked at 0xFFFE0000) with leading 0xFF to fit v86's 1 MiB slot.
+    bfw_bytes = b"\xFF" * (1024 * 1024 - len(bfw_128k)) + bfw_128k
+    boot_firmware_path.write_bytes(bfw_bytes)
     shutil.copy2(bios["bin"], bios_path)
     bfw_bytes = boot_firmware_path.read_bytes()
     if len(bfw_bytes) != 1024 * 1024:
@@ -407,14 +257,10 @@ def build_boot_firmware(repo_dir: Path, force_rebuild: bool = False) -> dict:
     romstage_bin = repo_dir / "build" / ".bin" / "romstage.bin"
     build_rom_script = repo_dir / "tools" / "build_rom.py"
 
-    if force_rebuild or not boot_firmware_bin.exists() or not init_bin.exists() or not reset_bin.exists() or not romstage_bin.exists():
+    if force_rebuild or not boot_firmware_bin.exists() or boot_firmware_bin.stat().st_size != BOOT_FIRMWARE_SIZE_BYTES or not init_bin.exists() or not reset_bin.exists() or not romstage_bin.exists():
         print("\n--- Building IPO_Boot_Firmware ---")
         subprocess.run(["make", "clean"], cwd=repo_dir, check=True)
-        subprocess.run(
-            ["make", "FLASH_SIZE=4MiB", "boot_firmware"],
-            cwd=repo_dir,
-            check=True,
-        )
+        subprocess.run(["make", "boot_firmware"], cwd=repo_dir, check=True)
 
     if not boot_firmware_bin.exists():
         raise RuntimeError("IPO_Boot_Firmware build did not produce boot_firmware.bin")
@@ -835,9 +681,8 @@ def package_artifacts(fw: dict, br: dict, os_art: dict, sw_art: dict) -> list:
         "sha256": sha256_file(bios_dest),
     })
 
-    # IPO_Boot_Firmware binaries for standard flash chip sizes + browser custom compiler kit
-    build_boot_firmware_binaries(br, manifest_entries)
-    build_boot_firmware_kit(br)
+    # Single fixed 128 KiB IPO_Boot_Firmware ROM image
+    build_boot_firmware_binary(br, manifest_entries)
 
     # Full System Turnkey Bundle (staged in /tmp to avoid slow 9P random writes)
     full_bundle_path = RELEASE_DIR / "ipo-system-bundle.zip"
@@ -873,15 +718,11 @@ def package_artifacts(fw: dict, br: dict, os_art: dict, sw_art: dict) -> list:
         "ipo-bios.tar.bz2",
         "ipo-bios.tar.xz",
         *[
-            f"ipo-boot-firmware{'' if size == '4m' else f'-{size}'}.{extension}"
-            for _, size, _ in STANDARD_BOOT_FIRMWARE_SIZES
-            for extension in ARCHIVE_FORMATS
-        ],
-        *[
             f"ipo-boot-firmware-{size}.{extension}"
-            for size in RETIRED_BOOT_FIRMWARE_SIZES
+            for size in ("64k", "128k", "256k", "512k", "1m", "2m", "4m", "8m", "16m", "32m", "64m", "128m")
             for extension in [*ARCHIVE_FORMATS, "bin"]
         ],
+        *[f"ipo-boot-firmware.{ext}" for ext in ARCHIVE_FORMATS],
     ]:
         obsolete_file = RELEASE_DIR / obsolete
         if obsolete_file.exists():

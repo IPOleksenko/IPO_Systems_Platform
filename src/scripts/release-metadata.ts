@@ -150,15 +150,8 @@ function applyReleaseMetadata(meta: ReleaseMetadata): void {
 
     container.dataset.options = JSON.stringify(options);
 
-    const sizeSelect = container.querySelector<HTMLSelectElement>('[data-rom-size]');
-    if (sizeSelect?.value === '__custom__') return;
-
     const formatSelect = container.querySelector<HTMLSelectElement>('[data-archive-format]');
-    const selected = options.find(
-      (opt) =>
-        (!sizeSelect || !opt.romSize || opt.romSize === sizeSelect.value) &&
-        (!formatSelect || opt.format === formatSelect.value)
-    );
+    const selected = options.find((opt) => !formatSelect || opt.format === formatSelect.value);
     if (!selected) return;
 
     const metaEl = container.querySelector<HTMLElement>('[data-option-meta]');

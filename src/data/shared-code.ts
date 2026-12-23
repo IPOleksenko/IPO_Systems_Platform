@@ -382,11 +382,12 @@ flashrom -p ch341a_spi -r backup2.bin
 # 3. Verify identical checksums before proceeding
 cmp backup1.bin backup2.bin || echo "CRITICAL: Clamp contact unstable! Re-attach clip!"
 
-# 4. Build IPO_Boot_Firmware image
-make FLASH_SIZE=4MiB
+# 4. Build fixed 128 KiB IPO_Boot_Firmware image
+make
 
-# 5. Flash IPO_Boot_Firmware with verification
-flashrom -p ch341a_spi -w build/boot_firmware.bin
+# 5. Pad with leading 0xFF to match chip size (e.g. 4 MiB) and flash
+python3 -c 'd=open("build/boot_firmware.bin","rb").read(); open("boot_firmware_4m.bin","wb").write(b"\xFF"*(4*1024*1024-len(d))+d)'
+flashrom -p ch341a_spi -w boot_firmware_4m.bin
 `
   },
 

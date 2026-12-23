@@ -7,51 +7,20 @@ interface Props {
   artifacts: Artifact[];
   lang: string;
   downloadsBase: string;
-  kitBase?: string;
   actionText?: string;
 }
 
-const { artifacts, lang, downloadsBase, kitBase, actionText } = Astro.props;
+const { artifacts, lang, downloadsBase, actionText } = Astro.props;
 const options = artifacts.map((artifact) => ({
   file: artifact.file,
   format: getArtifactFormat(artifact),
-  romSize: artifact.rom_size,
-  romSizeBytes: artifact.rom_size_bytes,
   size: artifact.size_formatted,
   sha256: artifact.sha256,
   downloadUrl: getArtifactDownloadUrl(artifact)
 }));
-const sizes = [...new Map(
-  options
-    .filter((option) => option.romSize)
-    .map((option) => [option.romSize!, { label: option.romSize!, bytes: option.romSizeBytes ?? 0 }])
-).values()].sort((a, b) => a.bytes - b.bytes);
 const formats = [...new Set(options.map((option) => option.format))];
-const defaultSize = sizes.find((size) => size.label === '128 KiB')?.label ?? sizes[0]?.label;
 const defaultFormat = formats.includes('ZIP') ? 'ZIP' : formats[0] ?? '';
-const initialOption = options.find((option) =>
-  option.format === defaultFormat && (!option.romSize || option.romSize === defaultSize)
-) ?? options[0];
-
-const isBootFirmwareGroup = sizes.length > 0 && artifacts.some(
-  (artifact) => artifact.category === 'boot_firmware' || artifact.download_group === 'ipo-boot-firmware'
-);
-
-const customStrings = isBootFirmwareGroup
-  ? {
-      customOptionValue: '__custom__',
-      customSizeOption: getTranslation(lang, 'downloads.custom_rom_size_option'),
-      compileDownloadBtn: getTranslation(lang, 'downloads.compile_download_btn'),
-      romstageBaseLabel: getTranslation(lang, 'downloads.romstage_base_label'),
-      statusReady: getTranslation(lang, 'downloads.status_ready'),
-      statusCompiling: getTranslation(lang, 'downloads.status_compiling'),
-      statusCompiled: getTranslation(lang, 'downloads.status_compiled'),
-      statusKitMissing: getTranslation(lang, 'downloads.status_kit_missing'),
-      errMinSize: getTranslation(lang, 'downloads.err_min_size'),
-      errMaxSize: getTranslation(lang, 'downloads.err_max_size'),
-      errAlign16: getTranslation(lang, 'downloads.err_align_16'),
-    }
-  : null;
+const initialOption = options.find((option) => option.format === defaultFormat) ?? options[0];
 ---
 
 {initialOption && (
@@ -59,92 +28,17 @@ const customStrings = isBootFirmwareGroup
     class="archive-options"
     data-options={JSON.stringify(options)}
     data-downloads-base={downloadsBase}
-    data-kit-base={kitBase}
-    data-boot_firmware={isBootFirmwareGroup ? 'true' : undefined}
-    data-i18n={customStrings ? JSON.stringify(customStrings) : undefined}
   >
-    {(sizes.length > 1 || formats.length > 1) && (
+    {formats.length > 1 && (
       <div class="archive-options-fields">
-        {sizes.length > 1 && (
-          <label class="archive-options-field">
-            <span>{getTranslation(lang, 'downloads.choose_rom_size')}</span>
-            <select data-rom-size>
-              {sizes.map((size) => (
-                <option value={size.label} selected={size.label === defaultSize}>{size.label}</option>
-              ))}
-              {isBootFirmwareGroup && (
-                <option value="__custom__">{getTranslation(lang, 'downloads.custom_rom_size_option')}</option>
-              )}
-            </select>
-          </label>
-        )}
-        {formats.length > 1 && (
-          <label class="archive-options-field">
-            <span>{getTranslation(lang, 'downloads.choose_archive')}</span>
-            <select data-archive-format>
-              {formats.map((format) => (
-                <option value={format} selected={format === defaultFormat}>{format}</option>
-              ))}
-            </select>
-          </label>
-        )}
-      </div>
-    )}
-
-    {isBootFirmwareGroup && (
-      <div class="boot_firmware-custom-panel" data-custom-panel hidden>
-        <p class="boot_firmware-custom-desc">
-          {getTranslation(lang, 'downloads.custom_rom_description')}
-        </p>
-
-        <div class="boot_firmware-grid">
-          <label class="archive-options-field">
-            <span>{getTranslation(lang, 'downloads.custom_size_value')}</span>
-            <input type="number" min="1" step="1" value="384" inputmode="numeric" data-custom-value />
-          </label>
-
-          <label class="archive-options-field">
-            <span>{getTranslation(lang, 'downloads.custom_size_unit')}</span>
-            <select data-custom-unit>
-              <option value="KiB" selected>KiB</option>
-              <option value="MiB">MiB</option>
-              <option value="B">B</option>
-            </select>
-          </label>
-        </div>
-
-        <div class="boot_firmware-presets" role="group" aria-label={getTranslation(lang, 'downloads.choose_rom_size')}>
-          {[
-            ['384', 'KiB', '384 KiB'],
-            ['768', 'KiB', '768 KiB'],
-            ['32', 'MiB', '32 MiB'],
-            ['64', 'MiB', '64 MiB'],
-            ['128', 'MiB', '128 MiB'],
-          ].map(([val, unit, label]) => (
-            <button type="button" class="boot_firmware-preset-btn" data-preset-value={val} data-preset-unit={unit}>
-              {label}
-            </button>
-          ))}
-        </div>
-
         <label class="archive-options-field">
-          <span>{getTranslation(lang, 'downloads.output_format')}</span>
-          <select data-custom-format>
-            <option value="bin" selected>.BIN</option>
-            <option value="zip">.ZIP</option>
-            <option value="tar.gz">.TAR.GZ</option>
+          <span>{getTranslation(lang, 'downloads.choose_archive')}</span>
+          <select data-archive-format>
+            {formats.map((format) => (
+              <option value={format} selected={format === defaultFormat}>{format}</option>
+            ))}
           </select>
         </label>
-
-        <div class="boot_firmware-telemetry">
-          <div class="boot_firmware-base-line">
-            <span>{getTranslation(lang, 'downloads.romstage_base_label')}:</span>
-            <code data-custom-base>0xFFFA0000</code>
-          </div>
-          <div class="boot_firmware-status-line" data-custom-status aria-live="polite">
-            {getTranslation(lang, 'downloads.status_ready')}
-          </div>
-        </div>
       </div>
     )}
 
@@ -164,16 +58,6 @@ const customStrings = isBootFirmwareGroup
       >
         {actionText ?? getTranslation(lang, 'downloads.download_selected')}
       </a>
-      {isBootFirmwareGroup && (
-        <button
-          type="button"
-          class="archive-options-download boot_firmware-compile-btn"
-          data-custom-compile
-          hidden
-        >
-          {getTranslation(lang, 'downloads.compile_download_btn')}
-        </button>
-      )}
     </div>
   </div>
 )}
@@ -186,8 +70,7 @@ const customStrings = isBootFirmwareGroup
     min-width: 0;
   }
 
-  .archive-options-fields,
-  .boot_firmware-grid {
+  .archive-options-fields {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr));
     gap: 0.65rem;
@@ -202,12 +85,11 @@ const customStrings = isBootFirmwareGroup
     font-weight: 650;
   }
 
-  .archive-options-field select,
-  .archive-options-field input[type='number'] {
+  .archive-options-field select {
     width: 100%;
     min-width: 0;
     min-height: 2.35rem;
-    padding: 0.45rem 0.65rem;
+    padding: 0.45rem 1.75rem 0.45rem 0.65rem;
     border: 1px solid var(--border-color);
     border-radius: var(--radius-sm);
     background: var(--bg-secondary);
@@ -215,141 +97,13 @@ const customStrings = isBootFirmwareGroup
     font: inherit;
     font-size: 0.85rem;
     box-sizing: border-box;
-  }
-
-  .archive-options-field select {
-    padding-right: 1.75rem;
     cursor: pointer;
   }
 
   .archive-options-field select:focus-visible,
-  .archive-options-field input:focus-visible,
-  .archive-options-download:focus-visible,
-  .boot_firmware-preset-btn:focus-visible {
+  .archive-options-download:focus-visible {
     outline: 2px solid var(--accent-primary);
     outline-offset: 2px;
-  }
-
-  .boot_firmware-custom-panel {
-    display: grid;
-    gap: 0.6rem;
-    padding: 0.75rem;
-    border: 1px solid var(--border-color);
-    border-radius: var(--radius-sm);
-    background: var(--bg-tertiary, rgba(128, 128, 128, 0.06));
-    text-align: left;
-  }
-
-  .boot_firmware-custom-panel[hidden],
-  .boot_firmware-file-row[hidden],
-  .archive-options-download[hidden] {
-    display: none;
-  }
-
-  .boot_firmware-custom-desc {
-    margin: 0;
-    color: var(--text-muted);
-    font-size: 0.75rem;
-    line-height: 1.4;
-  }
-
-  .boot_firmware-presets {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.35rem;
-  }
-
-  .boot_firmware-preset-btn {
-    padding: 0.22rem 0.5rem;
-    border: 1px solid var(--border-color);
-    border-radius: var(--radius-sm);
-    background: var(--bg-secondary);
-    color: var(--text-secondary);
-    font-size: 0.72rem;
-    font-weight: 600;
-    cursor: pointer;
-    transition: border-color 0.12s ease, color 0.12s ease, background-color 0.12s ease;
-  }
-
-  .boot_firmware-preset-btn:hover {
-    border-color: var(--accent-primary);
-    color: var(--accent-primary);
-  }
-
-  .boot_firmware-file-row {
-    display: grid;
-    gap: 0.3rem;
-    font-size: 0.72rem;
-    color: var(--text-secondary);
-    font-weight: 600;
-  }
-
-  .boot_firmware-file-row input[type='file'] {
-    font-size: 0.75rem;
-    color: var(--text-primary);
-    max-width: 100%;
-  }
-
-  .boot_firmware-file-name {
-    color: var(--text-muted);
-    font-family: var(--font-mono, monospace);
-    font-size: 0.72rem;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .boot_firmware-check {
-    display: flex;
-    align-items: center;
-    gap: 0.45rem;
-    color: var(--text-secondary);
-    font-size: 0.75rem;
-    font-weight: 600;
-    cursor: pointer;
-  }
-
-  .boot_firmware-check input[type='checkbox'] {
-    accent-color: var(--accent-primary);
-    width: 0.95rem;
-    height: 0.95rem;
-    flex-shrink: 0;
-  }
-
-  .boot_firmware-telemetry {
-    display: grid;
-    gap: 0.25rem;
-    padding-top: 0.35rem;
-    border-top: 1px dashed var(--border-color);
-    font-size: 0.73rem;
-    font-family: var(--font-mono, monospace);
-  }
-
-  .boot_firmware-base-line {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 0.5rem;
-    color: var(--text-secondary);
-  }
-
-  .boot_firmware-base-line code {
-    color: var(--accent-primary);
-    font-weight: 700;
-  }
-
-  .boot_firmware-status-line {
-    color: var(--text-muted);
-    line-height: 1.35;
-    word-break: break-word;
-  }
-
-  .boot_firmware-status-line[data-state='error'] {
-    color: #ef4444;
-  }
-
-  .boot_firmware-status-line[data-state='ok'] {
-    color: #10b981;
   }
 
   .archive-options-action {
@@ -414,15 +168,14 @@ const customStrings = isBootFirmwareGroup
     transition: background-color 0.15s ease, transform 0.15s ease;
   }
 
-  .archive-options-download:hover:not(:disabled) {
+  .archive-options-download:hover {
     background: var(--accent-primary-hover);
     border-color: var(--accent-primary-hover);
     color: #fff !important;
     transform: translateY(-1px);
   }
 
-  .archive-options-download[aria-disabled='true'],
-  .archive-options-download:disabled {
+  .archive-options-download[aria-disabled='true'] {
     opacity: 0.55;
     pointer-events: none;
     cursor: not-allowed;
@@ -430,53 +183,12 @@ const customStrings = isBootFirmwareGroup
 </style>
 
 <script>
-  import {
-    ALIGN_BYTES,
-    MIN_WITH_ROMSTAGE,
-    compileCustomBootFirmware,
-    formatHex32,
-    loadBootFirmwareKit,
-    parseCustomFlashSize,
-    validateFlashSize,
-    type BootFirmwareOutputFormat,
-    type BootFirmwareSizeUnit,
-  } from '../utils/boot-firmware-builder';
-
   interface ArchiveOption {
     file: string;
     format: string;
-    romSize?: string;
     size: string;
     sha256: string;
     downloadUrl?: string;
-  }
-
-  interface CustomI18n {
-    customOptionValue: string;
-    statusReady: string;
-    statusCompiling: string;
-    statusCompiled: string;
-    statusKitMissing: string;
-    errMinSize: string;
-    errMaxSize: string;
-    errAlign16: string;
-  }
-
-  function formatDisplayBytes(bytes: number): string {
-    if (!bytes || bytes <= 0 || Number.isNaN(bytes)) return '0 B';
-    const units = ['B', 'KiB', 'MiB', 'GiB'];
-    const i = Math.min(units.length - 1, Math.floor(Math.log(bytes) / Math.log(1024)));
-    return `${(bytes / Math.pow(1024, i)).toFixed(i === 0 ? 0 : 1)} ${units[i]}`;
-  }
-
-  function getI18n(container: HTMLElement): CustomI18n | null {
-    const raw = container.dataset.i18n;
-    if (!raw) return null;
-    try {
-      return JSON.parse(raw) as CustomI18n;
-    } catch {
-      return null;
-    }
   }
 
   function renderMeta(meta: HTMLElement, sizeLabel: string, sha: string): void {
@@ -503,112 +215,20 @@ const customStrings = isBootFirmwareGroup
     meta.title = label;
   }
 
-  function syncCustomState(container: HTMLElement): {
-    valid: boolean;
-    bytes: number;
-    format: BootFirmwareOutputFormat;
-  } | null {
-    const i18n = getI18n(container);
-    const valInput = container.querySelector<HTMLInputElement>('[data-custom-value]');
-    const unitSelect = container.querySelector<HTMLSelectElement>('[data-custom-unit]');
-    const formatSelect = container.querySelector<HTMLSelectElement>('[data-custom-format]');
-    const baseEl = container.querySelector<HTMLElement>('[data-custom-base]');
-    const statusEl = container.querySelector<HTMLElement>('[data-custom-status]');
-    const compileBtn = container.querySelector<HTMLButtonElement>('[data-custom-compile]');
-    const meta = container.querySelector<HTMLElement>('[data-option-meta]');
-    if (!i18n || !valInput || !unitSelect || !formatSelect || !baseEl || !statusEl || !compileBtn || !meta) {
-      return null;
-    }
+  document.addEventListener('change', (event) => {
+    const target = event.target;
+    if (!(target instanceof HTMLSelectElement) || !target.matches('[data-archive-format]')) return;
+    const container = target.closest<HTMLElement>('.archive-options');
+    if (!container) return;
 
-    const unit = unitSelect.value as BootFirmwareSizeUnit;
-    valInput.step = unit === 'B' ? String(ALIGN_BYTES) : '1';
-    valInput.min = unit === 'B' ? String(MIN_WITH_ROMSTAGE) : unit === 'KiB' ? '128' : '1';
-
-    const bytes = parseCustomFlashSize(Number(valInput.value), unit);
-    const check = validateFlashSize(bytes);
-
-    if (Number.isFinite(bytes) && bytes >= MIN_WITH_ROMSTAGE) {
-      baseEl.textContent = formatHex32(0x100000000 - bytes);
-    } else {
-      baseEl.textContent = formatHex32(0x100000000 - MIN_WITH_ROMSTAGE);
-    }
-
-    let errorMsg = '';
-    if (!check.ok) {
-      if (check.code === 'min') {
-        errorMsg = i18n.errMinSize.replace('{min}', check.minBytes.toLocaleString());
-      } else if (check.code === 'max') {
-        errorMsg = i18n.errMaxSize;
-      } else {
-        errorMsg = i18n.errAlign16;
-      }
-    }
-
-    if (errorMsg) {
-      statusEl.textContent = errorMsg;
-      statusEl.dataset.state = 'error';
-      compileBtn.disabled = true;
-      meta.textContent = '⚠ —';
-      meta.removeAttribute('title');
-      return {
-        valid: false,
-        bytes,
-        format: formatSelect.value as BootFirmwareOutputFormat,
-      };
-    }
-
-    if (statusEl.dataset.state !== 'ok') {
-      statusEl.textContent = i18n.statusReady;
-      statusEl.dataset.state = 'idle';
-    }
-    compileBtn.disabled = false;
-    meta.innerHTML = `<span class="meta-size">💾 ${formatDisplayBytes(bytes)}</span><span class="meta-hash"><span class="meta-hash-short">ELF32 → ${(0x100000000 - bytes) >= 0 ? formatHex32(0x100000000 - bytes) : 'ROM'}</span></span>`;
-    meta.title = `${bytes} B`;
-
-    return {
-      valid: true,
-      bytes,
-      format: formatSelect.value as BootFirmwareOutputFormat,
-    };
-  }
-
-  function updateStandardSelection(container: HTMLElement): void {
     const options = JSON.parse(container.dataset.options || '[]') as ArchiveOption[];
-    const sizeSelect = container.querySelector<HTMLSelectElement>('[data-rom-size]');
-    const formatSelect = container.querySelector<HTMLSelectElement>('[data-archive-format]');
     const meta = container.querySelector<HTMLElement>('[data-option-meta]');
     const download = container.querySelector<HTMLAnchorElement>('[data-option-download]');
-    const customPanel = container.querySelector<HTMLElement>('[data-custom-panel]');
-    const compileBtn = container.querySelector<HTMLButtonElement>('[data-custom-compile]');
     if (!meta || !download) return;
 
-    const isCustomMode = sizeSelect?.value === '__custom__';
-    if (customPanel && compileBtn) {
-      customPanel.hidden = !isCustomMode;
-      download.hidden = isCustomMode;
-      compileBtn.hidden = !isCustomMode;
-      if (isCustomMode) {
-        syncCustomState(container);
-        return;
-      }
-    }
-
-    const size = sizeSelect?.value;
-    const matchesSize = (option: ArchiveOption) => !sizeSelect || !option.romSize || option.romSize === size;
-    const availableFormats = [...new Set(options
-      .filter(matchesSize)
-      .map((option) => option.format))];
-    if (formatSelect && !availableFormats.includes(formatSelect.value)) {
-      formatSelect.value = availableFormats[0] ?? '';
-    }
-    const format = formatSelect?.value ?? availableFormats[0] ?? '';
-
-    const selected = options.find((option) =>
-      option.format === format && matchesSize(option)
-    );
+    const selected = options.find((option) => option.format === target.value);
     if (!selected) {
       download.removeAttribute('href');
-      download.removeAttribute('download');
       download.setAttribute('aria-disabled', 'true');
       meta.textContent = '';
       meta.removeAttribute('title');
@@ -617,111 +237,7 @@ const customStrings = isBootFirmwareGroup
 
     const downloadsBase = container.dataset.downloadsBase || '';
     download.href = selected.downloadUrl || `${downloadsBase}${encodeURIComponent(selected.file)}`;
-    download.removeAttribute('download');
-    download.setAttribute('rel', 'noopener');
     download.removeAttribute('aria-disabled');
     renderMeta(meta, selected.size, selected.sha256);
-  }
-
-  function triggerDownload(bytes: Uint8Array, fileName: string, mimeType: string): void {
-    const copy = new Uint8Array(bytes.byteLength);
-    copy.set(bytes);
-    const blob = new Blob([copy.buffer], { type: mimeType });
-    const url = URL.createObjectURL(blob);
-    const anchor = document.createElement('a');
-    anchor.href = url;
-    anchor.download = fileName;
-    document.body.appendChild(anchor);
-    anchor.click();
-    anchor.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 10_000);
-  }
-
-  document.addEventListener('change', (event) => {
-    const target = event.target;
-    if (!(target instanceof HTMLElement)) return;
-    const container = target.closest<HTMLElement>('.archive-options');
-    if (!container) return;
-
-    if (target.matches('[data-rom-size], [data-archive-format]')) {
-      updateStandardSelection(container);
-      return;
-    }
-
-    if (target.matches('[data-custom-value], [data-custom-unit], [data-custom-format]')) {
-      const statusEl = container.querySelector<HTMLElement>('[data-custom-status]');
-      if (statusEl) statusEl.dataset.state = 'idle';
-      syncCustomState(container);
-    }
-  });
-
-  document.addEventListener('input', (event) => {
-    const target = event.target;
-    if (!(target instanceof HTMLInputElement) || !target.matches('[data-custom-value]')) return;
-    const container = target.closest<HTMLElement>('.archive-options');
-    if (!container) return;
-    const statusEl = container.querySelector<HTMLElement>('[data-custom-status]');
-    if (statusEl) statusEl.dataset.state = 'idle';
-    syncCustomState(container);
-  });
-
-  document.addEventListener('click', (event) => {
-    const target = event.target;
-    if (!(target instanceof HTMLElement)) return;
-
-    const presetBtn = target.closest<HTMLButtonElement>('[data-preset-value]');
-    if (presetBtn) {
-      const container = presetBtn.closest<HTMLElement>('.archive-options');
-      if (!container) return;
-      const valInput = container.querySelector<HTMLInputElement>('[data-custom-value]');
-      const unitSelect = container.querySelector<HTMLSelectElement>('[data-custom-unit]');
-      const statusEl = container.querySelector<HTMLElement>('[data-custom-status]');
-      if (valInput && unitSelect) {
-        valInput.value = presetBtn.dataset.presetValue || '384';
-        unitSelect.value = presetBtn.dataset.presetUnit || 'KiB';
-        if (statusEl) statusEl.dataset.state = 'idle';
-        syncCustomState(container);
-      }
-      return;
-    }
-
-    const compileBtn = target.closest<HTMLButtonElement>('[data-custom-compile]');
-    if (!compileBtn) return;
-    const container = compileBtn.closest<HTMLElement>('.archive-options');
-    if (!container) return;
-
-    const state = syncCustomState(container);
-    const i18n = getI18n(container);
-    const statusEl = container.querySelector<HTMLElement>('[data-custom-status]');
-    const meta = container.querySelector<HTMLElement>('[data-option-meta]');
-    if (!state || !state.valid || !i18n || !statusEl || !meta) return;
-
-    const kitBase = container.dataset.kitBase || '/boot-firmware-kit/';
-    compileBtn.disabled = true;
-    statusEl.textContent = i18n.statusCompiling;
-    statusEl.dataset.state = 'idle';
-
-    void (async () => {
-      try {
-        const assets = await loadBootFirmwareKit(kitBase);
-        const result = await compileCustomBootFirmware(assets, {
-          flashSizeBytes: state.bytes,
-          outputFormat: state.format,
-        });
-
-        renderMeta(meta, formatDisplayBytes(result.downloadBytes.length), result.downloadSha256);
-        statusEl.textContent = i18n.statusCompiled
-          .replace('{ms}', String(result.compileMs))
-          .replace('{relocs}', String(result.relocCount));
-        statusEl.dataset.state = 'ok';
-        triggerDownload(result.downloadBytes, result.fileName, result.mimeType);
-      } catch (err) {
-        const msg = err instanceof Error ? err.message : i18n.statusKitMissing;
-        statusEl.textContent = msg;
-        statusEl.dataset.state = 'error';
-      } finally {
-        compileBtn.disabled = false;
-      }
-    })();
   });
 </script>
