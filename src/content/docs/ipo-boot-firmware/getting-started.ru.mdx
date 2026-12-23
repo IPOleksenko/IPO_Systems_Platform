@@ -41,9 +41,8 @@ make all
 - `src/car.asm` (32 КиБ Cache-as-RAM, очистка всех переменных MTRR по `IA32_MTRRCAP.VCNT`, настройка фиксированных MTRR WB/UC/WP при снятии CAR и безопасный `.car_bypass`)
 - `src/lpc_early.asm` (раннее декодирование LPC/ISA и настройка Super I/O COM1)
 - `src/romstage.c` / `src/romstage_mrc.c` (32-битный XIP C-этап, определение `EDX[29]` LM, защита `rem_span` от переполнения, исправление `HOST_DRAMT = 0x58` для i440FX и динамическое сканирование DRAM/SPD без жёстких лимитов)
-- `src/payload.asm` (встроенный автономный диагностический экран `"IPO_Boot_Firmware"`)
 - `src/payload_call.asm` (трамплин `0x0600` в нижней памяти, проверка обратного чтения `PAM0 == PAM_RE`, валидация сигнатуры прошивки и переход при передаче управления BIOS)
-- `tools/build_rom.py` (размеры флеша — степени двойки `< 4 GiB`, пустой слот `0xFF` или `payload.bin`)
+- `tools/build_rom.py` (размеры флеша — степени двойки `< 4 GiB`, 32-битный `romstage`, пустой слот 56 KiB (`0xFF`))
 
 Результат сборки: `build/boot_firmware.bin` (настраиваемый размер через `FLASH_SIZE`, по умолчанию 4 МБ / 4 194 304 байт) и промежуточные файлы в `build/.bin/`.
 
@@ -51,14 +50,12 @@ make all
 
 ## 🧩 Сборка и структура SPI Flash
 
-По умолчанию `make` собирает `build/boot_firmware.bin` (4 МиБ). Передайте `EMPTY_SLOT=1`, чтобы оставить слот 56 КиБ пустым (`0xFF`):
+`make` собирает `build/boot_firmware.bin` (4 МиБ) с 32-битным Flash-XIP `romstage` и пустым слотом 56 КиБ (`0xFF`):
 
 ```bash
 # Сборка IPO_Boot_Firmware 4 МиБ
 make FLASH_SIZE=4MiB
 
-# С пустым слотом 56 КиБ (0xFF)
-make FLASH_SIZE=4MiB EMPTY_SLOT=1
 ```
 
 ```
@@ -66,7 +63,7 @@ make FLASH_SIZE=4MiB EMPTY_SLOT=1
 0x00000000 +---------------------------------------------------+
            | Свободная / Зарезервированная область (3968 КБ)   |
 0x003F0000 +---------------------------------------------------+
-           | 56 KiB Bank Slot (0xFF blank or own diagnostic payload)   |
+           | 56 KiB Blank Flash Slot (0xFF for external BIOS)             |
 0x003FE000 +---------------------------------------------------+
            | Код инициализации IPO_Boot_Firmware (8 КиБ, смещение -8 КиБ)   |
 0x003FFFF0 | Инструкция JMP вектора сброса (16 байт)           |
@@ -80,7 +77,7 @@ make FLASH_SIZE=4MiB EMPTY_SLOT=1
 Запустить IPO_Boot_Firmware можно через параметр `-bios` в QEMU:
 
 ```bash
-# Тестирование автономного Boot Firmware
+# Запуск IPO_Boot_Firmware
 qemu-system-x86_64 -bios build/boot_firmware.bin -serial stdio
 ```
 
@@ -91,7 +88,7 @@ qemu-system-x86_64 -bios build/boot_firmware.bin -serial stdio
 
 ## 🌐 Сборка нестандартного размера в браузере
 
-Если требуется нестандартный объём SPI Flash (например, `384 KiB`, `32 MiB` или любой кратный 16 байтам размер от `64 KiB` до `128 MiB`), выберите пункт **Свой размер (собрать в браузере)…** в карточке **IPO_Boot_Firmware** на [странице загрузок](/IPO_Systems_Platform/ru/downloads) или в диалоге скачивания.
+Если требуется нестандартный объём SPI Flash (например, `384 KiB`, `32 MiB` или любой кратный 16 байтам размер от `128 KiB` до `128 MiB`), выберите пункт **Свой размер (собрать в браузере)…** в карточке **IPO_Boot_Firmware** на [странице загрузок](/IPO_Systems_Platform/ru/downloads) или в диалоге скачивания.
 
-- Фронтенд загружает статический комплект `boot-firmware-kit` (`romstage-reloc.elf`, `init.bin`, `reset.bin`, `payload.bin`) и выполняет **релокацию `R_386_32` в ELF32 полностью на клиенте** под `ROMSTAGE_BASE = 0x100000000 - FLASH_SIZE` без участия бэкенда.
-- Доступны пустой слот (`0xFF`) или диагностический payload, а также экспорт `.bin`, `.zip` или `.tar.gz` с расчётом SHA-256.
+- Фронтенд загружает статический комплект `boot-firmware-kit` (`romstage-reloc.elf`, `init.bin`, `reset.bin`) и выполняет **релокацию `R_386_32` в ELF32 полностью на клиенте** под `ROMSTAGE_BASE = 0x100000000 - FLASH_SIZE` без участия бэкенда.
+- Итоговый образ соответствует релизной сборке (32-битный Flash-XIP `romstage` и пустой 56 KiB слот `0xFF`) и экспортируется в `.bin`, `.zip` или `.tar.gz` с расчётом SHA-256.

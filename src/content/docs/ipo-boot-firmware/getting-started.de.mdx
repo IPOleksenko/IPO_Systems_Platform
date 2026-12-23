@@ -49,14 +49,12 @@ Outputs: `build/boot_firmware.bin` (configurable via `FLASH_SIZE`, default 4 MB 
 
 ## 🧩 Erstellen eines einheitlichen SPI-Flash-Images
 
-By default, `make` builds `build/boot_firmware.bin` (4 MiB). Pass `EMPTY_SLOT=1` to leave the 56 KiB slot blank (`0xFF`):
+`make` builds `build/boot_firmware.bin` (4 MiB) with the 32-bit Flash-XIP `romstage` and a blank `0xFF` 56 KiB slot:
 
 ```bash
 # Build 4 MiB IPO_Boot_Firmware
 make FLASH_SIZE=4MiB
 
-# Leave the 56 KiB slot blank (0xFF)
-make FLASH_SIZE=4MiB EMPTY_SLOT=1
 ```
 
 ```
@@ -64,7 +62,7 @@ make FLASH_SIZE=4MiB EMPTY_SLOT=1
 0x00000000 +---------------------------------------------------+
            | 32-bit XIP romstage (phys 4 GiB - FLASH_SIZE) & Free Flash           |
 0x003F0000 +---------------------------------------------------+
-           | 56 KiB Bank Slot (0xFF blank or own diagnostic payload)   |
+           | 56 KiB Blank Flash Slot (0xFF for external BIOS)             |
 0x003FE000 +---------------------------------------------------+
            | IPO_Boot_Firmware Init Code (8 KiB, offset -8 KiB)     |
 0x003FFFF0 | Reset Vector JMP (16 bytes, offset -16 B)         |
@@ -78,7 +76,7 @@ make FLASH_SIZE=4MiB EMPTY_SLOT=1
 You can test IPO_Boot_Firmware directly using QEMU's `-bios` parameter:
 
 ```bash
-# Test standalone Boot Firmware
+# Boot IPO_Boot_Firmware
 qemu-system-x86_64 -bios build/boot_firmware.bin -serial stdio
 ```
 
@@ -89,7 +87,7 @@ qemu-system-x86_64 -bios build/boot_firmware.bin -serial stdio
 
 ## 🌐 Benutzerdefinierte Größe im Browser kompilieren
 
-Für abweichende SPI-Flash-Kapazitäten (z. B. `384 KiB`, `32 MiB` oder jede durch 16 teilbare Größe von `64 KiB` bis `128 MiB`) wählen Sie im **IPO_Boot_Firmware**-Auswahlfeld auf der [Download-Seite](/IPO_Systems_Platform/de/downloads) den Eintrag **Benutzerdefinierte Größe (im Browser erstellen)…**.
+Für abweichende SPI-Flash-Kapazitäten (z. B. `384 KiB`, `32 MiB` oder jede durch 16 Byte teilbare Größe zwischen `128 KiB` und `128 MiB`) wählen Sie auf der [Download-Seite](/IPO_Systems_Platform/de/downloads) unter **IPO_Boot_Firmware** den Eintrag **Benutzerdefinierte Größe (im Browser kompilieren)…**.
 
-- Das Frontend lädt die statischen `boot-firmware-kit`-Dateien (`romstage-reloc.elf`, `init.bin`, `reset.bin`, `payload.bin`) und führt die **ELF32-`R_386_32`-Relokation direkt im Browser** für `ROMSTAGE_BASE = 0x100000000 - FLASH_SIZE` ohne Backend aus.
-- Choose a blank slot (`0xFF`) or the built-in diagnostic payload, then export `.bin`, `.zip`, or `.tar.gz` with a SHA-256 checksum.
+- Das Frontend lädt das statische `boot-firmware-kit` (`romstage-reloc.elf`, `init.bin`, `reset.bin`) und führt die **ELF32-Relokation `R_386_32` direkt im Browser** für `ROMSTAGE_BASE = 0x100000000 - FLASH_SIZE` aus.
+- Das erzeugte Image entspricht dem Release-Layout (32-Bit-Flash-XIP-`romstage` und leerer 56-KiB-Slot `0xFF`) und wird als `.bin`, `.zip` oder `.tar.gz` mit SHA-256 exportiert.

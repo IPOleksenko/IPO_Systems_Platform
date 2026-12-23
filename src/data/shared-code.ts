@@ -383,7 +383,7 @@ flashrom -p ch341a_spi -r backup2.bin
 cmp backup1.bin backup2.bin || echo "CRITICAL: Clamp contact unstable! Re-attach clip!"
 
 # 4. Build IPO_Boot_Firmware image
-make FLASH_SIZE=4MiB EMPTY_SLOT=1
+make FLASH_SIZE=4MiB
 
 # 5. Flash IPO_Boot_Firmware with verification
 flashrom -p ch341a_spi -w build/boot_firmware.bin

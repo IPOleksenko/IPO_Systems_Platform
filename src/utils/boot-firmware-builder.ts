@@ -7,7 +7,6 @@
  */
 
 export type BootFirmwareSizeUnit = 'B' | 'KiB' | 'MiB';
-export type BootFirmwareSlotMode = 'blank' | 'standalone';
 export type BootFirmwareOutputFormat = 'bin' | 'zip' | 'tar.gz';
 
 export interface BootFirmwareKitManifest {
@@ -17,10 +16,8 @@ export interface BootFirmwareKitManifest {
   romstage_bin_size: number;
   limits: {
     min_with_romstage: number;
-    min_standalone: number;
     max_browser_bytes: number;
     align_bytes: number;
-    standalone_payload_max: number;
   };
   files: Record<string, { size: number; sha256: string }>;
 }
@@ -30,7 +27,6 @@ export interface BootFirmwareKitAssets {
   romstageElf: Uint8Array;
   initBin: Uint8Array;
   resetBin: Uint8Array;
-  payloadBin: Uint8Array;
 }
 
 export interface RelocatedRomstage {
@@ -43,8 +39,6 @@ export interface RelocatedRomstage {
 
 export interface BuildBootFirmwareOptions {
   flashSizeBytes: number;
-  includeRomstage: boolean;
-  slotMode: BootFirmwareSlotMode;
   outputFormat: BootFirmwareOutputFormat;
 }
 
@@ -56,20 +50,16 @@ export interface BuiltBootFirmwareResult {
   romSha256: string;
   downloadSha256: string;
   flashSizeBytes: number;
-  romstageBase: number | null;
+  romstageBase: number;
   relocCount: number;
   romstageBytes: number;
-  payloadBytes: number;
   compileMs: number;
 }
 
 export const MIN_WITH_ROMSTAGE = 128 * 1024;
-export const MIN_STANDALONE = 64 * 1024;
 export const MAX_BROWSER_FLASH_BYTES = 128 * 1024 * 1024;
 export const ALIGN_BYTES = 16;
-export const STANDALONE_PAYLOAD_MAX = 57344; // 56 KiB (0xF0000..0xFDFFF)
 
-const MAGIC_IPO_BOOT_FIRMWARE = asciiBytes('IPO_Boot_Firmware\0');
 const MAGIC_IPORST = new Uint8Array([0x49, 0x50, 0x4f, 0x52, 0x53, 0x54, 0x00, 0x00]); // "IPORST\0\0"
 
 function asciiBytes(text: string): Uint8Array {
@@ -80,20 +70,18 @@ function asciiBytes(text: string): Uint8Array {
   return out;
 }
 
-function bytesEqualAt(haystack: Uint8Array, offset: number, needle: Uint8Array): boolean {
-  if (offset < 0 || offset + needle.length > haystack.length) return false;
-  for (let i = 0; i < needle.length; i++) {
-    if (haystack[offset + i] !== needle[i]) return false;
-  }
-  return true;
-}
-
 function findSequence(haystack: Uint8Array, needle: Uint8Array): number {
   const limit = haystack.length - needle.length;
   for (let i = 0; i <= limit; i++) {
-    if (haystack[i] === needle[0] && bytesEqualAt(haystack, i, needle)) {
-      return i;
+    if (haystack[i] !== needle[0]) continue;
+    let match = true;
+    for (let j = 1; j < needle.length; j++) {
+      if (haystack[i + j] !== needle[j]) {
+        match = false;
+        break;
+      }
     }
+    if (match) return i;
   }
   return -1;
 }
@@ -115,10 +103,9 @@ export function formatHex32(value: number): string {
 }
 
 export function validateFlashSize(
-  flashSizeBytes: number,
-  includeRomstage: boolean
+  flashSizeBytes: number
 ): { ok: true } | { ok: false; code: 'min' | 'max' | 'align'; minBytes: number } {
-  const minBytes = includeRomstage ? MIN_WITH_ROMSTAGE : MIN_STANDALONE;
+  const minBytes = MIN_WITH_ROMSTAGE;
   if (!Number.isFinite(flashSizeBytes) || flashSizeBytes < minBytes) {
     return { ok: false, code: 'min', minBytes };
   }
@@ -290,11 +277,10 @@ export function assembleFlashRom(params: {
   flashSizeBytes: number;
   initBin: Uint8Array;
   resetBin: Uint8Array;
-  standalonePayload: Uint8Array;
-  relocatedRomstage: Uint8Array | null;
+  relocatedRomstage: Uint8Array;
 }): Uint8Array {
-  const { flashSizeBytes, initBin, resetBin, standalonePayload, relocatedRomstage } = params;
-  const romstageLen = relocatedRomstage ? relocatedRomstage.length : 0;
+  const { flashSizeBytes, initBin, resetBin, relocatedRomstage } = params;
+  const romstageLen = relocatedRomstage.length;
 
   if (initBin.length > 8176) {
     throw new Error(`init.bin (${initBin.length} B) exceeds 8176-byte bootblock slot.`);
@@ -302,21 +288,13 @@ export function assembleFlashRom(params: {
   if (resetBin.length !== 16) {
     throw new Error(`reset.bin (${resetBin.length} B) must be exactly 16 bytes.`);
   }
-  if (standalonePayload.length > 0) {
-    if (!bytesEqualAt(standalonePayload, 0, MAGIC_IPO_BOOT_FIRMWARE)) {
-      throw new Error('Payload missing IPO_Boot_Firmware signature.');
-    }
-    if (standalonePayload.length > STANDALONE_PAYLOAD_MAX) {
-      throw new Error(`Standalone payload (${standalonePayload.length} B) exceeds 56 KiB limit.`);
-    }
-  }
 
   const fwOffset = flashSizeBytes - 65536;
   const initOffset = flashSizeBytes - 8192;
   const resetOffset = flashSizeBytes - 16;
   const flashPhysBase = (0x100000000 - flashSizeBytes) >>> 0;
 
-  if (relocatedRomstage && relocatedRomstage.length > fwOffset) {
+  if (relocatedRomstage.length > fwOffset) {
     throw new Error(
       `romstage (${relocatedRomstage.length} B) overflows flash bank before top 64 KiB block.`
     );
@@ -324,16 +302,7 @@ export function assembleFlashRom(params: {
 
   const out = new Uint8Array(flashSizeBytes);
   out.fill(0xff);
-
-  let romstagePaddr = 0;
-  if (relocatedRomstage && relocatedRomstage.length > 0) {
-    out.set(relocatedRomstage, 0);
-    romstagePaddr = flashPhysBase;
-  }
-
-  if (standalonePayload.length > 0) {
-    out.set(standalonePayload, fwOffset);
-  }
+  out.set(relocatedRomstage, 0);
 
   const initCopy = new Uint8Array(initBin);
   const hdrIdx = findSequence(initCopy, MAGIC_IPORST);
@@ -341,7 +310,7 @@ export function assembleFlashRom(params: {
     throw new Error("Could not locate 'IPORST\\0\\0' header inside init.bin.");
   }
   const initView = new DataView(initCopy.buffer, initCopy.byteOffset, initCopy.byteLength);
-  initView.setUint32(hdrIdx + 8, romstagePaddr >>> 0, true);
+  initView.setUint32(hdrIdx + 8, flashPhysBase >>> 0, true);
   initView.setUint32(hdrIdx + 12, romstageLen >>> 0, true);
   initView.setUint32(hdrIdx + 16, 0, true);
   initView.setUint32(hdrIdx + 20, 0, true);
@@ -605,13 +574,12 @@ export async function loadBootFirmwareKit(
         throw new Error(`HTTP ${manifestRes.status} loading boot-firmware-kit manifest`);
       }
       const manifest = (await manifestRes.json()) as BootFirmwareKitManifest;
-      const [romstageElf, initBin, resetBin, payloadBin] = await Promise.all([
+      const [romstageElf, initBin, resetBin] = await Promise.all([
         fetchBinary(`${normalizedBase}${manifest.files['romstage-reloc.elf'] ? 'romstage-reloc.elf' : ''}`),
         fetchBinary(`${normalizedBase}init.bin`),
         fetchBinary(`${normalizedBase}reset.bin`),
-        fetchBinary(`${normalizedBase}payload.bin`),
       ]);
-      return { manifest, romstageElf, initBin, resetBin, payloadBin };
+      return { manifest, romstageElf, initBin, resetBin };
     })().catch((err) => {
       kitCache.delete(normalizedBase);
       throw err;
@@ -626,35 +594,19 @@ export async function compileCustomBootFirmware(
   options: BuildBootFirmwareOptions
 ): Promise<BuiltBootFirmwareResult> {
   const t0 = performance.now();
-  const useRomstage = options.includeRomstage && options.flashSizeBytes >= MIN_WITH_ROMSTAGE;
-  const check = validateFlashSize(options.flashSizeBytes, useRomstage);
+  const check = validateFlashSize(options.flashSizeBytes);
   if (!check.ok) {
     throw new Error(`Invalid flash size (${options.flashSizeBytes} B): ${check.code}`);
   }
 
-  const standalonePayload = options.slotMode === 'standalone' ? assets.payloadBin : new Uint8Array(0);
-  if (standalonePayload.length > STANDALONE_PAYLOAD_MAX) {
-    throw new Error(`Standalone payload (${standalonePayload.length} B) exceeds ${STANDALONE_PAYLOAD_MAX} bytes.`);
-  }
-
-  let relocatedRomstage: Uint8Array | null = null;
-  let romstageBase: number | null = null;
-  let relocCount = 0;
-
-  if (useRomstage) {
-    const targetBase = (0x100000000 - options.flashSizeBytes) >>> 0;
-    const relocated = relocateElf32Romstage(assets.romstageElf, targetBase);
-    relocatedRomstage = relocated.binary;
-    romstageBase = relocated.newBase;
-    relocCount = relocated.relocCount;
-  }
+  const targetBase = (0x100000000 - options.flashSizeBytes) >>> 0;
+  const relocated = relocateElf32Romstage(assets.romstageElf, targetBase);
 
   const romBytes = assembleFlashRom({
     flashSizeBytes: options.flashSizeBytes,
     initBin: assets.initBin,
     resetBin: assets.resetBin,
-    standalonePayload,
-    relocatedRomstage,
+    relocatedRomstage: relocated.binary,
   });
 
   const tag = formatFlashTag(options.flashSizeBytes);
@@ -691,10 +643,9 @@ export async function compileCustomBootFirmware(
     romSha256,
     downloadSha256,
     flashSizeBytes: options.flashSizeBytes,
-    romstageBase,
-    relocCount,
-    romstageBytes: relocatedRomstage ? relocatedRomstage.length : 0,
-    payloadBytes: standalonePayload.length,
+    romstageBase: relocated.newBase,
+    relocCount: relocated.relocCount,
+    romstageBytes: relocated.binary.length,
     compileMs,
   };
 }

@@ -47,7 +47,6 @@ EXPECTED_BOOT_FIRMWARE_KIT_FILES = [
     "romstage-reloc.elf",
     "init.bin",
     "reset.bin",
-    "payload.bin",
 ]
 EXPECTED_ARTIFACTS = [
     *[f"ipo-system-bundle.{extension}" for extension in ARCHIVE_FORMATS],
@@ -257,20 +256,16 @@ def build_romstage_reloc_elf(repo_dir: Path) -> tuple[Path, int]:
 def build_boot_firmware_kit(boot_firmware: dict) -> None:
     """Export pre-assembled Boot Firmware components & relocatable ELF32 for browser builds."""
     repo_dir = boot_firmware["repo_dir"]
-    subprocess.run(
-        ["make", "FLASH_SIZE=4MiB", "build/.bin/payload.bin"],
-        cwd=repo_dir,
-        check=True,
-    )
-    payload_bin = boot_firmware["payload_bin"]
     reloc_elf, romstage_base = build_romstage_reloc_elf(repo_dir)
 
     BOOT_FIRMWARE_KIT_DIR.mkdir(parents=True, exist_ok=True)
+    stale_payload = BOOT_FIRMWARE_KIT_DIR / "payload.bin"
+    if stale_payload.exists():
+        stale_payload.unlink()
     files_to_copy = {
         "romstage-reloc.elf": reloc_elf,
         "init.bin": boot_firmware["init_bin"],
         "reset.bin": boot_firmware["reset_bin"],
-        "payload.bin": payload_bin,
     }
     copied_meta = {}
     for name, src_path in files_to_copy.items():
@@ -284,17 +279,15 @@ def build_boot_firmware_kit(boot_firmware: dict) -> None:
         }
 
     kit_manifest = {
-        "version": 2,
+        "version": 3,
         "romstage_base": romstage_base,
         "romstage_base_hex": f"0x{romstage_base:08X}",
         "romstage_bin_size": boot_firmware["romstage_bin"].stat().st_size,
         "files": copied_meta,
         "limits": {
             "min_with_romstage": 131072,
-            "min_standalone": 65536,
             "max_browser_bytes": 134217728,
             "align_bytes": 16,
-            "standalone_payload_max": 57344,
         },
     }
     (BOOT_FIRMWARE_KIT_DIR / "manifest.json").write_text(
@@ -342,7 +335,7 @@ def artifacts_exist() -> bool:
         return False
     boot_firmware = boot_firmware_path.read_bytes()
     bios = bios_path.read_bytes()
-    if boot_firmware_path.read_bytes()[0xF0000:0xF0012] != b"IPO_Boot_Firmware\x00" and boot_firmware_path.read_bytes()[0xF0000:0xFE000] != b"\xFF" * 0xE000:
+    if boot_firmware[0xF0000:0xFE000] != b"\xFF" * 0xE000:
         return False
     if boot_firmware[0xFFFF0:0xFFFF5] != b"\xEA\x00\xE0\x00\xF0":
         return False
@@ -372,8 +365,6 @@ def build_emulator_roms(bios: dict, boot_firmware: dict) -> None:
             str(boot_firmware_path),
             "--romstage",
             str(romstage_bin),
-            "--payload",
-            str(boot_firmware["payload_bin"]),
         ],
         check=True,
     )
@@ -381,8 +372,8 @@ def build_emulator_roms(bios: dict, boot_firmware: dict) -> None:
     bfw_bytes = boot_firmware_path.read_bytes()
     if len(bfw_bytes) != 1024 * 1024:
         raise RuntimeError("IPO_Boot_Firmware image must be exactly 1 MiB")
-    if bfw_bytes[0xF0000:0xF0012] != b"IPO_Boot_Firmware\x00" or b"IPO_BIOS\x00\x00\x00\x00" in bfw_bytes[:-8192]:
-        raise RuntimeError("IPO_Boot_Firmware image missing diagnostic payload or contains unexpected data")
+    if bfw_bytes[0xF0000:0xFE000] != b"\xFF" * 0xE000 or b"IPO_BIOS\x00\x00\x00\x00" in bfw_bytes[:-8192]:
+        raise RuntimeError("IPO_Boot_Firmware image 56 KiB slot must be blank (0xFF)")
     if bfw_bytes[0xFFFF0:0xFFFF5] != b"\xEA\x00\xE0\x00\xF0":
         raise RuntimeError("Standalone IPO_Boot_Firmware reset vector does not target F000:E000")
     if bios_path.stat().st_size != 256 * 1024:
@@ -413,14 +404,13 @@ def build_boot_firmware(repo_dir: Path, force_rebuild: bool = False) -> dict:
     init_bin = repo_dir / "build" / ".bin" / "init.bin"
     reset_bin = repo_dir / "build" / ".bin" / "reset.bin"
     romstage_bin = repo_dir / "build" / ".bin" / "romstage.bin"
-    payload_bin = repo_dir / "build" / ".bin" / "payload.bin"
     build_rom_script = repo_dir / "tools" / "build_rom.py"
 
-    if force_rebuild or not boot_firmware_bin.exists() or not init_bin.exists() or not reset_bin.exists() or not romstage_bin.exists() or not payload_bin.exists():
+    if force_rebuild or not boot_firmware_bin.exists() or not init_bin.exists() or not reset_bin.exists() or not romstage_bin.exists():
         print("\n--- Building IPO_Boot_Firmware ---")
         subprocess.run(["make", "clean"], cwd=repo_dir, check=True)
         subprocess.run(
-            ["make", "FLASH_SIZE=4MiB", "EMPTY_SLOT=1", "boot_firmware", "build/.bin/payload.bin"],
+            ["make", "FLASH_SIZE=4MiB", "boot_firmware"],
             cwd=repo_dir,
             check=True,
         )
@@ -435,7 +425,6 @@ def build_boot_firmware(repo_dir: Path, force_rebuild: bool = False) -> dict:
         "init_bin": init_bin,
         "reset_bin": reset_bin,
         "romstage_bin": romstage_bin,
-        "payload_bin": payload_bin,
         "build_rom_script": build_rom_script,
     }
 

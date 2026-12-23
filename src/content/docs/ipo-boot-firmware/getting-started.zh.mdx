@@ -49,14 +49,12 @@ Outputs: `build/boot_firmware.bin` (configurable via `FLASH_SIZE`, default 4 MB 
 
 ## 🧩 创建统一的 SPI Flash 镜像
 
-By default, `make` builds `build/boot_firmware.bin` (4 MiB). Pass `EMPTY_SLOT=1` to leave the 56 KiB slot blank (`0xFF`):
+`make` builds `build/boot_firmware.bin` (4 MiB) with the 32-bit Flash-XIP `romstage` and a blank `0xFF` 56 KiB slot:
 
 ```bash
 # Build 4 MiB IPO_Boot_Firmware
 make FLASH_SIZE=4MiB
 
-# Leave the 56 KiB slot blank (0xFF)
-make FLASH_SIZE=4MiB EMPTY_SLOT=1
 ```
 
 ```
@@ -64,7 +62,7 @@ make FLASH_SIZE=4MiB EMPTY_SLOT=1
 0x00000000 +---------------------------------------------------+
            | 32-bit XIP romstage (phys 4 GiB - FLASH_SIZE) & Free Flash           |
 0x003F0000 +---------------------------------------------------+
-           | 56 KiB Bank Slot (0xFF blank or own diagnostic payload)   |
+           | 56 KiB Blank Flash Slot (0xFF for external BIOS)             |
 0x003FE000 +---------------------------------------------------+
            | IPO_Boot_Firmware Init Code (8 KiB, offset -8 KiB)     |
 0x003FFFF0 | Reset Vector JMP (16 bytes, offset -16 B)         |
@@ -78,7 +76,7 @@ make FLASH_SIZE=4MiB EMPTY_SLOT=1
 You can test IPO_Boot_Firmware directly using QEMU's `-bios` parameter:
 
 ```bash
-# Test standalone Boot Firmware
+# Boot IPO_Boot_Firmware
 qemu-system-x86_64 -bios build/boot_firmware.bin -serial stdio
 ```
 
@@ -89,7 +87,7 @@ qemu-system-x86_64 -bios build/boot_firmware.bin -serial stdio
 
 ## 🌐 在浏览器中自定义容量编译
 
-当需要非标准 SPI Flash 容量（例如 `384 KiB`、`32 MiB` 或 `64 KiB` 至 `128 MiB` 间任意 16 字节对齐容量）时，可在[下载页面](/IPO_Systems_Platform/zh/downloads)或下载弹窗的 **IPO_Boot_Firmware** 下拉框中选择 **自定义容量（浏览器端编译）…**。
+当需要非标准 SPI Flash 容量（例如 `384 KiB`、`32 MiB` 或 `128 KiB` 至 `128 MiB` 间任意 16 字节对齐容量）时，可在[下载页面](/IPO_Systems_Platform/zh/downloads)或下载弹窗的 **IPO_Boot_Firmware** 下拉框中选择 **自定义容量（浏览器端编译）…**。
 
-- 前端会拉取静态的 `boot-firmware-kit` 构建包（`romstage-reloc.elf`、`init.bin`、`reset.bin`、`payload.bin`），并完全在浏览器中执行 **ELF32 `R_386_32` 重定位**，将 `ROMSTAGE_BASE` 计算为 `0x100000000 - FLASH_SIZE`，无需任何后端服务。
-- Choose a blank slot (`0xFF`) or the built-in diagnostic payload, then export `.bin`, `.zip`, or `.tar.gz` with a SHA-256 checksum.
+- 前端会拉取静态的 `boot-firmware-kit` 构建包（`romstage-reloc.elf`、`init.bin`、`reset.bin`），并完全在浏览器中执行 **ELF32 `R_386_32` 重定位**，将 `ROMSTAGE_BASE` 计算为 `0x100000000 - FLASH_SIZE`，无需任何后端服务。
+- 生成的镜像与发布布局一致（32 位 Flash-XIP `romstage` 与空白 56 KiB 插槽 `0xFF`），支持导出 `.bin`、`.zip` 或 `.tar.gz` 并计算 SHA-256。

@@ -49,14 +49,12 @@ Outputs: `build/boot_firmware.bin` (configurable via `FLASH_SIZE`, default 4 MB 
 
 ## 🧩 統合SPIフラッシュイメージの作成
 
-By default, `make` builds `build/boot_firmware.bin` (4 MiB). Pass `EMPTY_SLOT=1` to leave the 56 KiB slot blank (`0xFF`):
+`make` builds `build/boot_firmware.bin` (4 MiB) with the 32-bit Flash-XIP `romstage` and a blank `0xFF` 56 KiB slot:
 
 ```bash
 # Build 4 MiB IPO_Boot_Firmware
 make FLASH_SIZE=4MiB
 
-# Leave the 56 KiB slot blank (0xFF)
-make FLASH_SIZE=4MiB EMPTY_SLOT=1
 ```
 
 ```
@@ -64,7 +62,7 @@ make FLASH_SIZE=4MiB EMPTY_SLOT=1
 0x00000000 +---------------------------------------------------+
            | 32-bit XIP romstage (phys 4 GiB - FLASH_SIZE) & Free Flash           |
 0x003F0000 +---------------------------------------------------+
-           | 56 KiB Bank Slot (0xFF blank or own diagnostic payload)   |
+           | 56 KiB Blank Flash Slot (0xFF for external BIOS)             |
 0x003FE000 +---------------------------------------------------+
            | IPO_Boot_Firmware Init Code (8 KiB, offset -8 KiB)     |
 0x003FFFF0 | Reset Vector JMP (16 bytes, offset -16 B)         |
@@ -78,7 +76,7 @@ make FLASH_SIZE=4MiB EMPTY_SLOT=1
 You can test IPO_Boot_Firmware directly using QEMU's `-bios` parameter:
 
 ```bash
-# Test standalone Boot Firmware
+# Boot IPO_Boot_Firmware
 qemu-system-x86_64 -bios build/boot_firmware.bin -serial stdio
 ```
 
@@ -89,7 +87,7 @@ qemu-system-x86_64 -bios build/boot_firmware.bin -serial stdio
 
 ## 🌐 ブラウザ上でのカスタムサイズビルド
 
-標準外の SPI Flash 容量（`384 KiB`、`32 MiB`、あるいは `64 KiB`〜`128 MiB` の 16 バイト境界サイズ）が必要な場合は、[ダウンロードページ](/IPO_Systems_Platform/ja/downloads) の **IPO_Boot_Firmware** セレクタから **カスタムサイズ（ブラウザでコンパイル）…** を選択してください。
+標準外の SPI Flash 容量（`384 KiB`、`32 MiB`、あるいは `128 KiB`〜`128 MiB` の 16 バイト境界サイズ）が必要な場合は、[ダウンロードページ](/IPO_Systems_Platform/ja/downloads) の **IPO_Boot_Firmware** セレクタから **カスタムサイズ（ブラウザでコンパイル）…** を選択してください。
 
-- フロントエンドが静的ファイル群 `boot-firmware-kit`（`romstage-reloc.elf`、`init.bin`、`reset.bin`、`payload.bin`）を取得し、**ブラウザ側だけで ELF32 `R_386_32` リロケーション**を実行して `ROMSTAGE_BASE = 0x100000000 - FLASH_SIZE` を設定します。
-- 空白スロット（`0xFF`）または診断ペイロードを選択し、SHA-256 付きで `.bin` / `.zip` / `.tar.gz` を生成できます。
+- フロントエンドが静的ファイル群 `boot-firmware-kit`（`romstage-reloc.elf`、`init.bin`、`reset.bin`）を取得し、**ブラウザ側だけで ELF32 `R_386_32` リロケーション**を実行して `ROMSTAGE_BASE = 0x100000000 - FLASH_SIZE` を設定します。
+- 生成されるイメージはリリース構成（32 ビット Flash-XIP `romstage` と空白の 56 KiB スロット `0xFF`）に一致し、SHA-256 付きで `.bin` / `.zip` / `.tar.gz` をエクスポートできます。

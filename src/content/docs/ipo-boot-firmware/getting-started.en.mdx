@@ -42,9 +42,8 @@ This compiles:
 - `src/car.asm` (32 KiB Cache-as-RAM MTRR setup, clears all `IA32_MTRRCAP.VCNT` variable MTRRs, programs fixed-range MTRRs WB/UC/WP on teardown, `.car_bypass` fallback)
 - `src/lpc_early.asm` (Dynamic LPC/ISA bridge decode and Super I/O COM1 setup)
 - `src/romstage.c` / `src/romstage_mrc.c` (32-bit Flash-XIP C CPU bitness detection via `EDX[29]` LM, overflow-safe `rem_span` heap checks, `HOST_DRAMT = 0x58` fix for i440FX, and dynamic DRAM/SPD probing without hardcoded slot limits)
-- `src/payload.asm` (built-in `"IPO_Boot_Firmware"` diagnostic screen)
 - `src/payload_call.asm` (Low-RAM `0x0600` trampoline, PAM0 read-back verification, bios magic validation & BIOS handover handover)
-- `tools/build_rom.py` (power-of-2 flash sizes `< 4 GiB`, `0xFF` blank slot or `payload.bin`)
+- `tools/build_rom.py` (power-of-2 flash sizes `< 4 GiB`, 32-bit `romstage`, `0xFF` blank 56 KiB slot)
 
 Outputs: `build/boot_firmware.bin` (configurable via `FLASH_SIZE`, default 4 MB / 4,194,304 bytes) and intermediate binaries in `build/.bin/`.
 
@@ -52,14 +51,12 @@ Outputs: `build/boot_firmware.bin` (configurable via `FLASH_SIZE`, default 4 MB 
 
 ## 🧩 Build & SPI Flash Layout
 
-By default, `make` builds `build/boot_firmware.bin` (4 MiB) with `src/payload.asm` in the 56 KiB slot. Pass `EMPTY_SLOT=1` to leave the slot blank (`0xFF`):
+`make` builds `build/boot_firmware.bin` (4 MiB) with the 32-bit Flash-XIP `romstage` and a blank `0xFF` 56 KiB slot:
 
 ```bash
 # Build 4 MiB IPO_Boot_Firmware
 make FLASH_SIZE=4MiB
 
-# Leave the 56 KiB slot blank (0xFF)
-make FLASH_SIZE=4MiB EMPTY_SLOT=1
 ```
 
 ```
@@ -67,7 +64,7 @@ make FLASH_SIZE=4MiB EMPTY_SLOT=1
 0x00000000 +---------------------------------------------------+
            | 32-bit XIP romstage (phys 4 GiB - FLASH_SIZE) & Free Flash |
 0x003F0000 +---------------------------------------------------+
-           | 56 KiB Bank Slot (0xFF blank or own diagnostic payload)    |
+           | 56 KiB Blank Flash Slot (0xFF for external BIOS)              |
 0x003FE000 +---------------------------------------------------+
            | IPO_Boot_Firmware Init Code (8 KiB, offset -8 KiB)         |
 0x003FFFF0 | Reset Vector JMP (16 bytes, offset -16 B)             |
@@ -81,7 +78,7 @@ make FLASH_SIZE=4MiB EMPTY_SLOT=1
 You can test IPO_Boot_Firmware directly using QEMU's `-bios` parameter:
 
 ```bash
-# Test standalone Boot Firmware
+# Boot IPO_Boot_Firmware
 qemu-system-x86_64 -bios build/boot_firmware.bin -serial stdio
 ```
 
@@ -92,7 +89,7 @@ qemu-system-x86_64 -bios build/boot_firmware.bin -serial stdio
 
 ## 🌐 Custom Size Compilation in the Browser
 
-If you need a non-standard SPI flash geometry (such as `384 KiB`, `32 MiB`, or an arbitrary 16-byte-aligned capacity between `64 KiB` and `128 MiB`), open the **IPO_Boot_Firmware** selector on the [Downloads page](/IPO_Systems_Platform/en/downloads) or download modal and choose **Custom size (compile in browser)…**.
+If you need a non-standard SPI flash geometry (such as `384 KiB`, `32 MiB`, or an arbitrary 16-byte-aligned capacity between `128 KiB` and `128 MiB`), open the **IPO_Boot_Firmware** selector on the [Downloads page](/IPO_Systems_Platform/en/downloads) or download modal and choose **Custom size (compile in browser)…**.
 
-- The frontend downloads the static `boot-firmware-kit` artifacts (`romstage-reloc.elf`, `init.bin`, `reset.bin`, `payload.bin`) and performs **ELF32 `R_386_32` relocation directly in your browser** to set `ROMSTAGE_BASE = 0x100000000 - FLASH_SIZE` with zero server-side compilation.
-- Choose a blank slot (`0xFF`) or the built-in diagnostic payload, then download `.bin`, `.zip`, or `.tar.gz` with a SHA-256 checksum.
+- The frontend downloads the static `boot-firmware-kit` artifacts (`romstage-reloc.elf`, `init.bin`, `reset.bin`) and performs **ELF32 `R_386_32` relocation directly in your browser** to set `ROMSTAGE_BASE = 0x100000000 - FLASH_SIZE` with zero server-side compilation.
+- The generated image matches the release layout (32-bit Flash-XIP `romstage` and a blank `0xFF` 56 KiB slot) and exports `.bin`, `.zip`, or `.tar.gz` with a SHA-256 checksum.

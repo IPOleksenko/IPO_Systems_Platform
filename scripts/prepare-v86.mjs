@@ -220,7 +220,7 @@ for (const [filename, expectedSize] of [
     throw new Error(`${imagePath} has ${data.length} bytes; expected the complete ${expectedSize}-byte ROM image.`);
   }
   if (filename === 'ipo-boot-firmware-1m.bin') {
-    if (!data.subarray(0xF0000, 0xF0012).equals(Buffer.from('IPO_Boot_Firmware\0')) && !data.subarray(0xF0000, 0xFE000).every((byte) => byte === 0xFF)) {
+    if (!data.subarray(0xF0000, 0xFE000).every((byte) => byte === 0xFF)) {
       throw new Error(`${imagePath} contains an unexpected payload in 0xF0000..0xFDFFF.`);
     }
     if (data.subarray(0, data.length - 8192).includes(Buffer.from('IPO_BIOS\0\0\0\0'))) {

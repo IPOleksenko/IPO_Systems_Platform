@@ -59,7 +59,7 @@ build manifest and the GitHub Releases API (`SHA256SUMS.txt` is also included).
 
 Prebuilt `IPO_Boot_Firmware` binaries are available for 128 KiB, 256 KiB,
 512 KiB, 1 MiB, 2 MiB, 4 MiB, 8 MiB, and 16 MiB flash sizes, and the
-browser-based custom compiler supports 64 KiB–128 MiB using static kit assets
+browser-based custom compiler supports 128 KiB–128 MiB using static kit assets
 in `public/boot-firmware-kit/`.
 
 ---

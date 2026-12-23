@@ -43,7 +43,6 @@ const customStrings = isBootFirmwareGroup
       customSizeOption: getTranslation(lang, 'downloads.custom_rom_size_option'),
       compileDownloadBtn: getTranslation(lang, 'downloads.compile_download_btn'),
       romstageBaseLabel: getTranslation(lang, 'downloads.romstage_base_label'),
-      romstageDisabled: getTranslation(lang, 'downloads.romstage_disabled'),
       statusReady: getTranslation(lang, 'downloads.status_ready'),
       statusCompiling: getTranslation(lang, 'downloads.status_compiling'),
       statusCompiled: getTranslation(lang, 'downloads.status_compiled'),
@@ -128,28 +127,13 @@ const customStrings = isBootFirmwareGroup
           ))}
         </div>
 
-        <div class="boot_firmware-grid">
-          <label class="archive-options-field">
-            <span>{getTranslation(lang, 'downloads.bios_source')}</span>
-            <select data-custom-slot>
-              <option value="blank" selected>{getTranslation(lang, 'downloads.fw_blank')}</option>
-              <option value="standalone">{getTranslation(lang, 'downloads.fw_standalone')}</option>
-            </select>
-          </label>
-
-          <label class="archive-options-field">
-            <span>{getTranslation(lang, 'downloads.output_format')}</span>
-            <select data-custom-format>
-              <option value="bin" selected>.BIN</option>
-              <option value="zip">.ZIP</option>
-              <option value="tar.gz">.TAR.GZ</option>
-            </select>
-          </label>
-        </div>
-
-        <label class="boot_firmware-check">
-          <input type="checkbox" checked data-custom-romstage />
-          <span>{getTranslation(lang, 'downloads.include_romstage')}</span>
+        <label class="archive-options-field">
+          <span>{getTranslation(lang, 'downloads.output_format')}</span>
+          <select data-custom-format>
+            <option value="bin" selected>.BIN</option>
+            <option value="zip">.ZIP</option>
+            <option value="tar.gz">.TAR.GZ</option>
+          </select>
         </label>
 
         <div class="boot_firmware-telemetry">
@@ -448,7 +432,6 @@ const customStrings = isBootFirmwareGroup
 <script>
   import {
     ALIGN_BYTES,
-    MIN_STANDALONE,
     MIN_WITH_ROMSTAGE,
     compileCustomBootFirmware,
     formatHex32,
@@ -457,7 +440,6 @@ const customStrings = isBootFirmwareGroup
     validateFlashSize,
     type BootFirmwareOutputFormat,
     type BootFirmwareSizeUnit,
-    type BootFirmwareSlotMode,
   } from '../utils/boot-firmware-builder';
 
   interface ArchiveOption {
@@ -471,7 +453,6 @@ const customStrings = isBootFirmwareGroup
 
   interface CustomI18n {
     customOptionValue: string;
-    romstageDisabled: string;
     statusReady: string;
     statusCompiling: string;
     statusCompiled: string;
@@ -525,39 +506,29 @@ const customStrings = isBootFirmwareGroup
   function syncCustomState(container: HTMLElement): {
     valid: boolean;
     bytes: number;
-    useRomstage: boolean;
-    slotMode: BootFirmwareSlotMode;
     format: BootFirmwareOutputFormat;
   } | null {
     const i18n = getI18n(container);
     const valInput = container.querySelector<HTMLInputElement>('[data-custom-value]');
     const unitSelect = container.querySelector<HTMLSelectElement>('[data-custom-unit]');
-    const slotSelect = container.querySelector<HTMLSelectElement>('[data-custom-slot]');
     const formatSelect = container.querySelector<HTMLSelectElement>('[data-custom-format]');
-    const romstageCheck = container.querySelector<HTMLInputElement>('[data-custom-romstage]');
     const baseEl = container.querySelector<HTMLElement>('[data-custom-base]');
     const statusEl = container.querySelector<HTMLElement>('[data-custom-status]');
     const compileBtn = container.querySelector<HTMLButtonElement>('[data-custom-compile]');
     const meta = container.querySelector<HTMLElement>('[data-option-meta]');
-    if (!i18n || !valInput || !unitSelect || !slotSelect || !formatSelect || !romstageCheck || !baseEl || !statusEl || !compileBtn || !meta) {
+    if (!i18n || !valInput || !unitSelect || !formatSelect || !baseEl || !statusEl || !compileBtn || !meta) {
       return null;
     }
 
     const unit = unitSelect.value as BootFirmwareSizeUnit;
     valInput.step = unit === 'B' ? String(ALIGN_BYTES) : '1';
-    valInput.min = unit === 'B' ? String(MIN_STANDALONE) : unit === 'KiB' ? '64' : '1';
+    valInput.min = unit === 'B' ? String(MIN_WITH_ROMSTAGE) : unit === 'KiB' ? '128' : '1';
 
     const bytes = parseCustomFlashSize(Number(valInput.value), unit);
-    const slotMode = slotSelect.value as BootFirmwareSlotMode;
+    const check = validateFlashSize(bytes);
 
-    const includeRequested = romstageCheck.checked;
-    const useRomstage = includeRequested && bytes >= MIN_WITH_ROMSTAGE;
-    const check = validateFlashSize(bytes, includeRequested);
-
-    if (includeRequested && Number.isFinite(bytes) && bytes >= MIN_WITH_ROMSTAGE) {
+    if (Number.isFinite(bytes) && bytes >= MIN_WITH_ROMSTAGE) {
       baseEl.textContent = formatHex32(0x100000000 - bytes);
-    } else if (!includeRequested) {
-      baseEl.textContent = i18n.romstageDisabled;
     } else {
       baseEl.textContent = formatHex32(0x100000000 - MIN_WITH_ROMSTAGE);
     }
@@ -582,8 +553,6 @@ const customStrings = isBootFirmwareGroup
       return {
         valid: false,
         bytes,
-        useRomstage,
-        slotMode,
         format: formatSelect.value as BootFirmwareOutputFormat,
       };
     }
@@ -593,14 +562,12 @@ const customStrings = isBootFirmwareGroup
       statusEl.dataset.state = 'idle';
     }
     compileBtn.disabled = false;
-    meta.innerHTML = `<span class="meta-size">💾 ${formatDisplayBytes(bytes)}</span><span class="meta-hash"><span class="meta-hash-short">ELF32 → ${(0x100000000 - bytes) >= 0 && useRomstage ? formatHex32(0x100000000 - bytes) : 'ROM'}</span></span>`;
+    meta.innerHTML = `<span class="meta-size">💾 ${formatDisplayBytes(bytes)}</span><span class="meta-hash"><span class="meta-hash-short">ELF32 → ${(0x100000000 - bytes) >= 0 ? formatHex32(0x100000000 - bytes) : 'ROM'}</span></span>`;
     meta.title = `${bytes} B`;
 
     return {
       valid: true,
       bytes,
-      useRomstage,
-      slotMode,
       format: formatSelect.value as BootFirmwareOutputFormat,
     };
   }
@@ -681,7 +648,7 @@ const customStrings = isBootFirmwareGroup
       return;
     }
 
-    if (target.matches('[data-custom-value], [data-custom-unit], [data-custom-slot], [data-custom-format], [data-custom-romstage]')) {
+    if (target.matches('[data-custom-value], [data-custom-unit], [data-custom-format]')) {
       const statusEl = container.querySelector<HTMLElement>('[data-custom-status]');
       if (statusEl) statusEl.dataset.state = 'idle';
       syncCustomState(container);
@@ -739,8 +706,6 @@ const customStrings = isBootFirmwareGroup
         const assets = await loadBootFirmwareKit(kitBase);
         const result = await compileCustomBootFirmware(assets, {
           flashSizeBytes: state.bytes,
-          includeRomstage: state.useRomstage,
-          slotMode: state.slotMode,
           outputFormat: state.format,
         });
 
