@@ -233,14 +233,14 @@ def build_emulator_roms(bios: dict, boot_firmware: dict) -> None:
 
 
 def build_bios(repo_dir: Path, force_rebuild: bool = False) -> dict:
-    fw_payload = repo_dir / "build" / ".bin" / "bios.bin"
+    fw_payload = repo_dir / "build" / ".bin" / "bios_payload.bin"
     fw_bin = repo_dir / "build" / "IPO_BIOS.bin"
 
     if force_rebuild or not fw_payload.exists() or not fw_bin.exists():
         print("\n--- Building IPO_BIOS ---")
         subprocess.run(["make", "clean"], cwd=repo_dir, check=True)
         subprocess.run(["make"], cwd=repo_dir, check=True)
-        fw_payload = repo_dir / "build" / ".bin" / "bios.bin"
+        fw_payload = repo_dir / "build" / ".bin" / "bios_payload.bin"
         fw_bin = repo_dir / "build" / "IPO_BIOS.bin"
 
     if not fw_payload.exists() or not fw_bin.exists():

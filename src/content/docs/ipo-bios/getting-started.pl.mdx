@@ -41,7 +41,7 @@ This compiles:
 - `src/pci_scan.asm`, `src/ahci.asm`, `src/nvme.asm` (Multi-bus storage discovery)
 - `src/chainload.asm` (Sector 0 reading and MBR handover handover)
 
-Run `make` to assemble `build/.bin/bios.bin` (~44 KB / 44,059 B) and package `build/IPO_BIOS.bin` (`256 KiB`, `4x 64 KiB` mirrored banks). To run with a separate `IPO_Boot_Firmware` image, pass `BOOT_FIRMWARE=path/to/IPO_Boot_Firmware.bin` to `make run`.
+Run `make` to assemble `build/.bin/bios_payload.bin` (~44 KB / 44,059 B) and package `build/IPO_BIOS.bin` (`256 KiB`, `4x 64 KiB` mirrored banks). To run with a separate `IPO_Boot_Firmware` image, pass `BOOT_FIRMWARE=path/to/IPO_Boot_Firmware.bin` to `make run`.
 
 ---
 

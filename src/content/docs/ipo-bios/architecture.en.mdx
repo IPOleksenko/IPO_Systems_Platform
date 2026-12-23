@@ -70,7 +70,7 @@ pci_scan_devices:
 6. **VirtIO-MMIO Block (`src/virtio_mmio.asm`):** Scans `0xFEB00000` (32 slots, stride `0x200`) for legacy v1 and modern v2 block transports.
 7. **Legacy ISA VGA Fallback (`src/entry.asm`):** When no PCI display controller is found (`SCRATCH_VGA_FOUND == 0`), probes legacy VGA port `0x03CC != 0xFF` and invokes native `INT 10h AX=0003h` (fixing blank display on PCI-free `isapc` platforms).
 
-Current compiled payload (`build/.bin/bios.bin`) is **`44,059` bytes** (~43 KiB), fitting inside the 56 KiB BIOS bank (`0xF0000..0xFDFFF`) and packaged as a `256 KiB` ROM (`4×64 KiB` banks, checksum `0x8B`).
+Current compiled payload (`build/.bin/bios_payload.bin`) is **`44,059` bytes** (~43 KiB), fitting inside the 56 KiB BIOS bank (`0xF0000..0xFDFFF`) and packaged as a `256 KiB` ROM (`4×64 KiB` banks, checksum `0x8B`).
 
 Discovered drives are dynamically registered via `INT 13h` starting from `0x80` up to the 8-bit `DL` architectural limit (128 drives), using 8086-compatible `in`/`stosw`/`loop` PIO transfers.
 

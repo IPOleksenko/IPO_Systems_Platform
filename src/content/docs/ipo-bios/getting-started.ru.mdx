@@ -41,7 +41,7 @@ make all
 - `src/pci_scan.asm`, `src/ahci.asm`, `src/nvme.asm` (многошинный поиск накопителей)
 - `src/chainload.asm` (чтение сектора 0 и передача управления при передаче управления MBR)
 
-Команда `make` собирает `build/.bin/bios.bin` (~44 КБ / 44 059 Б) и упаковывает `build/IPO_BIOS.bin` (`256 KiB`, `4x 64 KiB` зеркалируемых банка). Для запуска с отдельным образом `IPO_Boot_Firmware` передайте `BOOT_FIRMWARE=path/to/IPO_Boot_Firmware.bin` в `make run`.
+Команда `make` собирает `build/.bin/bios_payload.bin` (~44 КБ / 44 059 Б) и упаковывает `build/IPO_BIOS.bin` (`256 KiB`, `4x 64 KiB` зеркалируемых банка). Для запуска с отдельным образом `IPO_Boot_Firmware` передайте `BOOT_FIRMWARE=path/to/IPO_Boot_Firmware.bin` в `make run`.
 
 ---
 
