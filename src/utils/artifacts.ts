@@ -172,7 +172,7 @@ function createCatalog(): Artifact[] {
     })),
     {
       id: 'ipo-boot-firmware',
-      file: 'ipo-boot-firmware.bin',
+      file: 'IPO_Boot_Firmware.bin',
       name: 'IPO_Boot_Firmware',
       category: 'boot_firmware',
       description: 'Fixed 128 KiB IPO_Boot_Firmware ROM image mapped to 0xFFFE0000..0xFFFFFFFF.',
@@ -182,10 +182,10 @@ function createCatalog(): Artifact[] {
     },
     {
       id: 'ipo-bios',
-      file: 'bios.bin',
+      file: 'IPO_BIOS.bin',
       name: 'IPO_BIOS',
       category: 'bios',
-      description: 'Compiled IPO_BIOS runtime services binary (bios.bin).',
+      description: 'Compiled IPO_BIOS runtime services binary (IPO_BIOS.bin).',
       size_formatted: '—',
       sha256: ''
     }

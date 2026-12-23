@@ -38,8 +38,8 @@ EXPECTED_ARTIFACTS = [
     "disk-installed.img",
     "disk-clean.img",
     *[f"applications.{extension}" for extension in ARCHIVE_FORMATS],
-    "ipo-boot-firmware.bin",
-    "bios.bin",
+    "IPO_Boot_Firmware.bin",
+    "IPO_BIOS.bin",
 ]
 
 
@@ -141,16 +141,16 @@ def add_tar_archive_variants(
 
 
 def build_boot_firmware_binary(boot_firmware: dict, manifest_entries: list) -> None:
-    binary_path = RELEASE_DIR / "ipo-boot-firmware.bin"
+    binary_path = RELEASE_DIR / "IPO_Boot_Firmware.bin"
     shutil.copy2(boot_firmware["bin"], binary_path)
     rom_bytes = binary_path.read_bytes()
     if len(rom_bytes) != BOOT_FIRMWARE_SIZE_BYTES:
-        raise RuntimeError(f"ipo-boot-firmware.bin must be {BOOT_FIRMWARE_SIZE_BYTES} bytes, got {len(rom_bytes)}")
+        raise RuntimeError(f"IPO_Boot_Firmware.bin must be {BOOT_FIRMWARE_SIZE_BYTES} bytes, got {len(rom_bytes)}")
     if rom_bytes[-65536:-8192] != b"\xFF" * 57344 or b"IPO_BIOS\x00\x00\x00\x00" in rom_bytes[:-8192]:
-        raise RuntimeError("ipo-boot-firmware.bin 56 KiB slot must be blank (0xFF)")
+        raise RuntimeError("IPO_Boot_Firmware.bin 56 KiB slot must be blank (0xFF)")
     manifest_entries.append({
         "id": "ipo-boot-firmware",
-        "file": "ipo-boot-firmware.bin",
+        "file": "IPO_Boot_Firmware.bin",
         "name": "IPO_Boot_Firmware",
         "category": "boot_firmware",
         "description": "Fixed 128 KiB IPO_Boot_Firmware ROM image mapped to 0xFFFE0000..0xFFFFFFFF.",
@@ -179,15 +179,15 @@ def artifacts_exist() -> bool:
             return False
     except (OSError, json.JSONDecodeError, KeyError, TypeError):
         return False
-    expected_boot_firmware_files = {filename for filename in EXPECTED_ARTIFACTS if filename.startswith("ipo-boot-firmware")}
-    manifest_boot_firmware_files = {filename for filename in manifest_files if filename.startswith("ipo-boot-firmware")}
+    expected_boot_firmware_files = {filename for filename in EXPECTED_ARTIFACTS if filename == "IPO_Boot_Firmware.bin"}
+    manifest_boot_firmware_files = {filename for filename in manifest_files if filename.startswith(("ipo-boot-firmware", "IPO_Boot_Firmware"))}
     if manifest_boot_firmware_files != expected_boot_firmware_files:
         return False
     for filename in EXPECTED_ARTIFACTS:
         target = RELEASE_DIR / filename
         if filename not in manifest_files or not target.exists() or target.stat().st_size == 0:
             return False
-        if filename == "ipo-boot-firmware.bin":
+        if filename == "IPO_Boot_Firmware.bin":
             fw_bytes = target.read_bytes()
             if len(fw_bytes) != BOOT_FIRMWARE_SIZE_BYTES or fw_bytes[-65536:-8192] != b"\xFF" * 57344 or b"IPO_BIOS\x00\x00\x00\x00" in fw_bytes[:-8192]:
                 return False
@@ -234,24 +234,24 @@ def build_emulator_roms(bios: dict, boot_firmware: dict) -> None:
 
 def build_bios(repo_dir: Path, force_rebuild: bool = False) -> dict:
     fw_payload = repo_dir / "build" / ".bin" / "bios.bin"
-    fw_bin = repo_dir / "build" / "bios.bin"
+    fw_bin = repo_dir / "build" / "IPO_BIOS.bin"
 
     if force_rebuild or not fw_payload.exists() or not fw_bin.exists():
         print("\n--- Building IPO_BIOS ---")
         subprocess.run(["make", "clean"], cwd=repo_dir, check=True)
         subprocess.run(["make"], cwd=repo_dir, check=True)
         fw_payload = repo_dir / "build" / ".bin" / "bios.bin"
-        fw_bin = repo_dir / "build" / "bios.bin"
+        fw_bin = repo_dir / "build" / "IPO_BIOS.bin"
 
     if not fw_payload.exists() or not fw_bin.exists():
-        raise RuntimeError("IPO_BIOS build did not produce bios.bin")
+        raise RuntimeError("IPO_BIOS build did not produce IPO_BIOS.bin")
 
     print(f"✓ IPO_BIOS ready: {fw_bin.name} ({fw_bin.stat().st_size} bytes)")
     return {"bin": fw_bin, "payload": fw_payload, "rom": fw_bin}
 
 
 def build_boot_firmware(repo_dir: Path, force_rebuild: bool = False) -> dict:
-    boot_firmware_bin = repo_dir / "build" / "boot_firmware.bin"
+    boot_firmware_bin = repo_dir / "build" / "IPO_Boot_Firmware.bin"
     init_bin = repo_dir / "build" / ".bin" / "init.bin"
     reset_bin = repo_dir / "build" / ".bin" / "reset.bin"
     romstage_bin = repo_dir / "build" / ".bin" / "romstage.bin"
@@ -263,7 +263,7 @@ def build_boot_firmware(repo_dir: Path, force_rebuild: bool = False) -> dict:
         subprocess.run(["make", "boot_firmware"], cwd=repo_dir, check=True)
 
     if not boot_firmware_bin.exists():
-        raise RuntimeError("IPO_Boot_Firmware build did not produce boot_firmware.bin")
+        raise RuntimeError("IPO_Boot_Firmware build did not produce IPO_Boot_Firmware.bin")
 
     print(f"✓ IPO_Boot_Firmware ready: {boot_firmware_bin.name} ({boot_firmware_bin.stat().st_size} bytes)")
     return {
@@ -665,17 +665,17 @@ def package_artifacts(fw: dict, br: dict, os_art: dict, sw_art: dict) -> list:
     add_tar_archive_variants(applications_dest, manifest_entries[-1], manifest_entries)
 
     # IPO_BIOS ROM (single-file artifact)
-    bios_dest = RELEASE_DIR / "bios.bin"
+    bios_dest = RELEASE_DIR / "IPO_BIOS.bin"
     shutil.copy2(fw["bin"], bios_dest)
     obsolete_fw_rom = RELEASE_DIR / "bios.rom"
     if obsolete_fw_rom.exists():
         obsolete_fw_rom.unlink()
     manifest_entries.append({
         "id": "ipo-bios",
-        "file": "bios.bin",
+        "file": "IPO_BIOS.bin",
         "name": "IPO_BIOS",
         "category": "bios",
-        "description": "Compiled IPO_BIOS runtime services binary (bios.bin).",
+        "description": "Compiled IPO_BIOS runtime services binary (IPO_BIOS.bin).",
         "size_bytes": bios_dest.stat().st_size,
         "size_formatted": format_size(bios_dest.stat().st_size),
         "sha256": sha256_file(bios_dest),
@@ -689,8 +689,8 @@ def package_artifacts(fw: dict, br: dict, os_art: dict, sw_art: dict) -> list:
     with tempfile.TemporaryDirectory(prefix="ipo-bundle-stage-") as bundle_stage:
         staged_bundle_path = Path(bundle_stage) / "ipo-system-bundle.zip"
         with zipfile.ZipFile(staged_bundle_path, "w", compression=zipfile.ZIP_DEFLATED) as z:
-            z.write(br["bin"], "boot_firmware.bin")
-            z.write(fw["bin"], "bios.bin")
+            z.write(br["bin"], "IPO_Boot_Firmware.bin")
+            z.write(fw["bin"], "IPO_BIOS.bin")
             z.write(os_art["os_img"], "IPO_OS.bin")
             z.write(sw_art["disk_installed"], "disk-installed.img")
             z.write(sw_art["disk_clean"], "disk-clean.img")
@@ -717,6 +717,9 @@ def package_artifacts(fw: dict, br: dict, os_art: dict, sw_art: dict) -> list:
         "ipo-bios.tar.gz",
         "ipo-bios.tar.bz2",
         "ipo-bios.tar.xz",
+        "bios.bin",
+        "boot_firmware.bin",
+        "ipo-boot-firmware.bin",
         *[
             f"ipo-boot-firmware-{size}.{extension}"
             for size in ("64k", "128k", "256k", "512k", "1m", "2m", "4m", "8m", "16m", "32m", "64m", "128m")

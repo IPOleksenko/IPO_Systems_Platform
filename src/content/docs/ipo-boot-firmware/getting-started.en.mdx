@@ -45,16 +45,16 @@ This compiles:
 - `src/payload_call.asm` (Low-RAM `0x0600` trampoline, PAM0 read-back verification, bios magic validation & BIOS handover handover)
 - `tools/build_rom.py` (power-of-2 flash sizes `< 4 GiB`, 32-bit `romstage`, `0xFF` blank 56 KiB slot)
 
-Outputs: `build/boot_firmware.bin` (fixed 128 KiB / 131,072 bytes) and intermediate binaries in `build/.bin/`.
+Outputs: `build/IPO_Boot_Firmware.bin` (fixed 128 KiB / 131,072 bytes) and intermediate binaries in `build/.bin/`.
 
 ---
 
 ## 🧩 Fixed 128 KiB ROM Layout
 
-`make` always builds a single fixed `128 KiB` (`131,072` B) image (`build/boot_firmware.bin`) mapped to `0xFFFE0000..0xFFFFFFFF`:
+`make` always builds a single fixed `128 KiB` (`131,072` B) image (`build/IPO_Boot_Firmware.bin`) mapped to `0xFFFE0000..0xFFFFFFFF`:
 
 ```
-128 KiB ROM Layout (boot_firmware.bin):
+128 KiB ROM Layout (IPO_Boot_Firmware.bin):
 0x00000 +-------------------------------------------------------+
         | 32-bit Flash-XIP romstage (<= 64 KiB, 0xFFFE0000)     |
 0x10000 +-------------------------------------------------------+
@@ -65,11 +65,11 @@ Outputs: `build/boot_firmware.bin` (fixed 128 KiB / 131,072 bytes) and intermedi
 0x20000 +-------------------------------------------------------+
 ```
 
-For larger flash chips (`256 KiB`, `512 KiB`, `1 MiB` – `16 MiB+`), no recompilation is needed: write `build/boot_firmware.bin` at offset `chip_size - 131072` (for example `0x3E0000` on a `4 MiB` chip), or prepend `chip_size - 131072` bytes of `0xFF` when using a full-chip writer such as `flashrom -w`:
+For larger flash chips (`256 KiB`, `512 KiB`, `1 MiB` – `16 MiB+`), no recompilation is needed: write `build/IPO_Boot_Firmware.bin` at offset `chip_size - 131072` (for example `0x3E0000` on a `4 MiB` chip), or prepend `chip_size - 131072` bytes of `0xFF` when using a full-chip writer such as `flashrom -w`:
 
 ```bash
 python3 -c '
-d = open("build/boot_firmware.bin", "rb").read()
+d = open("build/IPO_Boot_Firmware.bin", "rb").read()
 open("boot_firmware_4m.bin", "wb").write(b"\xFF" * (4 * 1024 * 1024 - len(d)) + d)
 '
 ```
@@ -79,7 +79,7 @@ open("boot_firmware_4m.bin", "wb").write(b"\xFF" * (4 * 1024 * 1024 - len(d)) + 
 ## 🖥️ Running Emulation in QEMU
 
 ```bash
-qemu-system-x86_64 -bios build/boot_firmware.bin -serial stdio
+qemu-system-x86_64 -bios build/IPO_Boot_Firmware.bin -serial stdio
 ```
 
 ### Running the Entire Vertical Stack (Boot Firmware + BIOS + IPO_OS):

@@ -44,16 +44,16 @@ make all
 - `src/payload_call.asm` (трамплин `0x0600` в нижней памяти, проверка обратного чтения `PAM0 == PAM_RE`, валидация сигнатуры прошивки и переход при передаче управления BIOS)
 - `tools/build_rom.py` (размеры флеша — степени двойки `< 4 GiB`, 32-битный `romstage`, пустой слот 56 KiB (`0xFF`))
 
-Результат сборки: `build/boot_firmware.bin` (фиксированный размер 128 KiB / 131 072 байт) и промежуточные файлы в `build/.bin/`.
+Результат сборки: `build/IPO_Boot_Firmware.bin` (фиксированный размер 128 KiB / 131 072 байт) и промежуточные файлы в `build/.bin/`.
 
 ---
 
 ## 🧩 Фиксированная раскладка 128 KiB ROM
 
-`make` всегда собирает один фиксированный образ `128 KiB` (`131 072` Б, `build/boot_firmware.bin`), привязанный к `0xFFFE0000..0xFFFFFFFF`:
+`make` всегда собирает один фиксированный образ `128 KiB` (`131 072` Б, `build/IPO_Boot_Firmware.bin`), привязанный к `0xFFFE0000..0xFFFFFFFF`:
 
 ```
-Карта памяти 128 KiB ROM (boot_firmware.bin):
+Карта памяти 128 KiB ROM (IPO_Boot_Firmware.bin):
 0x00000 +-------------------------------------------------------+
         | 32-бит Flash-XIP romstage (<= 64 KiB, 0xFFFE0000)     |
 0x10000 +-------------------------------------------------------+
@@ -64,11 +64,11 @@ make all
 0x20000 +-------------------------------------------------------+
 ```
 
-Для чипов большего объёма (`256 KiB`, `512 KiB`, `1 MiB` – `16 MiB+`) перекомпиляция не нужна: запишите `build/boot_firmware.bin` со смещением `chip_size - 131072` (например, `0x3E0000` для `4 MiB`) либо допишите спереди `chip_size - 131072` байт `0xFF` для полной записи `flashrom -w`:
+Для чипов большего объёма (`256 KiB`, `512 KiB`, `1 MiB` – `16 MiB+`) перекомпиляция не нужна: запишите `build/IPO_Boot_Firmware.bin` со смещением `chip_size - 131072` (например, `0x3E0000` для `4 MiB`) либо допишите спереди `chip_size - 131072` байт `0xFF` для полной записи `flashrom -w`:
 
 ```bash
 python3 -c '
-d = open("build/boot_firmware.bin", "rb").read()
+d = open("build/IPO_Boot_Firmware.bin", "rb").read()
 open("boot_firmware_4m.bin", "wb").write(b"\xFF" * (4 * 1024 * 1024 - len(d)) + d)
 '
 ```
@@ -78,7 +78,7 @@ open("boot_firmware_4m.bin", "wb").write(b"\xFF" * (4 * 1024 * 1024 - len(d)) + 
 ## 🖥️ Запуск и тестирование в QEMU
 
 ```bash
-qemu-system-x86_64 -bios build/boot_firmware.bin -serial stdio
+qemu-system-x86_64 -bios build/IPO_Boot_Firmware.bin -serial stdio
 ```
 
 ### Запуск полного вертикального стека (Boot Firmware + BIOS + IPO_OS):

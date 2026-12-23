@@ -177,7 +177,7 @@
     "featured_badge": "⭐ Vollständiges Plattform-Bundle",
     "featured_ribbon": "⭐ Vollständiges Plattform-Bundle",
     "featured_title": "Komplettes IPO Systems Paket (Alle Projekte & Datenträger)",
-    "featured_desc": "Enthält alle kompilierten Binärdateien der Plattform: Boot Firmware (boot_firmware.bin), BIOS (bios.bin), IPO_OS-Kernel-Binärdatei (IPO_OS.bin), leere und vorinstallierte Disks (disk-clean.img, disk-installed.img) sowie das Paket mit Anwendungen, Treibern, Headern und Daten (applications.zip).",
+    "featured_desc": "Enthält alle kompilierten Binärdateien der Plattform: Boot Firmware (IPO_Boot_Firmware.bin), BIOS (IPO_BIOS.bin), IPO_OS-Kernel-Binärdatei (IPO_OS.bin), leere und vorinstallierte Disks (disk-clean.img, disk-installed.img) sowie das Paket mit Anwendungen, Treibern, Headern und Daten (applications.zip).",
     "download_bundle": "Komplettes Bundle herunterladen",
     "components_title": "Einzelne Komponenten & Datenträger-Images",
     "download_btn": "Herunterladen",
@@ -434,7 +434,7 @@
     },
     "ipo_bios": {
       "name": "IPO_BIOS",
-      "description": "Kompilierte 56-KiB-Real-Mode-BIOS (bios.bin)."
+      "description": "Kompilierte 56-KiB-Real-Mode-BIOS (IPO_BIOS.bin)."
     }
   },
   "units": {

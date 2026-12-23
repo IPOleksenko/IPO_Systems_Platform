@@ -177,7 +177,7 @@
     "featured_badge": "⭐ Pack complet de la plateforme",
     "featured_ribbon": "⭐ Pack complet de la plateforme",
     "featured_title": "Pack complet IPO Systems (Tous les projets et disques)",
-    "featured_desc": "Contient tous les binaires compilés de la plateforme : Boot Firmware (boot_firmware.bin), BIOS (bios.bin), binaire noyau IPO_OS (IPO_OS.bin), disques vierge et préinstallé (disk-clean.img, disk-installed.img) et archive applications/pilotes/en-têtes (applications.zip).",
+    "featured_desc": "Contient tous les binaires compilés de la plateforme : Boot Firmware (IPO_Boot_Firmware.bin), BIOS (IPO_BIOS.bin), binaire noyau IPO_OS (IPO_OS.bin), disques vierge et préinstallé (disk-clean.img, disk-installed.img) et archive applications/pilotes/en-têtes (applications.zip).",
     "download_bundle": "Télécharger le pack complet",
     "components_title": "Composants Individuels et Images Disque",
     "download_btn": "Télécharger",
@@ -434,7 +434,7 @@
     },
     "ipo_bios": {
       "name": "IPO_BIOS",
-      "description": "Binaire ROM 56 Kio des services temps réel (bios.bin)."
+      "description": "Binaire ROM 56 Kio des services temps réel (IPO_BIOS.bin)."
     }
   },
   "units": {

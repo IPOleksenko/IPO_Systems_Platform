@@ -26,8 +26,8 @@ const cleanBase = base.endsWith('/') ? base : `${base}/`;
 const downloadsBase = RELEASE_DOWNLOAD_BASE;
 const { artifacts } = await getRealArtifacts();
 const osArtifact = artifacts.find((a) => a.id === 'ipo-os-raw') ?? artifacts.find((a) => a.file === 'IPO_OS.bin');
-const bfArtifact = artifacts.find((a) => a.id === 'ipo-boot-firmware') ?? artifacts.find((a) => a.file === 'ipo-boot-firmware.bin');
-const fwArtifact = artifacts.find((a) => a.id === 'ipo-bios') ?? artifacts.find((a) => a.file === 'bios.bin');
+const bfArtifact = artifacts.find((a) => a.id === 'ipo-boot-firmware') ?? artifacts.find((a) => a.file === 'IPO_Boot_Firmware.bin');
+const fwArtifact = artifacts.find((a) => a.id === 'ipo-bios') ?? artifacts.find((a) => a.file === 'IPO_BIOS.bin');
 const archiveGroups = new Map(
   groupArtifacts(artifacts).map((group) => [group.id, group.artifacts])
 );
@@ -180,7 +180,7 @@ const archiveGroups = new Map(
               {getTranslation(currentLang, 'home.boot_firmware_docs_link')}
             </a>
             <div class="archive-options">
-              <div class="archive-options-action" data-release-file={bfArtifact?.file ?? 'ipo-boot-firmware.bin'}>
+              <div class="archive-options-action" data-release-file={bfArtifact?.file ?? 'IPO_Boot_Firmware.bin'}>
                 {bfArtifact && (
                   <div class="archive-options-meta" data-release-meta title={bfArtifact.sha256 ? `SHA256: ${bfArtifact.sha256}` : 'SHA256: —'}>
                     <span class="meta-size" data-release-size>💾 {bfArtifact.size_formatted}</span>
@@ -190,7 +190,7 @@ const archiveGroups = new Map(
                     </span>
                   </div>
                 )}
-                <a href={bfArtifact ? getArtifactDownloadUrl(bfArtifact) : `${downloadsBase}ipo-boot-firmware.bin`} rel="noopener" data-release-link class="archive-options-download btn-download-primary">
+                <a href={bfArtifact ? getArtifactDownloadUrl(bfArtifact) : `${downloadsBase}IPO_Boot_Firmware.bin`} rel="noopener" data-release-link class="archive-options-download btn-download-primary">
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
                     <polyline points="7 10 12 15 17 10"></polyline>
@@ -218,7 +218,7 @@ const archiveGroups = new Map(
               {getTranslation(currentLang, 'home.bios_docs_link')}
             </a>
             <div class="archive-options">
-              <div class="archive-options-action" data-release-file={fwArtifact?.file ?? 'bios.bin'}>
+              <div class="archive-options-action" data-release-file={fwArtifact?.file ?? 'IPO_BIOS.bin'}>
                 {fwArtifact && (
                   <div class="archive-options-meta" data-release-meta title={fwArtifact.sha256 ? `SHA256: ${fwArtifact.sha256}` : 'SHA256: —'}>
                     <span class="meta-size" data-release-size>💾 {fwArtifact.size_formatted}</span>
@@ -228,7 +228,7 @@ const archiveGroups = new Map(
                     </span>
                   </div>
                 )}
-                <a href={fwArtifact ? getArtifactDownloadUrl(fwArtifact) : `${downloadsBase}bios.bin`} rel="noopener" data-release-link class="archive-options-download btn-download-primary">
+                <a href={fwArtifact ? getArtifactDownloadUrl(fwArtifact) : `${downloadsBase}IPO_BIOS.bin`} rel="noopener" data-release-link class="archive-options-download btn-download-primary">
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
                     <polyline points="7 10 12 15 17 10"></polyline>

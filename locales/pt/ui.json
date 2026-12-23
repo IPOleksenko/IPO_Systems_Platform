@@ -177,7 +177,7 @@
     "featured_badge": "⭐ Pacote completo da plataforma",
     "featured_ribbon": "⭐ Pacote completo da plataforma",
     "featured_title": "Pacote completo do IPO Systems (Todos os projetos e discos)",
-    "featured_desc": "Contém todos os binários compilados da plataforma: Boot Firmware (boot_firmware.bin), BIOS (bios.bin), binário do kernel IPO_OS (IPO_OS.bin), discos limpo e pré-instalado (disk-clean.img, disk-installed.img) e o pacote de aplicações, drivers, cabeçalhos e ativos (applications.zip).",
+    "featured_desc": "Contém todos os binários compilados da plataforma: Boot Firmware (IPO_Boot_Firmware.bin), BIOS (IPO_BIOS.bin), binário do kernel IPO_OS (IPO_OS.bin), discos limpo e pré-instalado (disk-clean.img, disk-installed.img) e o pacote de aplicações, drivers, cabeçalhos e ativos (applications.zip).",
     "download_bundle": "Baixar pacote completo",
     "components_title": "Componentes Individuais e Imagens de Disco",
     "download_btn": "Baixar",
@@ -434,7 +434,7 @@
     },
     "ipo_bios": {
       "name": "IPO_BIOS",
-      "description": "Binário ROM de serviços BIOS de 56 KiB (bios.bin)."
+      "description": "Binário ROM de serviços BIOS de 56 KiB (IPO_BIOS.bin)."
     }
   },
   "units": {

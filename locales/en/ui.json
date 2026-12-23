@@ -177,7 +177,7 @@
     "featured_badge": "⭐ Full Platform Bundle",
     "featured_ribbon": "⭐ Full Platform Bundle",
     "featured_title": "Complete IPO Systems Bundle (All Projects & Disks)",
-    "featured_desc": "Contains all compiled binaries across the platform: Boot Firmware (boot_firmware.bin), BIOS (bios.bin), IPO_OS kernel binary (IPO_OS.bin), clean and pre-installed disks (disk-clean.img, disk-installed.img), and pre-compiled applications, drivers, headers, and assets package (applications.zip). Choose an archive format before downloading.",
+    "featured_desc": "Contains all compiled binaries across the platform: Boot Firmware (IPO_Boot_Firmware.bin), BIOS (IPO_BIOS.bin), IPO_OS kernel binary (IPO_OS.bin), clean and pre-installed disks (disk-clean.img, disk-installed.img), and pre-compiled applications, drivers, headers, and assets package (applications.zip). Choose an archive format before downloading.",
     "download_bundle": "Download Complete Bundle",
     "components_title": "Individual Components & Disk Images",
     "download_btn": "Download",
@@ -421,7 +421,7 @@
     },
     "ipo_bios": {
       "name": "IPO_BIOS",
-      "description": "Compiled 56 KiB IPO_BIOS runtime services ROM binary (bios.bin)."
+      "description": "Compiled 56 KiB IPO_BIOS runtime services ROM binary (IPO_BIOS.bin)."
     }
   },
   "units": {

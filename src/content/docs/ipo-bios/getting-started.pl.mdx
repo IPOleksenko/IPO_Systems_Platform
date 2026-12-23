@@ -41,18 +41,18 @@ This compiles:
 - `src/pci_scan.asm`, `src/ahci.asm`, `src/nvme.asm` (Multi-bus storage discovery)
 - `src/chainload.asm` (Sector 0 reading and MBR handover handover)
 
-Run `make` to assemble `build/.bin/bios.bin` (~44 KB / 44,059 B) and package `build/bios.bin` (`256 KiB`, `4x 64 KiB` mirrored banks). To run with a separate `IPO_Boot_Firmware` image, pass `BOOT_FIRMWARE=path/to/boot_firmware.bin` to `make run`.
+Run `make` to assemble `build/.bin/bios.bin` (~44 KB / 44,059 B) and package `build/IPO_BIOS.bin` (`256 KiB`, `4x 64 KiB` mirrored banks). To run with a separate `IPO_Boot_Firmware` image, pass `BOOT_FIRMWARE=path/to/IPO_Boot_Firmware.bin` to `make run`.
 
 ---
 
 ## 🖥️ Running IPO_BIOS in QEMU
 
-To run IPO_BIOS standalone or with an operating system image, pass the bootable binary `build/bios.bin` (or run via `make run`):
+To run IPO_BIOS standalone or with an operating system image, pass the bootable binary `build/IPO_BIOS.bin` (or run via `make run`):
 
 ### 1. Booting with Legacy ATA IDE Storage
 ```bash
 qemu-system-x86_64 \
-    -bios build/bios.bin \
+    -bios build/IPO_BIOS.bin \
     -drive file=path/to/disk.img,format=raw,if=ide,index=0 \
     -serial stdio
 ```
@@ -64,7 +64,7 @@ make run OS=path/to/disk.img
 ### 2. Booting with High-Performance AHCI SATA
 ```bash
 qemu-system-x86_64 \
-    -bios build/bios.bin \
+    -bios build/IPO_BIOS.bin \
     -device ahci,id=ahci0 \
     -drive file=path/to/disk.img,format=raw,if=none,id=disk0 \
     -device ide-hd,bus=ahci0.0,drive=disk0 \
@@ -74,7 +74,7 @@ qemu-system-x86_64 \
 ### 3. Booting with Modern NVMe Storage
 ```bash
 qemu-system-x86_64 \
-    -bios build/bios.bin \
+    -bios build/IPO_BIOS.bin \
     -drive file=path/to/disk.img,format=raw,if=none,id=nvm0 \
     -device nvme,serial=IPO_NVME0,drive=nvm0 \
     -serial stdio

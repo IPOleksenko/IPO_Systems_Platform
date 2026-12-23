@@ -177,7 +177,7 @@
     "featured_badge": "⭐ Полный комплект платформы",
     "featured_ribbon": "⭐ Полный комплект платформы",
     "featured_title": "Полный комплект IPO Systems (Все проекты и диски)",
-    "featured_desc": "Содержит все собранные бинарники платформы: Boot Firmware (boot_firmware.bin), BIOS (bios.bin), образ ядра IPO_OS (IPO_OS.bin), чистый и предустановленный диски (disk-clean.img, disk-installed.img), а также пакет скомпилированных приложений, драйверов, заголовков и ресурсов (applications.zip).",
+    "featured_desc": "Содержит все собранные бинарники платформы: Boot Firmware (IPO_Boot_Firmware.bin), BIOS (IPO_BIOS.bin), образ ядра IPO_OS (IPO_OS.bin), чистый и предустановленный диски (disk-clean.img, disk-installed.img), а также пакет скомпилированных приложений, драйверов, заголовков и ресурсов (applications.zip).",
     "download_bundle": "Скачать полный комплект",
     "components_title": "Отдельные компоненты и образы дисков",
     "download_btn": "Скачать",
@@ -434,7 +434,7 @@
     },
     "ipo_bios": {
       "name": "Прошивка IPO_BIOS",
-      "description": "Скомпилированный 56 КиБ ROM-образ сервисов реального режима (bios.bin)."
+      "description": "Скомпилированный 56 КиБ ROM-образ сервисов реального режима (IPO_BIOS.bin)."
     }
   },
   "units": {

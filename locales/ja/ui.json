@@ -177,7 +177,7 @@
     "featured_badge": "⭐ 完全プラットフォームバンドル",
     "featured_ribbon": "⭐ 完全プラットフォームバンドル",
     "featured_title": "IPO Systems 完全バンドル（全プロジェクトとディスク）",
-    "featured_desc": "プラットフォームの全バイナリを含みます：Boot Firmware (boot_firmware.bin)、BIOS (bios.bin)、IPO_OS カーネルバイナリ (IPO_OS.bin)、クリーンおよびプリインストール済みディスク (disk-clean.img, disk-installed.img)、アプリ・ドライバ・ヘッダ・データ一式 (applications.zip)。",
+    "featured_desc": "プラットフォームの全バイナリを含みます：Boot Firmware (IPO_Boot_Firmware.bin)、BIOS (IPO_BIOS.bin)、IPO_OS カーネルバイナリ (IPO_OS.bin)、クリーンおよびプリインストール済みディスク (disk-clean.img, disk-installed.img)、アプリ・ドライバ・ヘッダ・データ一式 (applications.zip)。",
     "download_bundle": "完全バンドルをダウンロード",
     "components_title": "個別のコンポーネントとディスクイメージ",
     "download_btn": "ダウンロード",
@@ -434,7 +434,7 @@
     },
     "ipo_bios": {
       "name": "IPO_BIOS",
-      "description": "56 KiB リアルモード BIOS サービス ROM バイナリ (bios.bin)。"
+      "description": "56 KiB リアルモード BIOS サービス ROM バイナリ (IPO_BIOS.bin)。"
     }
   },
   "units": {

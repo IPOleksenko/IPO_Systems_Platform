@@ -358,11 +358,11 @@ curl http://192.168.7.2:8000/
     code: `# Boot IPO_Boot_Firmware, IPO_BIOS, and IPO_OS as separate final build files:
 BIOS_BANK="$(mktemp /tmp/ipo-bios-bank.XXXXXX.bin)"
 trap 'rm -f "$BIOS_BANK"' EXIT
-dd if=../IPO_BIOS/build/bios.bin of="$BIOS_BANK" bs=57344 count=1 status=none
+dd if=../IPO_BIOS/build/IPO_BIOS.bin of="$BIOS_BANK" bs=57344 count=1 status=none
 
 qemu-system-x86_64 \\
     -M pc -cpu qemu64,+rdrand -smp 4 -m 2048 \\
-    -bios ../IPO_Boot_Firmware/build/boot_firmware.bin \\
+    -bios ../IPO_Boot_Firmware/build/IPO_Boot_Firmware.bin \\
     -device loader,file="$BIOS_BANK",addr=0xFFFF0000,force-raw=on \\
     -drive format=raw,file=build/disks/disk.img,if=ide,index=0 \\
     -device virtio-vga-gl -display gtk,gl=on \\
@@ -391,8 +391,8 @@ cmp backup1.bin backup2.bin || echo "CRITICAL: Clamp contact unstable! Re-attach
 #    patch only the BIOS region instead.
 python3 - <<'EOF'
 CHIP_SIZE = 4 * 1024 * 1024
-bfw = open("build/boot_firmware.bin", "rb").read()   # 128 KiB
-bios = open("../IPO_BIOS/build/bios.bin", "rb").read()  # 256 KiB
+bfw = open("build/IPO_Boot_Firmware.bin", "rb").read()   # 128 KiB
+bios = open("../IPO_BIOS/build/IPO_BIOS.bin", "rb").read()  # 256 KiB
 assert len(bfw) == 131072 and len(bios) == 262144
 img = bytearray(b"\xFF" * CHIP_SIZE)
 img[CHIP_SIZE - 131072:] = bfw

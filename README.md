@@ -58,7 +58,7 @@ those release assets and reads sizes and SHA-256 digests automatically from the
 build manifest and the GitHub Releases API (`SHA256SUMS.txt` is also included).
 
 `IPO_Boot_Firmware` is distributed as a single fixed `128 KiB`
-(`ipo-boot-firmware.bin`) image mapped to `0xFFFE0000..0xFFFFFFFF`; for larger
+(`IPO_Boot_Firmware.bin`) image mapped to `0xFFFE0000..0xFFFFFFFF`; for larger
 chips, write it at offset `chip_size - 131072` or prepend `0xFF` bytes.
 
 ---

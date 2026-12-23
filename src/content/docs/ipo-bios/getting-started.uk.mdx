@@ -41,18 +41,18 @@ make all
 - `src/pci_scan.asm`, `src/ahci.asm`, `src/nvme.asm` (багатошинний пошук накопичувачів)
 - `src/chainload.asm` (читання сектора 0 і передача керування за Интерфейсом 3)
 
-Команда `make` збирає `build/.bin/bios.bin` (~44 КБ / 44 059 Б) і пакує `build/bios.bin` (`256 KiB`, `4x 64 KiB` дзеркальованих банки). Для запуску з окремим образом `IPO_Boot_Firmware` передайте `BOOT_FIRMWARE=path/to/boot_firmware.bin` у `make run`.
+Команда `make` збирає `build/.bin/bios.bin` (~44 КБ / 44 059 Б) і пакує `build/IPO_BIOS.bin` (`256 KiB`, `4x 64 KiB` дзеркальованих банки). Для запуску з окремим образом `IPO_Boot_Firmware` передайте `BOOT_FIRMWARE=path/to/IPO_Boot_Firmware.bin` у `make run`.
 
 ---
 
 ## 🖥️ Запуск IPO_BIOS в QEMU
 
-Для запуску IPO_BIOS автономно або з образом операційної системи передайте завантажувальний образ `build/bios.bin` у параметр `-bios` (або використовуйте `make run`):
+Для запуску IPO_BIOS автономно або з образом операційної системи передайте завантажувальний образ `build/IPO_BIOS.bin` у параметр `-bios` (або використовуйте `make run`):
 
 ### 1. Завантаження з класичним накопичувачем ATA IDE
 ```bash
 qemu-system-x86_64 \
-    -bios build/bios.bin \
+    -bios build/IPO_BIOS.bin \
     -drive file=path/to/disk.img,format=raw,if=ide,index=0 \
     -serial stdio
 ```
@@ -64,7 +64,7 @@ make run OS=path/to/disk.img
 ### 2. Завантаження через контролер AHCI SATA
 ```bash
 qemu-system-x86_64 \
-    -bios build/bios.bin \
+    -bios build/IPO_BIOS.bin \
     -device ahci,id=ahci0 \
     -drive file=path/to/disk.img,format=raw,if=none,id=disk0 \
     -device ide-hd,bus=ahci0.0,drive=disk0 \
@@ -74,7 +74,7 @@ qemu-system-x86_64 \
 ### 3. Завантаження з сучасного накопичувача NVMe
 ```bash
 qemu-system-x86_64 \
-    -bios build/bios.bin \
+    -bios build/IPO_BIOS.bin \
     -drive file=path/to/disk.img,format=raw,if=none,id=nvm0 \
     -device nvme,serial=IPO_NVME0,drive=nvm0 \
     -serial stdio

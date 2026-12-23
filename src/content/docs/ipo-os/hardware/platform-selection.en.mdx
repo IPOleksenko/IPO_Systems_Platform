@@ -29,7 +29,7 @@ Modern physical Intel and AMD platforms do not hand control directly to custom c
 ## 🔌 Deployment Models on Real Hardware
 
 ### Model 1: Full Bare-Metal Stack (`IPO_Boot_Firmware` + `IPO_BIOS` + `IPO_OS`)
-- `IPO_Boot_Firmware` (`boot_firmware.bin`) and `IPO_BIOS` (`bios.bin`) are built and loaded as separate files.
+- `IPO_Boot_Firmware` (`IPO_Boot_Firmware.bin`) and `IPO_BIOS` (`IPO_BIOS.bin`) are built and loaded as separate files.
 - The CPU starts directly at reset vector `0xFFFFFFF0`.
 - Best suited for **`i440FX`** or **`Q35 / ICH9`** motherboards with socketed or clip-accessible flash.
 
