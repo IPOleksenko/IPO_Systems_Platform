@@ -43,13 +43,13 @@ This compiles:
 - `src/romstage.c` / `src/romstage_mrc.c` (32-bit Flash-XIP C CPU bitness detection via `EDX[29]` LM and MRC DRAM config)
 - `src/payload_call.asm` (BIOS magic validation & BIOS handover handover)
 
-Outputs: `build/boot_firmware.bin` (configurable via `FLASH_SIZE`, default 4 MB / 4,194,304 bytes) and intermediate binaries in `build/.bin/`.
+Outputs: `build/boot_firmware.bin` (configurable via `FLASH_SIZE`, default 128 KiB / 131,072 bytes) and intermediate binaries in `build/.bin/`.
 
 ---
 
 ## 🧩 Criação de uma imagem unificada de SPI Flash
 
-`make` builds `build/boot_firmware.bin` (4 MiB) with the 32-bit Flash-XIP `romstage` and a blank `0xFF` 56 KiB slot:
+`make` builds the smallest allowed `build/boot_firmware.bin` (`128 KiB`) with the 32-bit Flash-XIP `romstage` and a blank `0xFF` 56 KiB slot. Pass `FLASH_SIZE=...` for larger chips:
 
 ```bash
 # Build 4 MiB IPO_Boot_Firmware

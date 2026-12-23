@@ -218,8 +218,8 @@ def build_boot_firmware_binaries(boot_firmware: dict, manifest_entries: list) ->
             }
             manifest_entries.append(artifact)
 
-        # Restore default 4MiB romstage build
-        rebuild_romstage(repo_dir, "4MiB")
+        # Restore default 128KiB romstage build
+        rebuild_romstage(repo_dir, "128KiB")
 
 
 def build_romstage_reloc_elf(repo_dir: Path) -> tuple[Path, int]:

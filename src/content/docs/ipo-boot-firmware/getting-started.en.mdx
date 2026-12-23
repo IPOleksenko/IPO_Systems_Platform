@@ -45,13 +45,13 @@ This compiles:
 - `src/payload_call.asm` (Low-RAM `0x0600` trampoline, PAM0 read-back verification, bios magic validation & BIOS handover handover)
 - `tools/build_rom.py` (power-of-2 flash sizes `< 4 GiB`, 32-bit `romstage`, `0xFF` blank 56 KiB slot)
 
-Outputs: `build/boot_firmware.bin` (configurable via `FLASH_SIZE`, default 4 MB / 4,194,304 bytes) and intermediate binaries in `build/.bin/`.
+Outputs: `build/boot_firmware.bin` (configurable via `FLASH_SIZE`, default 128 KiB / 131,072 bytes) and intermediate binaries in `build/.bin/`.
 
 ---
 
 ## 🧩 Build & SPI Flash Layout
 
-`make` builds `build/boot_firmware.bin` (4 MiB) with the 32-bit Flash-XIP `romstage` and a blank `0xFF` 56 KiB slot:
+`make` builds the smallest allowed `build/boot_firmware.bin` (`128 KiB`) with the 32-bit Flash-XIP `romstage` and a blank `0xFF` 56 KiB slot. Pass `FLASH_SIZE=...` for larger chips:
 
 ```bash
 # Build 4 MiB IPO_Boot_Firmware

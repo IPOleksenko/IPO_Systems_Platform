@@ -41,15 +41,15 @@ make all
 - `src/car.asm` (налаштування 32 КіБ Cache-as-RAM через MTRR і безпечний `.car_bypass`)
 - `src/lpc_early.asm` (раннє декодування LPC/ISA та налаштування Super I/O COM1)
 - `src/romstage.c` / `src/romstage_mrc.c` (32-бітний XIP C-етап, визначення `EDX[29]` LM і контролер DRAM)
-- `src/payload_call.asm` (валідація сигнатури прошивки 'IPO' та перехід за Интерфейсом 2)
+- `src/payload_call.asm` (валідація сигнатури прошивки `IPO_BIOS` та передача керування BIOS)
 
-Результат збирання: `build/boot_firmware.bin` (розмір налаштовується через `FLASH_SIZE`, за замовчуванням 4 МБ / 4 194 304 байтів) та проміжні файли у `build/.bin/`.
+Результат збирання: `build/boot_firmware.bin` (розмір налаштовується через `FLASH_SIZE`, за замовчуванням 128 KiB / 131 072 байтів) та проміжні файли у `build/.bin/`.
 
 ---
 
 ## 🧩 Структура автономного образу SPI Flash
 
-`make` створює `build/boot_firmware.bin` (4 МіБ) із 32-бітним Flash-XIP `romstage` і порожнім слотом 56 КіБ (`0xFF`):
+`make` створює мінімально допустимий `build/boot_firmware.bin` (`128 KiB`) із 32-бітним Flash-XIP `romstage` і порожнім слотом 56 KiB (`0xFF`). Для більших чипів передайте `FLASH_SIZE=...`:
 
 ```bash
 # Збирання IPO_Boot_Firmware 4 МіБ
