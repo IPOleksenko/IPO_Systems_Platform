@@ -355,11 +355,15 @@ curl http://192.168.7.2:8000/
     id: 'qemu-full-stack-run',
     lang: 'bash',
     title: 'Running in QEMU',
-    code: `# Boot IPO_Boot_Firmware, IPO_BIOS, and IPO_OS as separate files:
+    code: `# Boot IPO_Boot_Firmware, IPO_BIOS, and IPO_OS as separate final build files:
+BIOS_BANK="$(mktemp /tmp/ipo-bios-bank.XXXXXX.bin)"
+trap 'rm -f "$BIOS_BANK"' EXIT
+dd if=../IPO_BIOS/build/bios.bin of="$BIOS_BANK" bs=57344 count=1 status=none
+
 qemu-system-x86_64 \\
     -M pc -cpu qemu64,+rdrand -smp 4 -m 2048 \\
     -bios ../IPO_Boot_Firmware/build/boot_firmware.bin \\
-    -device loader,file=../IPO_BIOS/build/.bin/bios.bin,addr=0xFFFF0000,force-raw=on \\
+    -device loader,file="$BIOS_BANK",addr=0xFFFF0000,force-raw=on \\
     -drive format=raw,file=build/disks/disk.img,if=ide,index=0 \\
     -device virtio-vga-gl -display gtk,gl=on \\
     -device rtl8139,netdev=net0 \\
@@ -382,12 +386,22 @@ flashrom -p ch341a_spi -r backup2.bin
 # 3. Verify identical checksums before proceeding
 cmp backup1.bin backup2.bin || echo "CRITICAL: Clamp contact unstable! Re-attach clip!"
 
-# 4. Build fixed 128 KiB IPO_Boot_Firmware image
-make
+# 4. Assemble a full-chip image from final build files (example: 4 MiB chip).
+#    Do NOT overwrite Flash Descriptor / ME / GbE / PSP regions on boards that have them;
+#    patch only the BIOS region instead.
+python3 - <<'EOF'
+CHIP_SIZE = 4 * 1024 * 1024
+bfw = open("build/boot_firmware.bin", "rb").read()   # 128 KiB
+bios = open("../IPO_BIOS/build/bios.bin", "rb").read()  # 256 KiB
+assert len(bfw) == 131072 and len(bios) == 262144
+img = bytearray(b"\xFF" * CHIP_SIZE)
+img[CHIP_SIZE - 131072:] = bfw
+img[CHIP_SIZE - 65536 : CHIP_SIZE - 8192] = bios[:57344]
+open("chip_4m.bin", "wb").write(img)
+EOF
 
-# 5. Pad with leading 0xFF to match chip size (e.g. 4 MiB) and flash
-python3 -c 'd=open("build/boot_firmware.bin","rb").read(); open("boot_firmware_4m.bin","wb").write(b"\xFF"*(4*1024*1024-len(d))+d)'
-flashrom -p ch341a_spi -w boot_firmware_4m.bin
+# 5. Write and verify
+flashrom -p ch341a_spi -w chip_4m.bin
 `
   },
 
