@@ -225,7 +225,6 @@
     "pc_builder_desc": "Chipsatz-Kompatibilität, Netzteilauslegung, Frontblenden-Pinbelegung und SPI-Flashing.",
     "pc_builder_link": "PC-Montage & Flashen →",
     "emulator_title": "Das vollständige IPO-System ausführen",
-    "emulator_description": "Der virtuelle PC führt die vollständigen Images von IPO_Boot_Firmware, IPO_BIOS (BIOS) und IPO_OS getrennt direkt im Browser aus.",
     "emulator_start": "Vollständiges System starten",
     "emulator_restart": "VM neu starten",
     "emulator_fullscreen": "Vollbild",

@@ -225,7 +225,6 @@
     "pc_builder_desc": "主板芯片组选型、电源功率计算、面板跳线与 SPI 芯片烧录。",
     "pc_builder_link": "PC 装配与固件烧录 →",
     "emulator_title": "运行完整的 IPO 系统",
-    "emulator_description": "虚拟机在浏览器中分别运行完整的 IPO_Boot_Firmware、IPO_BIOS（BIOS）和 IPO_OS 镜像。",
     "emulator_start": "启动完整系统",
     "emulator_restart": "重启虚拟机",
     "emulator_fullscreen": "全屏",

@@ -13,7 +13,7 @@ description: "在真实 PC 硬件上运行 IPO_OS、IPO_BIOS、IPO_Boot_Firmware
 
 | 子系统 | 最低配置 | 推荐配置 |
 | :--- | :--- | :--- |
-| **处理器 (CPU)** | **Intel 80386 (`i386`)** — 内核、`IPO_BIOS` 和 `IPO_Boot_Firmware`（`-march=i386`，不要求 MMX/SSE/TSC/PSE）<br/>**Intel 80486 (`i486`)** — `IPO_OS_Software` 标准应用、库和 `.kmd` 模块（`-march=i486`）<br/>**Pentium 4 (SSE2)** — 使用 `gfx3d`/`color` 的 3D 与色彩应用 | **x86-64 CPU**（Intel Core 2 Duo / Core i3–i9 / Xeon、AMD Athlon 64 / Ryzen / EPYC），支持 Long Mode、SMP 与 64 位 POSIX/ELF64 应用 |
+| **处理器 (CPU)** | **Intel 80386 (`i386`)** — 内核、`IPO_BIOS`、`IPO_Boot_Firmware` 以及 `IPO_OS_Software` 标准应用、库和 `.kmd` 模块（`-march=i386`，不要求 MMX/SSE/TSC/PSE）<br/>**Pentium 4 (SSE2)** — 使用 `gfx3d`/`color` 的 3D 与色彩应用 | **x86-64 CPU**（Intel Core 2 Duo / Core i3–i9 / Xeon、AMD Athlon 64 / Ryzen / EPYC），支持 Long Mode、SMP 与 64 位 POSIX/ELF64 应用 |
 | **系统内存 (RAM)** | **32 MB**（内核根据硬件内存映射动态分配堆与页池） | **512 MB – 4 GB+** DDR / DDR2 / DDR3 / DDR4 / DDR5（通过 E820 highmem 支持 `>4 GB` 内存） |
 | **芯片组 / 主板** | 支持 Legacy BIOS / CSM 的 PC-AT 兼容主板（ISA 或 PCI）<br/>直接向 SPI 刷写 `IPO_Boot_Firmware`：**Intel `i440FX` / `i440BX`** 或 **`Q35` / `ICH9`** | 任意启用 Legacy BIOS / CSM 启动的 x86/x86-64 PC（或用于自定义复位向量刷写的 **`i440FX` / `Q35`**） |
 | **存储控制器** | ATA / IDE PATA（`0x1F0` / `0x170`，PIO 或 BM-DMA） | AHCI SATA（`512B` / `512e`）、NVMe（`512B` / `4Kn`）、USB 大容量存储（UHCI / OHCI / EHCI / xHCI，含 `4Kn`）或 VirtIO-Blk（PCI / MMIO） |
@@ -31,8 +31,8 @@ description: "在真实 PC 硬件上运行 IPO_OS、IPO_BIOS、IPO_Boot_Firmware
 1. **仅内核与引导栈 (`IPO_Boot_Firmware` + `IPO_BIOS` + `IPO_OS`)：** **Intel 80386 (`i386`)**
    - 使用 `-m32 -march=i386 -mno-sse -mno-mmx` 编译。
    - 原子操作在运行时动态选择，PSE/CPUID 为可选项，缺乏 TSC 时使用 PIT-0 备用定时器。
-2. **标准用户态软件与内核模块 (`IPO_OS_Software`)：** **Intel 80486 (`i486`)**
-   - 应用程序、`libc`/`libm`/`libstdc++` 与 `.kmd` 模块使用 `-m32 -march=i486 -mno-sse -mno-mmx` 编译。
+2. **标准用户态软件与内核模块 (`IPO_OS_Software`)：** **Intel 80386 (`i386`)**
+   - 应用程序、`libc`/`libm`/`libstdc++` 与 `.kmd` 模块使用 `-m32 -march=i386 -mno-sse -mno-mmx` 编译（32 位原子操作在运行时动态选择 `i486+` 或 `i386` 回退实现）。
 3. **3D 与 HDR 色彩渲染应用：** **Pentium 4 / 支持 SSE2 的 CPU**
    - `gfx3d` 和 `color` 模块使用 `-march=pentium4 -msse2` 编译。
 4. **64 位 Long Mode、LA57 与 POSIX64 / ELF64 应用：** **x86-64 CPU**（处理器支持时启用 LA57）。

@@ -225,7 +225,6 @@
     "pc_builder_desc": "Compatibilidade de placas-mãe, dimensionamento de fonte e gravação SPI.",
     "pc_builder_link": "Montagem de PC e Gravação SPI →",
     "emulator_title": "Executar o sistema IPO completo",
-    "emulator_description": "O PC virtual executa separadamente as imagens completas IPO_Boot_Firmware, IPO_BIOS (BIOS) e IPO_OS diretamente no navegador.",
     "emulator_start": "Iniciar sistema completo",
     "emulator_restart": "Reiniciar VM",
     "emulator_fullscreen": "Ecrã inteiro",

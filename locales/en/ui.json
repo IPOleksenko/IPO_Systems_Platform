@@ -196,7 +196,6 @@
     "hero_badge": "🚀 Bare-Metal x86 Systems Architecture",
     "hero_subtitle": "Unified comprehensive documentation of the complete low-level compute stack: from the CPU hardware reset vector to userspace applications.",
     "emulator_title": "Run the IPO stack",
-    "emulator_description": "Run the full IPO_Boot_Firmware → IPO_BIOS → IPO_OS stack or toggle individual IPO_* components (for example, IPO_BIOS only or standalone IPO_Boot_Firmware) in the MTRR-enabled v86 emulator.",
     "emulator_start": "Start full system",
     "emulator_restart": "Restart VM",
     "emulator_fullscreen": "Fullscreen",

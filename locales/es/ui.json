@@ -225,7 +225,6 @@
     "pc_builder_desc": "Compatibilidad de chipsets, dimensionamiento de fuente y flasheo SPI.",
     "pc_builder_link": "Ensamblaje y Flasheo de PC →",
     "emulator_title": "Ejecutar el sistema IPO completo",
-    "emulator_description": "El PC virtual ejecuta por separado las imágenes completas de IPO_Boot_Firmware, IPO_BIOS (BIOS) e IPO_OS directamente en el navegador.",
     "emulator_start": "Iniciar sistema completo",
     "emulator_restart": "Reiniciar MV",
     "emulator_fullscreen": "Pantalla completa",

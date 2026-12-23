@@ -13,7 +13,7 @@ description: "Мінімальні та рекомендовані вимоги 
 
 | Підсистема | Мінімум | Рекомендується |
 | :--- | :--- | :--- |
-| **Процесор (CPU)** | **Intel 80386 (`i386`)** — ядро ОС, `IPO_BIOS` та `IPO_Boot_Firmware` (`-march=i386`, без MMX/SSE/TSC/PSE)<br/>**Intel 80486 (`i486`)** — стандартні застосунки, бібліотеки та `.kmd`-модулі `IPO_OS_Software` (`-march=i486`)<br/>**Pentium 4 (SSE2)** — програми з 3D/колірною графікою (`gfx3d`/`color`) | **Процесор x86-64** (Intel Core 2 Duo / Core i3–i9 / Xeon, AMD Athlon 64 / Ryzen / EPYC) для Long Mode, SMP та 64-бітних POSIX/ELF64 застосунків |
+| **Процесор (CPU)** | **Intel 80386 (`i386`)** — ядро ОС, `IPO_BIOS`, `IPO_Boot_Firmware`, а також стандартні застосунки, бібліотеки та `.kmd`-модулі `IPO_OS_Software` (`-march=i386`, без MMX/SSE/TSC/PSE)<br/>**Pentium 4 (SSE2)** — програми з 3D/колірною графікою (`gfx3d`/`color`) | **Процесор x86-64** (Intel Core 2 Duo / Core i3–i9 / Xeon, AMD Athlon 64 / Ryzen / EPYC) для Long Mode, SMP та 64-бітних POSIX/ELF64 застосунків |
 | **Оперативна пам'ять (RAM)** | **32 МБ** (ядро динамічно розподіляє купу й пул сторінок за картою пам'яті плати) | **512 МБ – 4 ГБ+** DDR / DDR2 / DDR3 / DDR4 / DDR5 (підтримка `>4 ГБ` ОЗП через E820 highmem) |
 | **Чипсет / материнська плата** | PC-AT сумісна плата з Legacy BIOS / CSM (ISA або PCI)<br/>Для прямої прошивки `IPO_Boot_Firmware` у SPI-чип: **Intel `i440FX` / `i440BX`** або **`Q35` / `ICH9`** | Будь-який x86/x86-64 ПК із режимом Legacy BIOS / CSM (або **`i440FX` / `Q35`** для заміни штатної прошивки на чипі) |
 | **Контролер накопичувачів** | ATA / IDE PATA (`0x1F0` / `0x170`, PIO або BM-DMA) | AHCI SATA (`512B` / `512e`), NVMe (`512B` / `4Kn`), USB Mass Storage (UHCI / OHCI / EHCI / xHCI, вкл. `4Kn`) або VirtIO-Blk (PCI / MMIO) |
@@ -31,8 +31,8 @@ description: "Мінімальні та рекомендовані вимоги 
 1. **Лише ядро та завантажувальний стек (`IPO_Boot_Firmware` + `IPO_BIOS` + `IPO_OS`):** **Intel 80386 (`i386`)**
    - Збираються з `-m32 -march=i386 -mno-sse -mno-mmx`.
    - Атомарні операції перевіряються під час роботи, PSE/CPUID необов'язкові, за відсутності TSC використовується резервний таймер PIT-0.
-2. **Стандартне ПЗ та модулі ядра (`IPO_OS_Software`):** **Intel 80486 (`i486`)**
-   - Застосунки, `libc`/`libm`/`libstdc++` і `.kmd`-модулі компілюються з `-m32 -march=i486 -mno-sse -mno-mmx`.
+2. **Стандартне ПЗ та модулі ядра (`IPO_OS_Software`):** **Intel 80386 (`i386`)**
+   - Застосунки, `libc`/`libm`/`libstdc++` і `.kmd`-модулі компілюються з `-m32 -march=i386 -mno-sse -mno-mmx` (із вибором 32-бітних атомарних операцій під час роботи: `i486+` або fallback для `i386`).
 3. **Застосунки з 3D- та колірною графікою:** **Pentium 4 (підтримка SSE2)**
    - Модулі `gfx3d` і `color` компілюються з `-march=pentium4 -msse2`.
 4. **64-бітний режим Long Mode, LA57 та POSIX64 / ELF64 застосунки:** **процесор x86-64** (LA57 — за апаратної підтримки).

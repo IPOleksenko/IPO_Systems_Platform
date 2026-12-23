@@ -225,7 +225,6 @@
     "pc_builder_desc": "Підбір материнських плат (i440FX/Q35), калькулятор потужності БЖ, розпіновка JFP1, прошивка SPI через CH341A.",
     "pc_builder_link": "Інструкція зі складання ПК →",
     "emulator_title": "Запустити всю систему IPO",
-    "emulator_description": "Віртуальний ПК запускає повні окремі образи IPO_Boot_Firmware, IPO_BIOS (BIOS) та IPO_OS безпосередньо у вашому браузері.",
     "emulator_start": "Запустити систему",
     "emulator_restart": "Перезапустити ВМ",
     "emulator_fullscreen": "На весь екран",

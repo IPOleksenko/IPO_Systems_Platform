@@ -13,7 +13,7 @@ description: "Configuration matérielle PC réelle minimale et recommandée pour
 
 | Sous-système | Minimum | Recommandé |
 | :--- | :--- | :--- |
-| **Processeur (CPU)** | **Intel 80386 (`i386`)** — noyau, `IPO_BIOS` et `IPO_Boot_Firmware` (`-march=i386`, sans MMX/SSE/TSC/PSE)<br/>**Intel 80486 (`i486`)** — applications standard, bibliothèques et modules `.kmd` d’`IPO_OS_Software` (`-march=i486`)<br/>**Pentium 4 (SSE2)** — applications 3D/couleur utilisant `gfx3d`/`color` | **CPU x86-64** (Intel Core 2 Duo / Core i3–i9 / Xeon, AMD Athlon 64 / Ryzen / EPYC) pour Long Mode, SMP et applications POSIX/ELF64 64 bits |
+| **Processeur (CPU)** | **Intel 80386 (`i386`)** — noyau, `IPO_BIOS`, `IPO_Boot_Firmware` ainsi que les applications standard, bibliothèques et modules `.kmd` d’`IPO_OS_Software` (`-march=i386`, sans MMX/SSE/TSC/PSE)<br/>**Pentium 4 (SSE2)** — applications 3D/couleur utilisant `gfx3d`/`color` | **CPU x86-64** (Intel Core 2 Duo / Core i3–i9 / Xeon, AMD Athlon 64 / Ryzen / EPYC) pour Long Mode, SMP et applications POSIX/ELF64 64 bits |
 | **Mémoire système (RAM)** | **32 Mo** (tas et pool de pages dimensionnés dynamiquement depuis la carte mémoire matérielle) | **512 Mo – 4 Go+** DDR / DDR2 / DDR3 / DDR4 / DDR5 (prise en charge `>4 Go` RAM via E820 highmem) |
 | **Chipset / Carte mère** | Carte mère compatible PC-AT avec Legacy BIOS / CSM (ISA ou PCI)<br/>Pour le flashage SPI direct d’`IPO_Boot_Firmware` : **Intel `i440FX` / `i440BX`** ou **`Q35` / `ICH9`** | Tout PC x86/x86-64 avec démarrage Legacy BIOS / CSM activé (ou **`i440FX` / `Q35`** pour des essais de flash du vecteur de reset) |
 | **Contrôleur de stockage** | ATA / IDE PATA (`0x1F0` / `0x170`, PIO ou BM-DMA) | AHCI SATA (`512B` / `512e`), NVMe (`512B` / `4Kn`), stockage de masse USB (UHCI / OHCI / EHCI / xHCI, incl. `4Kn`) ou VirtIO-Blk (PCI / MMIO) |
@@ -31,8 +31,8 @@ Comme les différentes couches de la plateforme sont compilées pour différents
 1. **Noyau et pile de démarrage uniquement (`IPO_Boot_Firmware` + `IPO_BIOS` + `IPO_OS`) :** **Intel 80386 (`i386`)**
    - Compilés avec `-m32 -march=i386 -mno-sse -mno-mmx`.
    - Opérations atomiques sélectionnées à l’exécution, gestion optionnelle de PSE/CPUID et minuterie de secours PIT-0 en l’absence de TSC.
-2. **Applications utilisateur standard et modules du noyau (`IPO_OS_Software`) :** **Intel 80486 (`i486`)**
-   - Les applications, `libc`/`libm`/`libstdc++` et les modules `.kmd` sont compilés avec `-m32 -march=i486 -mno-sse -mno-mmx`.
+2. **Applications utilisateur standard et modules du noyau (`IPO_OS_Software`) :** **Intel 80386 (`i386`)**
+   - Les applications, `libc`/`libm`/`libstdc++` et les modules `.kmd` sont compilés avec `-m32 -march=i386 -mno-sse -mno-mmx` (avec repli dynamique des opérations atomiques 32 bits pour `i386`).
 3. **Applications de rendu 3D et couleur HDR :** **Pentium 4 / CPU compatible SSE2**
    - Les modules `gfx3d` et `color` sont compilés avec `-march=pentium4 -msse2`.
 4. **Long Mode 64 bits, LA57 et applications POSIX64 / ELF64 :** **CPU x86-64** (avec LA57 lorsqu’il est pris en charge par le processeur).

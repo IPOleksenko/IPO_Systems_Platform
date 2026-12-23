@@ -225,7 +225,6 @@
     "pc_builder_desc": "チップセットの選定、電源容量計算、フロントパネル配線、SPI フラッシュ書き込み。",
     "pc_builder_link": "PC 組み立てと SPI 書込 →",
     "emulator_title": "IPO システム全体を実行",
-    "emulator_description": "仮想 PC が完全な IPO_Boot_Firmware、IPO_BIOS（BIOS）、IPO_OS の各イメージを個別にブラウザ上で実行します。",
     "emulator_start": "システム全体を起動",
     "emulator_restart": "VM を再起動",
     "emulator_fullscreen": "フルスクリーン",

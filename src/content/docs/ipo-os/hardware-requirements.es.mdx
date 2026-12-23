@@ -13,7 +13,7 @@ description: "Requisitos mínimos y recomendados de hardware real de PC para eje
 
 | Subsistema | Mínimo | Recomendado |
 | :--- | :--- | :--- |
-| **Procesador (CPU)** | **Intel 80386 (`i386`)** — kernel del SO, `IPO_BIOS` e `IPO_Boot_Firmware` (`-march=i386`, sin MMX/SSE/TSC/PSE)<br/>**Intel 80486 (`i486`)** — aplicaciones estándar, bibliotecas y módulos `.kmd` de `IPO_OS_Software` (`-march=i486`)<br/>**Pentium 4 (SSE2)** — aplicaciones 3D/color con `gfx3d`/`color` | **CPU x86-64** (Intel Core 2 Duo / Core i3–i9 / Xeon, AMD Athlon 64 / Ryzen / EPYC) para Long Mode, SMP y aplicaciones POSIX/ELF64 de 64 bits |
+| **Procesador (CPU)** | **Intel 80386 (`i386`)** — kernel del SO, `IPO_BIOS`, `IPO_Boot_Firmware` y aplicaciones estándar, bibliotecas y módulos `.kmd` de `IPO_OS_Software` (`-march=i386`, sin MMX/SSE/TSC/PSE)<br/>**Pentium 4 (SSE2)** — aplicaciones 3D/color con `gfx3d`/`color` | **CPU x86-64** (Intel Core 2 Duo / Core i3–i9 / Xeon, AMD Athlon 64 / Ryzen / EPYC) para Long Mode, SMP y aplicaciones POSIX/ELF64 de 64 bits |
 | **Memoria del sistema (RAM)** | **32 MB** (el kernel dimensiona dinámicamente el heap y el pool de páginas desde el mapa de memoria) | **512 MB – 4 GB+** DDR / DDR2 / DDR3 / DDR4 / DDR5 (soporte para `>4 GB` RAM mediante E820 highmem) |
 | **Chipset / Placa base** | Placa base compatible con PC-AT y Legacy BIOS / CSM (ISA o PCI)<br/>Para grabación directa SPI de `IPO_Boot_Firmware`: **Intel `i440FX` / `i440BX`** o **`Q35` / `ICH9`** | Cualquier PC x86/x86-64 con arranque Legacy BIOS / CSM habilitado (o **`i440FX` / `Q35`** para experimentos de flash en el vector de reset) |
 | **Controlador de almacenamiento** | ATA / IDE PATA (`0x1F0` / `0x170`, PIO o BM-DMA) | AHCI SATA (`512B` / `512e`), NVMe (`512B` / `4Kn`), almacenamiento masivo USB (UHCI / OHCI / EHCI / xHCI, incl. `4Kn`) o VirtIO-Blk (PCI / MMIO) |
@@ -31,8 +31,8 @@ Debido a que las distintas capas de la plataforma se compilan con diferentes con
 1. **Solo kernel y pila de arranque (`IPO_Boot_Firmware` + `IPO_BIOS` + `IPO_OS`):** **Intel 80386 (`i386`)**
    - Compilado con `-m32 -march=i386 -mno-sse -mno-mmx`.
    - Operaciones atómicas seleccionadas en tiempo de ejecución, manejo opcional de PSE/CPUID y temporizador PIT-0 de respaldo sin TSC.
-2. **Software de usuario estándar y módulos del kernel (`IPO_OS_Software`):** **Intel 80486 (`i486`)**
-   - Las aplicaciones, `libc`/`libm`/`libstdc++` y los módulos `.kmd` se compilan con `-m32 -march=i486 -mno-sse -mno-mmx`.
+2. **Software de usuario estándar y módulos del kernel (`IPO_OS_Software`):** **Intel 80386 (`i386`)**
+   - Las aplicaciones, `libc`/`libm`/`libstdc++` y los módulos `.kmd` se compilan con `-m32 -march=i386 -mno-sse -mno-mmx` (con selección en tiempo de ejecución de atómicos de 32 bits para `i486+` / `i386`).
 3. **Aplicaciones de renderizado 3D y color HDR:** **Pentium 4 / CPU con SSE2**
    - Los módulos `gfx3d` y `color` se compilan con `-march=pentium4 -msse2`.
 4. **Long Mode de 64 bits, LA57 y aplicaciones POSIX64 / ELF64:** **CPU x86-64** (con LA57 cuando el procesador lo soporta).

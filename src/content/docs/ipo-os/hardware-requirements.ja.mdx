@@ -13,7 +13,7 @@ description: "IPO_OS、IPO_BIOS、IPO_Boot_Firmware、IPO_OS_Software を実機 
 
 | サブシステム | 最小要件 | 推奨要件 |
 | :--- | :--- | :--- |
-| **プロセッサ (CPU)** | **Intel 80386 (`i386`)** — カーネル、`IPO_BIOS`、`IPO_Boot_Firmware`（`-march=i386`、MMX/SSE/TSC/PSE 不要）<br/>**Intel 80486 (`i486`)** — `IPO_OS_Software` の標準アプリ・ライブラリ・`.kmd` モジュール（`-march=i486`）<br/>**Pentium 4 (SSE2)** — `gfx3d`/`color` を使用する 3D・カラーアプリ | **x86-64 CPU**（Intel Core 2 Duo / Core i3–i9 / Xeon、AMD Athlon 64 / Ryzen / EPYC）— Long Mode、SMP、64 ビット POSIX/ELF64 アプリ向け |
+| **プロセッサ (CPU)** | **Intel 80386 (`i386`)** — カーネル、`IPO_BIOS`、`IPO_Boot_Firmware` および `IPO_OS_Software` の標準アプリ・ライブラリ・`.kmd` モジュール（`-march=i386`、MMX/SSE/TSC/PSE 不要）<br/>**Pentium 4 (SSE2)** — `gfx3d`/`color` を使用する 3D・カラーアプリ | **x86-64 CPU**（Intel Core 2 Duo / Core i3–i9 / Xeon、AMD Athlon 64 / Ryzen / EPYC）— Long Mode、SMP、64 ビット POSIX/ELF64 アプリ向け |
 | **メモリ (RAM)** | **32 MB**（ハードウェアのメモリマップからヒープとページプールを動的に確保） | **512 MB – 4 GB+** DDR / DDR2 / DDR3 / DDR4 / DDR5（E820 highmem により `>4 GB` RAM に対応） |
 | **チップセット / マザーボード** | Legacy BIOS / CSM 対応の PC-AT 互換マザーボード（ISA または PCI）<br/>`IPO_Boot_Firmware` の SPI 直接書き込み：**Intel `i440FX` / `i440BX`** または **`Q35` / `ICH9`** | Legacy BIOS / CSM ブートが有効な x86/x86-64 PC（カスタムリセットベクタ書き込み時は **`i440FX` / `Q35`**） |
 | **ストレージコントローラ** | ATA / IDE PATA（`0x1F0` / `0x170`、PIO または BM-DMA） | AHCI SATA（`512B` / `512e`）、NVMe（`512B` / `4Kn`）、USB マスストレージ（UHCI / OHCI / EHCI / xHCI、`4Kn` 対応）、または VirtIO-Blk（PCI / MMIO） |
@@ -31,8 +31,8 @@ description: "IPO_OS、IPO_BIOS、IPO_Boot_Firmware、IPO_OS_Software を実機 
 1. **カーネルとブートスタックのみ (`IPO_Boot_Firmware` + `IPO_BIOS` + `IPO_OS`):** **Intel 80386 (`i386`)**
    - `-m32 -march=i386 -mno-sse -mno-mmx` でコンパイル。
    - アトミック演算は実行時に判定し、PSE/CPUID は任意、TSC 非搭載時は PIT-0 タイマーにフォールバックします。
-2. **標準ユーザーランドとカーネルモジュール (`IPO_OS_Software`):** **Intel 80486 (`i486`)**
-   - アプリケーション、`libc`/`libm`/`libstdc++`、`.kmd` モジュールは `-m32 -march=i486 -mno-sse -mno-mmx` でコンパイル。
+2. **標準ユーザーランドとカーネルモジュール (`IPO_OS_Software`):** **Intel 80386 (`i386`)**
+   - アプリケーション、`libc`/`libm`/`libstdc++`、`.kmd` モジュールは `-m32 -march=i386 -mno-sse -mno-mmx` でコンパイル（32 ビットアトミック演算は実行時に `i486+` / `i386` フォールバックを選択）。
 3. **3D・HDR カラー描画アプリ:** **Pentium 4 / SSE2 対応 CPU**
    - `gfx3d` と `color` モジュールは `-march=pentium4 -msse2` でコンパイル。
 4. **64 ビット Long Mode、LA57、POSIX64 / ELF64 アプリ:** **x86-64 CPU**（LA57 はプロセッサ対応時）。

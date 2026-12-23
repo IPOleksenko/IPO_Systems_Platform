@@ -6,7 +6,6 @@ interface Props {
   lang: string;
   labels: {
     title: string;
-    description: string;
     start: string;
     restart: string;
     fullscreen: string;
@@ -110,7 +109,6 @@ const layerFallbackBios = labels.layerFallbackBios ?? getTranslation(lang, 'home
     <div>
       <span class="browser-v86__eyebrow" data-boot-chain>v86 → IPO_Boot_Firmware → IPO_BIOS → IPO_OS</span>
       <h2 id="browser-v86-title">{labels.title}</h2>
-      <p>{labels.description}</p>
     </div>
     <div class="browser-v86__meta">
       <a
@@ -351,12 +349,6 @@ const layerFallbackBios = labels.layerFallbackBios ?? getTranslation(lang, 'home
     margin: 0.5rem 0;
     border: 0;
     font-size: clamp(1.4rem, 3vw, 2rem);
-  }
-
-  .browser-v86__heading p {
-    max-width: 48rem;
-    margin: 0;
-    color: var(--text-secondary);
   }
 
   .browser-v86__meta {

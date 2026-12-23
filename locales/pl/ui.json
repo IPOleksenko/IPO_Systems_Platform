@@ -225,7 +225,6 @@
     "pc_builder_desc": "Kompatybilność płyt głównych, dobór zasilacza i programowanie SPI.",
     "pc_builder_link": "Montaż PC i Programowanie SPI →",
     "emulator_title": "Uruchom pełny system IPO",
-    "emulator_description": "Wirtualny komputer uruchamia pełne, oddzielne obrazy IPO_Boot_Firmware, IPO_BIOS (BIOS) i IPO_OS bezpośrednio w przeglądarce.",
     "emulator_start": "Uruchom pełny system",
     "emulator_restart": "Uruchom ponownie",
     "emulator_fullscreen": "Pełny ekran",

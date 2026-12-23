@@ -225,7 +225,6 @@
     "pc_builder_desc": "Compatibilité cartes mères, calcul d'alimentation et flash SPI.",
     "pc_builder_link": "Assemblage PC & Flashage →",
     "emulator_title": "Exécuter le système IPO complet",
-    "emulator_description": "Le PC virtuel exécute séparément les images complètes IPO_Boot_Firmware, IPO_BIOS (BIOS) et IPO_OS directement dans votre navigateur.",
     "emulator_start": "Démarrer le système complet",
     "emulator_restart": "Redémarrer la MV",
     "emulator_fullscreen": "Plein écran",

@@ -13,7 +13,7 @@ description: "Minimum and recommended real PC hardware requirements for running 
 
 | Subsystem | Minimum | Recommended |
 | :--- | :--- | :--- |
-| **Processor (CPU)** | **Intel 80386 (`i386`)** — core OS kernel, `IPO_BIOS`, and `IPO_Boot_Firmware` (`-march=i386`, no MMX/SSE/TSC/PSE required)<br/>**Intel 80486 (`i486`)** — standard `IPO_OS_Software` apps, libraries & `.kmd` modules (`-march=i486`)<br/>**Pentium 4 (SSE2)** — 3D/color apps using `gfx3d`/`color` | **x86-64 CPU** (Intel Core 2 Duo / Core i3–i9 / Xeon, AMD Athlon 64 / Ryzen / EPYC) for Long Mode, SMP, and 64-bit POSIX/ELF64 apps |
+| **Processor (CPU)** | **Intel 80386 (`i386`)** — core OS kernel, `IPO_BIOS`, `IPO_Boot_Firmware`, and standard `IPO_OS_Software` apps, libraries & `.kmd` modules (`-march=i386`, no MMX/SSE/TSC/PSE required)<br/>**Pentium 4 (SSE2)** — 3D/color apps using `gfx3d`/`color` | **x86-64 CPU** (Intel Core 2 Duo / Core i3–i9 / Xeon, AMD Athlon 64 / Ryzen / EPYC) for Long Mode, SMP, and 64-bit POSIX/ELF64 apps |
 | **System Memory (RAM)** | **32 MB** (kernel dynamically sizes heap and page pool from the hardware memory map) | **512 MB – 4 GB+** DDR / DDR2 / DDR3 / DDR4 / DDR5 (supports `>4 GB` RAM via E820 highmem) |
 | **Chipset / Motherboard** | PC-AT compatible motherboard with Legacy BIOS / CSM (ISA or PCI)<br/>For direct `IPO_Boot_Firmware` SPI flashing: **Intel `i440FX` / `i440BX`** or **`Q35` / `ICH9`** | Any x86/x86-64 PC with Legacy BIOS / CSM boot enabled (or **`i440FX` / `Q35`** for custom reset-vector flash experiments) |
 | **Storage Controller** | ATA / IDE PATA (`0x1F0` / `0x170`, PIO or BM-DMA) | AHCI SATA (`512B` / `512e`), NVMe (`512B` / `4Kn`), USB Mass Storage (UHCI / OHCI / EHCI / xHCI, incl. `4Kn`), or VirtIO-Blk (PCI / MMIO) |
@@ -31,8 +31,8 @@ Because different layers of the platform are compiled for different instruction-
 1. **Kernel & boot stack only (`IPO_Boot_Firmware` + `IPO_BIOS` + `IPO_OS`):** **Intel 80386 (`i386`)**
    - Compiled with `-m32 -march=i386 -mno-sse -mno-mmx`.
    - Runtime-gated atomic operations, optional PSE/CPUID handling, and a PIT-0 fallback timer when TSC is absent.
-2. **Standard userland software & kernel modules (`IPO_OS_Software`):** **Intel 80486 (`i486`)**
-   - Applications, `libc`/`libm`/`libstdc++`, and `.kmd` modules are compiled with `-m32 -march=i486 -mno-sse -mno-mmx`.
+2. **Standard userland software & kernel modules (`IPO_OS_Software`):** **Intel 80386 (`i386`)**
+   - Applications, `libc`/`libm`/`libstdc++`, and `.kmd` modules are compiled with `-m32 -march=i386 -mno-sse -mno-mmx` (with runtime-selected `i486+` / `i386` 32-bit atomic fallbacks).
 3. **3D & HDR color rendering apps:** **Pentium 4 / SSE2-capable CPU**
    - The `gfx3d` and `color` modules compile with `-march=pentium4 -msse2`.
 4. **64-bit Long Mode, LA57 & POSIX64 / ELF64 apps:** **x86-64 CPU** (with LA57 where supported by the processor).

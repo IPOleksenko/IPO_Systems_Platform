@@ -13,7 +13,7 @@ Choosing the right real motherboard and processor depends on whether you want to
 
 | Chipset / Platform | Typical CPUs | Direct SPI Flash (`IPO_Boot_Firmware` + `IPO_BIOS`) | Factory BIOS / CSM + `IPO_OS` |
 | :--- | :--- | :--- | :--- |
-| **Classic ISA / `i430FX`** | `i386`, `i486`, `Pentium` / `MMX` | Requires board-specific RAM init | Yes (kernel: `i386+`; standard apps: `i486+`) |
+| **Classic ISA / `i430FX`** | `i386`, `i486`, `Pentium` / `MMX` | Requires board-specific RAM init | Yes (`i386+`) |
 | **Intel `i440FX` / `i440BX`** | `Pentium II` / `III`, `Celeron` | **Supported** (SDRAM MRC + PAM shadow RAM) | Yes (IDE / PATA, PCI, USB) |
 | **Intel `Q35` / `G33` / `ICH9`** | `Core 2 Duo` / `Quad` | **Supported** (ICH9 PAM + PCI probe) | Yes (AHCI, IDE, PCIe/NVMe, USB) |
 | **Intel `865G` / `875P` / `ICH5`** | `Pentium 4` (Socket 478) | Requires board-specific MRC | Yes (incl. SSE2 apps on Pentium 4) |
